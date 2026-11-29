@@ -1,0 +1,12 @@
+# pdb reads this file from your home folder, then from the folder it starts in, and runs its lines as if typed at the
+# prompt. These aliases check pretrain.py's maths by hand while training is stopped, and the comment over each group
+# says where to stop for it. Start pdb with python -m pdb pretrain.py --steps 200.
+
+# At the clip in pretrain.py's loop: b pretrain.py:145, step == 0. Position t learns to predict token t + 1, so y is
+# x moved along by one.
+alias shift !print("targets are the inputs moved by one:", (x[:, 1:] == y[:, :-1]).all().item())
+# Before the first update, the weights are as _init_weights drew them: a spread of 0.02, and o_proj's smaller by
+# the square root of twice the number of blocks, as it adds into the residual stream.
+alias initstd !print(f"q_proj {model.blocks[0].attn.q_proj.weight.std().item():.6f}, o_proj {model.blocks[0].attn.o_proj.weight.std().item():.6f}, 0.02 / sqrt(2 * {config.n_layer}) = {0.02 / math.sqrt(2 * config.n_layer):.6f}")
+# The length of the whole gradient, as clip_grad_norm_ measures it: all the parameters' gradients as one vector.
+alias gradnorm !print(f"gradient norm {torch.cat([g.grad.flatten() for g in model.parameters()]).norm().item():.4f}")
