@@ -175,6 +175,7 @@ python -m pytest tests/test_mojo.py   # our Mojo kernels against PyTorch: the lo
 python mojo_model.py checkpoints/sft/model.pt "Once upon a time"   # a story written through our Mojo kernels on the GPU
 python mojo_bench.py checkpoints/sft/model.pt   # writing: PyTorch, MLX and our Mojo kernels, taking turns
 mojo run launches.mojo   # what starting a kernel on the GPU and waiting for it cost
+python -m pdb pretrain.py --steps 200   # pretraining under pdb, with .pdbrc's aliases for checking a step by hand (docs/pdb.md)
 ```
 
 ## Docs
