@@ -10,3 +10,9 @@ alias shift !print("targets are the inputs moved by one:", (x[:, 1:] == y[:, :-1
 alias initstd !print(f"q_proj {model.blocks[0].attn.q_proj.weight.std().item():.6f}, o_proj {model.blocks[0].attn.o_proj.weight.std().item():.6f}, 0.02 / sqrt(2 * {config.n_layer}) = {0.02 / math.sqrt(2 * config.n_layer):.6f}")
 # The length of the whole gradient, as clip_grad_norm_ measures it: all the parameters' gradients as one vector.
 alias gradnorm !print(f"gradient norm {torch.cat([g.grad.flatten() for g in model.parameters()]).norm().item():.4f}")
+
+# In model.py's attention, in block 0 while training: b model.py:208, self.training and self.layer == 0.
+# softmax(q k^T / sqrt(64)) v written out, as att, with the scores for later tokens set to minus infinity, which the
+# softmax turns into weights of zero. Then ours against PyTorch's, both without dropout, and how close each token's
+# weights come to adding up to 1.
+alias attncheck !att = (q @ k.transpose(-2, -1) / math.sqrt(q.size(-1))).masked_fill(torch.ones(T, T, dtype=torch.bool, device=q.device).triu(1), float("-inf")).softmax(-1) ;; !print(f"largest difference from PyTorch {(att @ v - F.scaled_dot_product_attention(q, k, v, is_causal=True)).abs().max().item():.1e}") ;; !print(f"rows add up to 1, within {(att.sum(-1) - 1).abs().max().item():.1e}; largest weight on a later token {att.triu(1).max().item()}")
