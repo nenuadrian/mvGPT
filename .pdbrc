@@ -23,3 +23,15 @@ alias attncheck !att = (q @ k.transpose(-2, -1) / math.sqrt(q.size(-1))).masked_
 alias startloss !print(f"loss {loss.item():.4f}, ln(10,000) = {math.log(logits.size(-1)):.4f}; the right word's probability {logits.softmax(-1).gather(-1, targets.unsqueeze(-1)).mean().item():.2e}")
 # Cross-entropy by hand: minus the log of the probability given to each right next word, averaged.
 alias losscheck !print(f"by hand {-logits.log_softmax(-1).gather(-1, targets.unsqueeze(-1)).mean().item():.6f}, PyTorch {loss.item():.6f}")
+
+# At optimizer.step() in pretrain.py, past the warmup: b pretrain.py:146, step == 120. The cosine from LR down to
+# MIN_LR, by hand, with the progress counted in steps, as --steps does.
+alias lrcheck !print(f"lr {lr:.6e}, by hand {MIN_LR + 0.5 * (LR - MIN_LR) * (1 + math.cos(math.pi * step / steps)):.6e}")
+# AdamW's update of block 0's up_proj, worked out before optimizer.step() runs, with pretrain.py's betas, 0.9 and
+# 0.95, its weight decay, 0.1, and PyTorch's eps, 1e-8.
+alias adampredict !w0 = model.blocks[0].mlp.up_proj.weight ;; !state = optimizer.state[w0] ;; !t = state["step"].item() + 1 ;; !m = 0.9 * state["exp_avg"] + 0.1 * w0.grad ;; !v = 0.95 * state["exp_avg_sq"] + 0.05 * w0.grad ** 2 ;; !before = w0.detach().clone() ;; !predicted = before * (1 - lr * 0.1) - lr * (m / (1 - 0.9 ** t)) / ((v / (1 - 0.95 ** t)).sqrt() + 1e-8) ;; !print(f"AdamW's step {t:.0f}, predicted")
+# Once optimizer.step() has run: how far PyTorch's weights are from ours, against how far the step moved them.
+alias adamcheck !print(f"largest difference from ours {(w0 - predicted).abs().max().item():.1e}, largest update {(w0 - before).abs().max().item():.1e}")
+# Finite differences on the head, with dropout off: nudge the weight with the largest gradient up and down, and the
+# loss's change over the nudge should be autograd's gradient. It leaves the model in eval mode.
+alias fdcheck !_ = model.eval() ;; !model.zero_grad() ;; !model(x, y)[1].backward() ;; !W = model.lm_head.weight ;; !i, j = divmod(W.grad.abs().argmax().item(), W.size(1)) ;; !old = W[i, j].item() ;; !W.data[i, j] = old + 1e-2 ;; !up = model(x, y)[1].item() ;; !W.data[i, j] = old - 1e-2 ;; !down = model(x, y)[1].item() ;; !W.data[i, j] = old ;; !print(f"autograd {W.grad[i, j].item():.6f}, finite differences {(up - down) / 2e-2:.6f}")
