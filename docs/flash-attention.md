@@ -50,11 +50,11 @@ keys after it are masked anyway, which skips about half the blocks.
   (`pytorch`), ours by hand (`by-hand`), or ours in Triton (`triton`).
 
 ```bash
-python -m pytest tests/test_attention.py                    # by hand and in PyTorch, against PyTorch's
-python attention_bench.py --device cpu                      # time and peak memory, by length
-python attention_bench.py --device mps                      # time on the Mac's GPU
-python -m pytest tests/test_flash.py                        # the Triton kernel, on an NVIDIA GPU
-python attention_bench.py --dtype bfloat16 --batch 4 --backward
+python -m pytest tests/test_attention.py                                              # by hand and in PyTorch, against PyTorch's
+python side-quests/flash-attention/attention_bench.py --device cpu                    # time and peak memory, by length
+python side-quests/flash-attention/attention_bench.py --device mps                    # time on the Mac's GPU
+python -m pytest tests/test_flash.py                                                  # the Triton kernel, on an NVIDIA GPU
+python side-quests/flash-attention/attention_bench.py --dtype bfloat16 --batch 4 --backward
 torchrun --standalone --nproc_per_node 1 pretrain_ddp.py 5 --block 2048 --batch 12 --attention triton
 ```
 

@@ -6,10 +6,10 @@ research team (December 2023): NumPy-like arrays that live in memory the CPU and
 `mlx_model.py` writes our GPT in it, and `mlx_bench.py` races it against PyTorch on the same Mac.
 
 ```bash
-uv pip install -r requirements.txt              # mlx and mlx-metal, on macOS
-python -m pytest tests/test_mlx.py              # skipped where MLX isn't installed
-python mlx_bench.py checkpoints/sft/model.pt    # writing and training, MLX against PyTorch
-python mlx_pretrain.py 1250                     # pretraining in MLX, saved as checkpoints/pretrain-mlx/model.pt
+uv pip install -r requirements.txt                              # mlx and mlx-metal, on macOS
+python -m pytest side-quests/mlx/test_mlx.py                    # skipped where MLX isn't installed
+python side-quests/mlx/mlx_bench.py checkpoints/sft/model.pt    # writing and training, MLX against PyTorch
+python side-quests/mlx/mlx_pretrain.py 1250                     # pretraining in MLX, saved as checkpoints/pretrain-mlx/model.pt
 python sample.py checkpoints/pretrain-mlx/model.pt "Once upon a time"
 ```
 
@@ -25,7 +25,7 @@ PyTorch has `forward`, attention uses `mx.fast.scaled_dot_product_attention` wit
 `generate` keeps a list per layer as the cache and writes a token at a time; `item()` is where the GPU does the work,
 as MLX builds the work up lazily until a value is needed. `to_torch` is the way back, for a model trained in MLX.
 
-`tests/test_mlx.py` checks the logits against PyTorch's (to 1e-4), the greedy tokens with the cache, and that a model
+`test_mlx.py` checks the logits against PyTorch's (to 1e-4), the greedy tokens with the cache, and that a model
 goes to MLX and back with each weight unchanged.
 
 ## The race

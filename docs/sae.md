@@ -6,13 +6,13 @@ where a single channel of the stream rarely does. `sae.py` trains one on episode
 768, a BPE vocabulary of 32,768, pretrained on FineWeb-Edu), on the stream after block 6.
 
 ```bash
-python sae.py norms checkpoints/pretrain-web/model.pt          # the stream's length, position by position
-python sae.py train checkpoints/pretrain-web/model.pt          # 15 minutes; checkpoints/sae/sae.pt
-python sae.py evaluate checkpoints/sae/sae.pt                  # the model's loss through the autoencoder
-python sae.py features checkpoints/sae/sae.pt "The Eiffel Tower is in Paris."
-python sae.py show checkpoints/sae/sae.pt 123 456              # where features fire, and what they raise
-python sae.py steer checkpoints/sae/sae.pt 123 "The history of"
-python -m pytest tests/test_sae.py
+python side-quests/sae/sae.py norms checkpoints/pretrain-web/model.pt          # the stream's length, position by position
+python side-quests/sae/sae.py train checkpoints/pretrain-web/model.pt          # 15 minutes; checkpoints/sae/sae.pt
+python side-quests/sae/sae.py evaluate checkpoints/sae/sae.pt                  # the model's loss through the autoencoder
+python side-quests/sae/sae.py features checkpoints/sae/sae.pt "The Eiffel Tower is in Paris."
+python side-quests/sae/sae.py show checkpoints/sae/sae.pt 123 456              # where features fire, and what they raise
+python side-quests/sae/sae.py steer checkpoints/sae/sae.pt 123 "The history of"
+python -m pytest side-quests/sae/test_sae.py
 ```
 
 ## The stream

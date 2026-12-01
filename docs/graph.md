@@ -52,9 +52,9 @@ questions use the stored name, and the model copies it into the query. A name wi
 goes in double quotes: `"Finsch's Francolin"`.
 
 ```bash
-python -m pytest tests/test_graph.py
-python graph.py checkpoints/graph/model.pt "What family is the Red fox in?"
-python graph.py checkpoints/graph/model.pt "What family is the Red fox in?" --no-tool   # the model writes sg's answer itself
+python -m pytest side-quests/agents/test_graph.py
+python side-quests/agents/graph.py checkpoints/graph/model.pt "What family is the Red fox in?"
+python side-quests/agents/graph.py checkpoints/graph/model.pt "What family is the Red fox in?" --no-tool   # the model writes sg's answer itself
 ```
 
 ## Thirty thousand questions, most answered by the graph

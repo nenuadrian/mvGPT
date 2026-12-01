@@ -157,9 +157,9 @@ $\sqrt{t} = 0.1 \ln s + 1$, and trains for 1,000 steps at 32K tokens, then 1,000
 window of 4K.
 
 ```bash
-python long.py checkpoints/pretrain-web/model.pt      # loss by position: a sliding window, and each method with no training
-python passkey.py checkpoints/pretrain-web/model.pt   # the pass key, by length, for each method
-python long_train.py yarn 15                          # fine-tune, stretched with yarn (or pi, ntk, parts), to checkpoints/long-yarn
-python long.py checkpoints/long-yarn/model.pt         # a stretched model, as it is, against its own sliding window
+python side-quests/long-context/long.py checkpoints/pretrain-web/model.pt      # loss by position: a sliding window, and each method with no training
+python side-quests/long-context/passkey.py checkpoints/pretrain-web/model.pt   # the pass key, by length, for each method
+python side-quests/long-context/long_train.py yarn 15                          # fine-tune, stretched with yarn (or pi, ntk, parts), to checkpoints/long-yarn
+python side-quests/long-context/long.py checkpoints/long-yarn/model.pt         # a stretched model, as it is, against its own sliding window
 python -m pytest tests/test_long.py
 ```

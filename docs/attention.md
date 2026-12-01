@@ -6,10 +6,10 @@ while it copies: what each attention head looks at, and what each layer would wr
 turn heads off, to test what we saw.
 
 ```bash
-python -m pytest tests/test_interpret.py
-python interpret.py checkpoints/graph-agent/model.pt lens "How much does the King Penguin weigh?" " <<cypher MATCH (s:Species {name: '"
-python viewer.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" " <<cypher MATCH (s:Species {name: 'King Penguin'}) RETURN s.weight_g>>" --heads results/heads-graph-agent.json
-python interpret.py checkpoints/graph-agent/model.pt heads   # with sg serve running
+python -m pytest side-quests/agents/test_interpret.py
+python side-quests/agents/interpret.py checkpoints/graph-agent/model.pt lens "How much does the King Penguin weigh?" " <<cypher MATCH (s:Species {name: '"
+python side-quests/agents/viewer.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" " <<cypher MATCH (s:Species {name: 'King Penguin'}) RETURN s.weight_g>>" --heads results/heads-graph-agent.json
+python side-quests/agents/interpret.py checkpoints/graph-agent/model.pt heads   # with sg serve running
 ```
 
 ## Attention, written out

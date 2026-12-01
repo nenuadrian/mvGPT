@@ -23,9 +23,9 @@ signs. A power, a function, a name, an import, a division by zero or a syntax er
 `error`, so a call can't run other code. Whole results are written whole, others to 4 decimal places.
 
 ```bash
-python -m pytest tests/test_tools.py
-python tools.py checkpoints/tools/model.pt "What is 48213 * 907?"
-python tools.py checkpoints/tools/model.pt "What is 48213 * 907?" --no-tool   # the model writes the result itself
+python -m pytest side-quests/agents/test_tools.py
+python side-quests/agents/tools.py checkpoints/tools/model.pt "What is 48213 * 907?"
+python side-quests/agents/tools.py checkpoints/tools/model.pt "What is 48213 * 907?" --no-tool   # the model writes the result itself
 ```
 
 ## Fifty thousand questions

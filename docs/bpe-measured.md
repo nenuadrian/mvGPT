@@ -7,15 +7,15 @@ tokens) and pieces of 32 MB, as `data.py` encodes them; they move from run to ru
 
 ```bash
 python setup.py build_ext --inplace
-python bpe_measure.py memory --pieces 6          # each piece's speed, the process's peak, and what malloc holds
-python bpe_measure.py memory --pieces 6 --fresh  # with a new tokenizer for each piece
-python bpe_measure.py speed                      # eight pieces on one thread, the best of three
-python bpe_measure.py profile                    # a piece's time, in the C++ and in the Python around it
-python bpe_measure.py threads                    # eight pieces on 1, 2, 4 and 8 threads sharing a tokenizer
-python bpe_measure.py doubling                   # one chunk of letters, from 1 KB to 64 KB
-python bpe_measure.py cache --pieces 4           # caches of 0 to a million chunks
-python bpe_measure.py lengths                    # chunks of 4 to 256 bytes, scanned and merged off a heap
-./tsan.sh python bpe_measure.py threads --pieces 2   # the threads under ThreadSanitizer
+python side-quests/tokenizer/bpe_measure.py memory --pieces 6          # each piece's speed, the process's peak, and what malloc holds
+python side-quests/tokenizer/bpe_measure.py memory --pieces 6 --fresh  # with a new tokenizer for each piece
+python side-quests/tokenizer/bpe_measure.py speed                      # eight pieces on one thread, the best of three
+python side-quests/tokenizer/bpe_measure.py profile                    # a piece's time, in the C++ and in the Python around it
+python side-quests/tokenizer/bpe_measure.py threads                    # eight pieces on 1, 2, 4 and 8 threads sharing a tokenizer
+python side-quests/tokenizer/bpe_measure.py doubling                   # one chunk of letters, from 1 KB to 64 KB
+python side-quests/tokenizer/bpe_measure.py cache --pieces 4           # caches of 0 to a million chunks
+python side-quests/tokenizer/bpe_measure.py lengths                    # chunks of 4 to 256 bytes, scanned and merged off a heap
+side-quests/tokenizer/tsan.sh python side-quests/tokenizer/bpe_measure.py threads --pieces 2   # the threads under ThreadSanitizer
 python -m pytest tests/test_bpe.py
 ```
 

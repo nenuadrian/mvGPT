@@ -31,7 +31,7 @@ p.sub_(group["lr"] * m_hat / (v_hat.sqrt() + group["eps"]))
 ```
 
 `optimizers.py` has it as a `torch.optim.Optimizer`, with the settings mvGPT trains with: betas of 0.9
-and 0.95, $\epsilon = 10^{-8}$ and a weight decay of 0.1. `tests/test_optimizers.py` trains two copies of a
+and 0.95, $\epsilon = 10^{-8}$ and a weight decay of 0.1. `test_optimizers.py` trains two copies of a
 small model, one with ours and one with `torch.optim.AdamW`, and checks that their weights match after
 five steps.
 
@@ -165,10 +165,10 @@ shorter, under one token a weight, so its 1.8× is no guide to larger models.
 and scalars with AdamW, each group with a learning rate of its own.
 
 ```bash
-python bakeoff.py adamw 1.2e-3 2.4e-3 4.8e-3   # a run for each peak learning rate, to results/bakeoff
-python bakeoff.py muon 4.8e-3 --seed 1          # another seed
-python bakeoff.py adamw 2.4e-3 --steps 2000     # another length
-python bakeoff_report.py                        # each optimizer's sweep
-python bakeoff_report.py --best                 # the best rate of each: seeds, AdamW's steps, time and memory
-python -m pytest tests/test_optimizers.py
+python side-quests/optimizers/bakeoff.py adamw 1.2e-3 2.4e-3 4.8e-3   # a run for each peak learning rate, to results/bakeoff
+python side-quests/optimizers/bakeoff.py muon 4.8e-3 --seed 1          # another seed
+python side-quests/optimizers/bakeoff.py adamw 2.4e-3 --steps 2000     # another length
+python side-quests/optimizers/bakeoff_report.py                        # each optimizer's sweep
+python side-quests/optimizers/bakeoff_report.py --best                 # the best rate of each: seeds, AdamW's steps, time and memory
+python -m pytest side-quests/optimizers/test_optimizers.py
 ```

@@ -6,12 +6,12 @@ file can be imported from Python. `kernels.mojo` writes the path a token takes t
 `mojo_model.py` calls them from Python, a token at a time, from one of our PyTorch checkpoints.
 
 ```bash
-xcodebuild -downloadComponent MetalToolchain    # on a Mac: Mojo builds its kernels for Metal with it
-uv pip install -r requirements.txt              # mojo and max, on macOS
-python -m pytest tests/test_mojo.py             # skipped where Mojo isn't installed
-python mojo_model.py checkpoints/sft/model.pt "Once upon a time"    # a story, and its tokens a second
-python mojo_bench.py checkpoints/sft/model.pt   # writing, PyTorch against MLX against our kernels
-mojo run launches.mojo                          # what launching a kernel and synchronizing cost
+xcodebuild -downloadComponent MetalToolchain                     # on a Mac: Mojo builds its kernels for Metal with it
+uv pip install -r requirements.txt                               # mojo and max, on macOS
+python -m pytest side-quests/mojo/test_mojo.py                   # skipped where Mojo isn't installed
+python side-quests/mojo/mojo_model.py checkpoints/sft/model.pt "Once upon a time"    # a story, and its tokens a second
+python side-quests/mojo/mojo_bench.py checkpoints/sft/model.pt   # writing, PyTorch against MLX against our kernels
+mojo run side-quests/mojo/launches.mojo                          # what launching a kernel and synchronizing cost
 ```
 
 `mojo` is the compiler, with `mojo.importer`, the import hook that compiles a `.mojo` file the first time Python
@@ -31,7 +31,7 @@ Mojo doesn't hand a plain `Int` to a GPU kernel (the kernels take `Int32`), refu
 buffer in a single call unless they have `MutAnyOrigin`, and asks a struct bound for Python for `write_to` and
 `write_repr_to`.
 
-`tests/test_mojo.py` checks the logits against PyTorch's, a token at a time (to 1e-4), and that greedy writing picks
+`test_mojo.py` checks the logits against PyTorch's, a token at a time (to 1e-4), and that greedy writing picks
 PyTorch's tokens.
 
 ## Three versions

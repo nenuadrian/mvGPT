@@ -45,9 +45,9 @@ and a list's "and 3 more" would hand back 3. So the agent gets "The King Penguin
 grams", and copies the number into its `ask math` call.
 
 ```bash
-python -m pytest tests/test_agent.py tests/test_graph_agent.py
-python agent.py checkpoints/graph-agent/model.pt "How much heavier is the King Penguin than the Great White Pelican?"
-python agent.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" --role graph
+python -m pytest side-quests/agents/test_agent.py side-quests/agents/test_graph_agent.py
+python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "How much heavier is the King Penguin than the Great White Pelican?"
+python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" --role graph
 ```
 
 ## The tasks
@@ -94,8 +94,8 @@ task, with file names training doesn't use (*phrasing*), and a weight or a speci
 1e-4, and the prompt and the tools' results masked out of the loss.
 
 ```bash
-python graph_agent_data.py ../smollerGraph/data/wikidata.txt   # needs data/agent/train.jsonl, from agent_data.py
-python graph_agent_sft.py 30   # with sg serve running, for the demo
+python side-quests/agents/graph_agent_data.py ../smollerGraph/data/wikidata.txt   # needs data/agent/train.jsonl, from agent_data.py
+python side-quests/agents/graph_agent_sft.py 30   # with sg serve running, for the demo
 ```
 
 Before it, asked as the agent, last episode's model writes a `<<cypher ...>>` call of its own, which
@@ -116,7 +116,7 @@ subagents handed back what the task needs, so a wrong answer with the facts righ
 slip.
 
 ```bash
-python graph_agent_eval.py checkpoints/graph-agent/model.pt   # with sg serve running
+python side-quests/agents/graph_agent_eval.py checkpoints/graph-agent/model.pt   # with sg serve running
 ```
 
 | The new tasks | Right | Facts right | Calls | Subagents | Tokens |

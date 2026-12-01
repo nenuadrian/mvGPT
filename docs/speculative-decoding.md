@@ -9,9 +9,9 @@ model checks them all in the pass that writes its own. With greedy decoding, the
 model writes a token at a time, in fewer passes.
 
 ```bash
-python -m pytest tests/test_speculative.py
-python speculative.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" --draft lookup
-python agent.py checkpoints/graph-agent/model.pt "How much heavier is the Okapi than the Lion?" --names task --draft checkpoints/draft/model.pt
+python -m pytest side-quests/agents/test_speculative.py
+python side-quests/agents/speculative.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" --draft lookup
+python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "How much heavier is the Okapi than the Lion?" --names task --draft checkpoints/draft/model.pt
 ```
 
 ## What a pass costs
@@ -29,7 +29,7 @@ as [episode 4](kv-cache.md) found, so a few more tokens cost little. On the CPU,
 and a half times as long, and about that up to sixteen.
 
 ```bash
-python speculative_bench.py checkpoints/graph-agent/model.pt
+python side-quests/agents/speculative_bench.py checkpoints/graph-agent/model.pt
 ```
 
 ## Guesses, checked in one pass
@@ -53,7 +53,7 @@ Two drafts:
   own, and drops what the model turned down.
 
 ```bash
-python draft_sft.py 30   # needs data/graph-agent/train.jsonl, from graph_agent_data.py
+python side-quests/agents/draft_sft.py 30   # needs data/graph-agent/train.jsonl, from graph_agent_data.py
 ```
 
 In 30 minutes on the Mac: 7,954 steps, 5.54 passes through the 44,996 examples, a held-out loss
@@ -88,7 +88,7 @@ did before.
 the task, with no draft, with lookup and with the draft model, k = 4:
 
 ```bash
-python speculative_eval.py checkpoints/graph-agent/model.pt checkpoints/draft/model.pt   # with sg serve running
+python side-quests/agents/speculative_eval.py checkpoints/graph-agent/model.pt checkpoints/draft/model.pt   # with sg serve running
 ```
 
 | Draft | Right | Traces as greedy's | Passes a task | Guesses kept | Seconds a task | Faster |

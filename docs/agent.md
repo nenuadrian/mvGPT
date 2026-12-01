@@ -38,10 +38,10 @@ another role's tools, a subagent can't start subagents, and a context stops afte
 refusal comes back to the model as a result starting with `error:`.
 
 ```bash
-python -m pytest tests/test_agent.py
-python agent.py checkpoints/agent/model.pt "Add up the numbers in jan.txt and feb.txt." --files '{"jan.txt": "120, 45, 300", "feb.txt": "18, 7, 220, 64"}'
-python agent.py checkpoints/agent/model.pt "Add up the numbers in jan.txt and feb.txt." --role files   # in one context
-python agent_app.py   # the chat, at http://127.0.0.1:7861
+python -m pytest side-quests/agents/test_agent.py
+python side-quests/agents/agent.py checkpoints/agent/model.pt "Add up the numbers in jan.txt and feb.txt." --files '{"jan.txt": "120, 45, 300", "feb.txt": "18, 7, 220, 64"}'
+python side-quests/agents/agent.py checkpoints/agent/model.pt "Add up the numbers in jan.txt and feb.txt." --role files   # in one context
+python side-quests/agents/agent_app.py   # the chat, at http://127.0.0.1:7861
 ```
 
 ## Sixty thousand traces

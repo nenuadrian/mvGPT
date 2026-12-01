@@ -75,16 +75,11 @@ python plot.py runs/*      # read the runs' logs and plot them to results/
 python bench.py checkpoints/sft/model.pt --device cpu  # check the KV cache and time it
 python hub.py checkpoints/sft/model.pt hf/sft  # save it as a GPT-2 for transformers, and as ONNX
 python app.py              # write stories in a web app, at http://127.0.0.1:7860
-python explore.py checkpoints/sft/model.pt --times     # the model as a graph, in Model Explorer
-python profiler.py checkpoints/sft/model.pt --device cpu   # where the time goes
-python decisions.py checkpoints/sft/model.pt --device cpu  # decisions in the code, measured
 python preferences.py 2000 200   # pairs of stories, the one that uses more of the words preferred
 python dpo.py 10                 # learn from the pairs with DPO for 10 minutes
 python ppo.py 10 0.05            # reinforcement learning with PPO, a KL weight of 0.05, for 10 minutes
 python lora.py 10                # fine-tune on instructions with LoRA, 2% of the weights, for 10 minutes
 python pretrain.py 10 --rope     # pretrain with rotary position embeddings, to checkpoints/pretrain-rope
-python context.py checkpoints/pretrain/model.pt checkpoints/pretrain-rope/model.pt  # past the window
-python attention_bench.py --device cpu   # attention by hand and flash attention: time and memory, by length
 python server.py         # the model as an OpenAI-style completions API, at http://127.0.0.1:8000
 python load.py           # a crowd of players against the server: tokens a second, and how long they wait
 python diffusion.py mask                         # a held-out story with some of its tokens hidden
@@ -92,7 +87,6 @@ python pretrain.py 10 --rope --bpe --diffusion   # a masked diffusion model, to 
 python diffusion.py write checkpoints/pretrain-rope-bpe-diffusion/model.pt --ladder 8 16 32 64  # write by unhiding
 python diffusion.py fill checkpoints/pretrain-rope-bpe-diffusion/model.pt "Once upon a time, there was a little dog named Max." "Max was never scared of the dark again."
 python bits.py checkpoints/pretrain-rope-bpe/model.pt checkpoints/pretrain-rope-bpe-diffusion/model.pt  # bits per character, a bound for diffusion
-python diffusion_bench.py checkpoints/pretrain-rope-bpe-diffusion/model.pt --against checkpoints/pretrain-rope-bpe/model.pt --judge checkpoints/pretrain-ddp/model.pt
 python pretrain.py 5 --rope --bpe --diffusion --init checkpoints/pretrain-rope-bpe/model.pt  # from a next-token model
 python grpo.py 10 0.05           # reinforcement learning with GRPO: 8 stories per instruction, no critic, for 10 minutes
 python summary.py --rope --modern   # a modern block: RMSNorm, SwiGLU, QK-norm and no biases
@@ -104,77 +98,121 @@ python data.py --web 1   # FineWeb-Edu: merges learned on web pages, the held-ou
 torchrun --standalone --nproc_per_node 1 pretrain_ddp.py 470 --web --compile --block 1024 --batch 24 --accum 4  # a night on one GPU
 python hellaswag.py checkpoints/pretrain-web/model.pt   # HellaSwag; gpt2 for GPT-2 small
 python bits.py checkpoints/pretrain-ddp/model.pt checkpoints/pretrain-web/model.pt --web  # bits per character on web pages
-python tool_data.py      # 50,000 questions for the calculator, and five held-out sets
-python tool_sft.py 10    # fine-tune the web model to call it, for 10 minutes
-python tool_eval.py checkpoints/tools/model.pt   # the calls, right and with the calculator off; --shots for a pretrained model
-python tools.py checkpoints/tools/model.pt "What is 48213 * 907?"
-python -m pytest tests/test_tools.py   # the calculator, what it refuses, and the loop
-python agent_data.py     # 60,000 traces for the agent and its subagents
-python agent_sft.py 30   # fine-tune the web model into all three roles, for 30 minutes
-python agent_eval.py checkpoints/agent/model.pt   # held-out tasks, and subagents against one context
-python agent.py checkpoints/agent/model.pt "Add up the numbers in jan.txt and feb.txt."   # in ./sandbox
-python agent_app.py      # the agent in a chat, at http://127.0.0.1:7861
-python -m pytest tests/test_agent.py   # the sandbox, the roles, and a subagent's context
-python long.py checkpoints/pretrain-web/model.pt      # loss by position past the window: a sliding window, and four ways to stretch RoPE
-python passkey.py checkpoints/pretrain-web/model.pt   # a pass key hidden in filler, by length, for each way
-python long_train.py yarn 15                          # fine-tune at 4,096 tokens, stretched with yarn (or pi), for 15 minutes
 python -m pytest tests/test_long.py   # each way's speeds, and a stretched model against the whole sequence
-python bakeoff.py adamw 1.2e-3 2.4e-3 4.8e-3   # train the stories model 1,000 steps at each peak learning rate (or lion, sophia, muon)
-python bakeoff.py muon 4.8e-3 --seed 1          # another seed; --steps 2000 for another length
-python bakeoff_report.py                        # each optimizer's sweep, by learning rate
-python bakeoff_report.py --best                 # each at its best: the seeds, AdamW's steps, the time and the memory
-python -m pytest tests/test_optimizers.py   # ours against PyTorch's AdamW and Muon, and what each update does
-python graph_data.py ../smollerGraph/data/wikidata.txt   # 30,000 questions answered by smollerGraph's sg serve, and four held-out sets
-python graph_sft.py 20   # fine-tune the agent to ask it in Cypher, for 20 minutes
-python graph_eval.py checkpoints/graph/model.pt   # the queries, right and with the graph off
-python graph.py checkpoints/graph/model.pt "What family is the Red fox in?"
-python -m pytest tests/test_graph.py   # the answers as text, the quotes, the loop, and the questions
-python graph_agent_data.py ../smollerGraph/data/wikidata.txt   # the agent's tasks that ask the graph, with episode 21's (run agent_data.py first)
-python graph_agent_sft.py 30   # fine-tune episode 24's model into the agent with a graph role, for 30 minutes
-python graph_agent_eval.py checkpoints/graph-agent/model.pt   # the new tasks, the graph role on its own, and episode 21's tasks
-python agent.py checkpoints/graph-agent/model.pt "How much heavier is the Okapi than the Baikal Seal?"
-python -m pytest tests/test_agent.py tests/test_graph_agent.py   # the graph role, and each task replayed through the agent
-python constrain.py checkpoints/graph-agent/model.pt "How much does the Okapi weigh?"   # the query's name a step at a time, copied from the task
-python agent.py checkpoints/graph-agent/model.pt "Are the Okapi and the Giraffe in the same family?" --names task   # or --names graph --facts ...
-python constrain_eval.py checkpoints/graph-agent/model.pt ../smollerGraph/data/wikidata.txt   # the graph role three ways, and the agent two
-python -m pytest tests/test_constrain.py   # the tokens a name allows, the quotes, a name in bytes, and the mask
-python speculative_bench.py checkpoints/graph-agent/model.pt   # a forward pass's time by its tokens, on the GPU and the CPU
-python speculative.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" --draft lookup   # a pass a line
-python draft_sft.py 30   # a small draft model, trained on the agent's tasks for 30 minutes
-python speculative_eval.py checkpoints/graph-agent/model.pt checkpoints/draft/model.pt   # the agent's tasks with each draft
-python -m pytest tests/test_speculative.py   # greedy decoding's text with each draft, lookup, the trimmed cache
-python interpret.py checkpoints/graph-agent/model.pt lens "How much does the King Penguin weigh?" " <<cypher MATCH (s:Species {name: '"   # each layer's next token
-python viewer.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" " <<cypher MATCH (s:Species {name: 'King Penguin'}) RETURN s.weight_g>>"   # attention.html
-python interpret.py checkpoints/graph-agent/model.pt heads   # the heads that look at the name, and the graph role without them
-python -m pytest tests/test_interpret.py   # the weights written out, the lens, heads off
 python -m pytest tests/test_hyena.py   # the FFT against the sums, causal, the matrices, the cache
-python hyena_bench.py --lengths 256 1024 4096 16384 65536   # a layer of attention and of Hyena, by length
-CUDA_VISIBLE_DEVICES=1 ./hyena_runs.sh   # six small models, half an hour each: attention, Hyena, hybrid at 1,024 and 4,096
 torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --compile --block 1024 --batch 24 --accum 4 --hyena   # episode 19's recipe, with Hyena
 torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --compile --block 1024 --batch 24 --accum 4 --hyena --attention-layers 3 9 --name web-hybrid   # and a hybrid
-python hyena_eval.py checkpoints/small-*-4096/model.pt   # loss by position, copying, pass keys, writing
-python flow.py ATTENTION.pt HYENA.pt "Marie Curie was born in Warsaw. Marie Curie was born in" --layer 3 --head 2   # one output, worked
-python recall.py --steps 30000 --lrs 1e-3   # multi-query associative recall, by mixer, width and pairs
-python trl_grpo.py 32 matched    # GRPO with Hugging Face's TRL, with grpo.py's settings, for 32 rollouts
-python trl_grpo.py 32 defaults   # and with TRL's defaults: no KL penalty, DAPO's loss, one pass, bfloat16
 python -m pytest tests/test_moe.py   # each token's two experts, the sizes, the balancing loss and the bias
 python pretrain.py --modern --moe 8 --steps 2000   # 8 experts, 2 per token, with the balancing loss (--balance bias or none)
-python experts.py checkpoints/pretrain-modern-moe8/model.pt   # which words each expert gets, block by block
-python -m pytest tests/test_mlx.py   # MLX against PyTorch: the logits, the greedy tokens, the round trip (macOS)
-python mlx_bench.py checkpoints/sft/model.pt   # writing and training, MLX against PyTorch, taking turns
-python mlx_pretrain.py 1250   # pretraining in MLX, saved as a PyTorch checkpoint in checkpoints/pretrain-mlx
-python sae.py norms checkpoints/pretrain-web/model.pt   # the stream's length by position: the attention sink
-python sae.py train checkpoints/pretrain-web/model.pt   # a sparse autoencoder on the stream after block 6, 15 minutes
-python sae.py evaluate checkpoints/sae/sae.pt   # the model's loss through it, and with the average token
-python sae.py show checkpoints/sae/sae.pt 1621 1767 5386   # where features fire, and the tokens they raise
-python sae.py steer checkpoints/sae/sae.pt 5386 "My favourite thing to do at night is" --strength 12
-python bpe_measure.py memory --pieces 6   # the tokenizer on web pages: speed, the process's peak and what malloc holds
-python bpe_measure.py speed      # one thread, the best of three (also: cache, profile, threads, doubling, lengths)
-./tsan.sh python bpe_measure.py threads --pieces 2   # the threads under ThreadSanitizer
-python -m pytest tests/test_mojo.py   # our Mojo kernels against PyTorch: the logits, a token at a time, and the greedy tokens (macOS)
-python mojo_model.py checkpoints/sft/model.pt "Once upon a time"   # a story written through our Mojo kernels on the GPU
-python mojo_bench.py checkpoints/sft/model.pt   # writing: PyTorch, MLX and our Mojo kernels, taking turns
-mojo run launches.mojo   # what starting a kernel on the GPU and waiting for it cost
+```
+
+## Side quests
+
+Some episodes step off the training pipeline to look at one thing, such as the profiler, a longer context, an
+agent, Hyena or Mojo. Their scripts are in `side-quests/`, in a folder for each, and nothing at the root imports
+them. Each one runs from the root by its path, and writes to the same `checkpoints/`, `results/` and `runs/`. An
+episode's video and Colab notebook use the code at the episode's tag, where these files are still at the root.
+
+| Side quest | Episodes | What it does |
+|---|---|---|
+| [`profiling`](side-quests/profiling) | 6 | The model as a graph in Model Explorer, PyTorch's profiler, and decisions in the code, measured |
+| [`long-context`](side-quests/long-context) | 10, 22 | Loss past the window, a pass key by length, and RoPE stretched four ways and fine-tuned |
+| [`tokenizer`](side-quests/tokenizer) | 11, 34 | The C++ BPE tokenizer timed against Python's, then measured on web pages, and under ThreadSanitizer |
+| [`flash-attention`](side-quests/flash-attention) | 13 | Attention by hand and flash attention, timed and measured by length |
+| [`diffusion`](side-quests/diffusion) | 15 | The diffusion model against next-token prediction, by steps and by a judge |
+| [`agents`](side-quests/agents) | 20, 21, 24–28 | A calculator, an agent with subagents, a graph database, constrained and speculative decoding, and attention heads looked at and turned off |
+| [`optimizers`](side-quests/optimizers) | 23 | AdamW, Lion, Sophia and Muon from scratch, raced at their best learning rates |
+| [`hyena`](side-quests/hyena) | 29 | Hyena timed against attention, and measured on loss by position, copying and recall |
+| [`trl`](side-quests/trl) | 30 | GRPO with Hugging Face's TRL, next to our own |
+| [`moe`](side-quests/moe) | 31 | Which words each expert gets |
+| [`mlx`](side-quests/mlx) | 32 | Our GPT in Apple's MLX, raced against PyTorch, and pretrained in it |
+| [`sae`](side-quests/sae) | 33 | A sparse autoencoder on the web model's stream, its features, and steering |
+| [`mojo`](side-quests/mojo) | 35 | Our GPT's writing as Mojo kernels on a Mac's GPU, raced against PyTorch and MLX |
+
+```bash
+python side-quests/profiling/explore.py checkpoints/sft/model.pt --times     # the model as a graph, in Model Explorer
+python side-quests/profiling/profiler.py checkpoints/sft/model.pt --device cpu   # where the time goes
+python side-quests/profiling/decisions.py checkpoints/sft/model.pt --device cpu  # decisions in the code, measured
+
+python side-quests/long-context/context.py checkpoints/pretrain/model.pt checkpoints/pretrain-rope/model.pt  # past the window
+python side-quests/long-context/long.py checkpoints/pretrain-web/model.pt      # loss by position past the window: a sliding window, and four ways to stretch RoPE
+python side-quests/long-context/passkey.py checkpoints/pretrain-web/model.pt   # a pass key hidden in filler, by length, for each way
+python side-quests/long-context/long_train.py yarn 15                          # fine-tune at 4,096 tokens, stretched with yarn (or pi), for 15 minutes
+
+python side-quests/tokenizer/bpe_measure.py memory --pieces 6   # the tokenizer on web pages: speed, the process's peak and what malloc holds
+python side-quests/tokenizer/bpe_measure.py speed      # one thread, the best of three (also: cache, profile, threads, doubling, lengths)
+side-quests/tokenizer/tsan.sh python side-quests/tokenizer/bpe_measure.py threads --pieces 2   # the threads under ThreadSanitizer
+
+python side-quests/flash-attention/attention_bench.py --device cpu   # attention by hand and flash attention: time and memory, by length
+
+python side-quests/diffusion/diffusion_bench.py checkpoints/pretrain-rope-bpe-diffusion/model.pt --against checkpoints/pretrain-rope-bpe/model.pt --judge checkpoints/pretrain-ddp/model.pt
+
+python side-quests/agents/tool_data.py      # 50,000 questions for the calculator, and five held-out sets
+python side-quests/agents/tool_sft.py 10    # fine-tune the web model to call it, for 10 minutes
+python side-quests/agents/tool_eval.py checkpoints/tools/model.pt   # the calls, right and with the calculator off; --shots for a pretrained model
+python side-quests/agents/tools.py checkpoints/tools/model.pt "What is 48213 * 907?"
+python -m pytest side-quests/agents/test_tools.py   # the calculator, what it refuses, and the loop
+python side-quests/agents/agent_data.py     # 60,000 traces for the agent and its subagents
+python side-quests/agents/agent_sft.py 30   # fine-tune the web model into all three roles, for 30 minutes
+python side-quests/agents/agent_eval.py checkpoints/agent/model.pt   # held-out tasks, and subagents against one context
+python side-quests/agents/agent.py checkpoints/agent/model.pt "Add up the numbers in jan.txt and feb.txt."   # in ./sandbox
+python side-quests/agents/agent_app.py      # the agent in a chat, at http://127.0.0.1:7861
+python -m pytest side-quests/agents/test_agent.py   # the sandbox, the roles, and a subagent's context
+python side-quests/agents/graph_data.py ../smollerGraph/data/wikidata.txt   # 30,000 questions answered by smollerGraph's sg serve, and four held-out sets
+python side-quests/agents/graph_sft.py 20   # fine-tune the agent to ask it in Cypher, for 20 minutes
+python side-quests/agents/graph_eval.py checkpoints/graph/model.pt   # the queries, right and with the graph off
+python side-quests/agents/graph.py checkpoints/graph/model.pt "What family is the Red fox in?"
+python -m pytest side-quests/agents/test_graph.py   # the answers as text, the quotes, the loop, and the questions
+python side-quests/agents/graph_agent_data.py ../smollerGraph/data/wikidata.txt   # the agent's tasks that ask the graph, with episode 21's (run side-quests/agents/agent_data.py first)
+python side-quests/agents/graph_agent_sft.py 30   # fine-tune episode 24's model into the agent with a graph role, for 30 minutes
+python side-quests/agents/graph_agent_eval.py checkpoints/graph-agent/model.pt   # the new tasks, the graph role on its own, and episode 21's tasks
+python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "How much heavier is the Okapi than the Baikal Seal?"
+python -m pytest side-quests/agents/test_agent.py side-quests/agents/test_graph_agent.py   # the graph role, and each task replayed through the agent
+python side-quests/agents/constrain.py checkpoints/graph-agent/model.pt "How much does the Okapi weigh?"   # the query's name a step at a time, copied from the task
+python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "Are the Okapi and the Giraffe in the same family?" --names task   # or --names graph --facts ...
+python side-quests/agents/constrain_eval.py checkpoints/graph-agent/model.pt ../smollerGraph/data/wikidata.txt   # the graph role three ways, and the agent two
+python -m pytest side-quests/agents/test_constrain.py   # the tokens a name allows, the quotes, a name in bytes, and the mask
+python side-quests/agents/speculative_bench.py checkpoints/graph-agent/model.pt   # a forward pass's time by its tokens, on the GPU and the CPU
+python side-quests/agents/speculative.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" --draft lookup   # a pass a line
+python side-quests/agents/draft_sft.py 30   # a small draft model, trained on the agent's tasks for 30 minutes
+python side-quests/agents/speculative_eval.py checkpoints/graph-agent/model.pt checkpoints/draft/model.pt   # the agent's tasks with each draft
+python -m pytest side-quests/agents/test_speculative.py   # greedy decoding's text with each draft, lookup, the trimmed cache
+python side-quests/agents/interpret.py checkpoints/graph-agent/model.pt lens "How much does the King Penguin weigh?" " <<cypher MATCH (s:Species {name: '"   # each layer's next token
+python side-quests/agents/viewer.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" " <<cypher MATCH (s:Species {name: 'King Penguin'}) RETURN s.weight_g>>"   # attention.html
+python side-quests/agents/interpret.py checkpoints/graph-agent/model.pt heads   # the heads that look at the name, and the graph role without them
+python -m pytest side-quests/agents/test_interpret.py   # the weights written out, the lens, heads off
+
+python side-quests/optimizers/bakeoff.py adamw 1.2e-3 2.4e-3 4.8e-3   # train the stories model 1,000 steps at each peak learning rate (or lion, sophia, muon)
+python side-quests/optimizers/bakeoff.py muon 4.8e-3 --seed 1          # another seed; --steps 2000 for another length
+python side-quests/optimizers/bakeoff_report.py                        # each optimizer's sweep, by learning rate
+python side-quests/optimizers/bakeoff_report.py --best                 # each at its best: the seeds, AdamW's steps, the time and the memory
+python -m pytest side-quests/optimizers/test_optimizers.py   # ours against PyTorch's AdamW and Muon, and what each update does
+
+python side-quests/hyena/hyena_bench.py --lengths 256 1024 4096 16384 65536   # a layer of attention and of Hyena, by length
+CUDA_VISIBLE_DEVICES=1 side-quests/hyena/hyena_runs.sh   # six small models, half an hour each: attention, Hyena, hybrid at 1,024 and 4,096
+python side-quests/hyena/hyena_eval.py checkpoints/small-*-4096/model.pt   # loss by position, copying, pass keys, writing
+python side-quests/hyena/flow.py ATTENTION.pt HYENA.pt "Marie Curie was born in Warsaw. Marie Curie was born in" --layer 3 --head 2   # one output, worked
+python side-quests/hyena/recall.py --steps 30000 --lrs 1e-3   # multi-query associative recall, by mixer, width and pairs
+
+python side-quests/trl/trl_grpo.py 32 matched    # GRPO with Hugging Face's TRL, with grpo.py's settings, for 32 rollouts
+python side-quests/trl/trl_grpo.py 32 defaults   # and with TRL's defaults: no KL penalty, DAPO's loss, one pass, bfloat16
+
+python side-quests/moe/experts.py checkpoints/pretrain-modern-moe8/model.pt   # which words each expert gets, block by block
+
+python -m pytest side-quests/mlx/test_mlx.py   # MLX against PyTorch: the logits, the greedy tokens, the round trip (macOS)
+python side-quests/mlx/mlx_bench.py checkpoints/sft/model.pt   # writing and training, MLX against PyTorch, taking turns
+python side-quests/mlx/mlx_pretrain.py 1250   # pretraining in MLX, saved as a PyTorch checkpoint in checkpoints/pretrain-mlx
+
+python side-quests/sae/sae.py norms checkpoints/pretrain-web/model.pt   # the stream's length by position: the attention sink
+python side-quests/sae/sae.py train checkpoints/pretrain-web/model.pt   # a sparse autoencoder on the stream after block 6, 15 minutes
+python side-quests/sae/sae.py evaluate checkpoints/sae/sae.pt   # the model's loss through it, and with the average token
+python side-quests/sae/sae.py show checkpoints/sae/sae.pt 1621 1767 5386   # where features fire, and the tokens they raise
+python side-quests/sae/sae.py steer checkpoints/sae/sae.pt 5386 "My favourite thing to do at night is" --strength 12
+
+python -m pytest side-quests/mojo/test_mojo.py   # our Mojo kernels against PyTorch: the logits, a token at a time, and the greedy tokens (macOS)
+python side-quests/mojo/mojo_model.py checkpoints/sft/model.pt "Once upon a time"   # a story written through our Mojo kernels on the GPU
+python side-quests/mojo/mojo_bench.py checkpoints/sft/model.pt   # writing: PyTorch, MLX and our Mojo kernels, taking turns
+mojo run side-quests/mojo/launches.mojo   # what starting a kernel on the GPU and waiting for it cost
 ```
 
 ## Docs

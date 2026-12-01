@@ -6,14 +6,14 @@ operations PyTorch runs, and PyTorch's profiler times them.
 
 ## The model as a graph
 
-[`explore.py`](https://github.com/nenuadrian/mvGPT/blob/main/explore.py) exports the model with
+[`explore.py`](https://github.com/nenuadrian/mvGPT/blob/main/side-quests/profiling/explore.py) exports the model with
 `torch.export`, which runs it on a full context window and records each operation, with its shapes,
 as a graph: 163 operations for 256 tokens. It opens the graph in
 [Model Explorer](https://github.com/google-ai-edge/model-explorer), in the browser.
 
 ```bash
-python explore.py checkpoints/sft/model.pt            # http://localhost:8080
-python explore.py checkpoints/sft/model.pt --times    # each operation coloured by its time on the CPU
+python side-quests/profiling/explore.py checkpoints/sft/model.pt            # http://localhost:8080
+python side-quests/profiling/explore.py checkpoints/sft/model.pt --times    # each operation coloured by its time on the CPU
 ```
 
 With `--times`, it runs the graph a node at a time with `torch.fx.Interpreter`, each node labelled
@@ -22,13 +22,13 @@ scores the 10,000 tokens of the vocabulary at each position, is the slowest node
 
 ## The profiler
 
-[`profiler.py`](https://github.com/nenuadrian/mvGPT/blob/main/profiler.py) profiles a pass over a
+[`profiler.py`](https://github.com/nenuadrian/mvGPT/blob/main/side-quests/profiling/profiler.py) profiles a pass over a
 full context window, where each operation has enough work for its time to be its own, and writing
 100 tokens with the KV cache, where the operations are small and many:
 
 ```bash
-python profiler.py checkpoints/sft/model.pt --device cpu --out results
-python profiler.py checkpoints/sft/model.pt --device mps --out results
+python side-quests/profiling/profiler.py checkpoints/sft/model.pt --device cpu --out results
+python side-quests/profiling/profiler.py checkpoints/sft/model.pt --device mps --out results
 ```
 
 It prints each operation the run called, how often, and its share of the time, and writes the
@@ -46,7 +46,7 @@ records the GPU's kernels.
 
 ## Decisions, measured
 
-[`decisions.py`](https://github.com/nenuadrian/mvGPT/blob/main/decisions.py) runs `model.py` with
+[`decisions.py`](https://github.com/nenuadrian/mvGPT/blob/main/side-quests/profiling/decisions.py) runs `model.py` with
 a function swapped for another, through `unittest.mock`, and times a pass and a token:
 
 | Decision | Pass, CPU | Pass, GPU | Token, CPU | Token, GPU |

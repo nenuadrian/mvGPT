@@ -15,9 +15,9 @@ o n → on          on c → onc          onc e → once          ␣ once → �
 `bpe/bpe.cpp` is the tokenizer, in C++, built into a Python module with pybind11:
 
 ```bash
-python setup.py build_ext --inplace    # builds bpe.*.so
-pytest tests                           # the C++ against bpe_reference.py, in plain Python
-python bpe_bench.py                    # how much faster the C++ is
+python setup.py build_ext --inplace          # builds bpe.*.so
+pytest tests                                 # the C++ against bpe_reference.py, in plain Python
+python side-quests/tokenizer/bpe_bench.py    # how much faster the C++ is
 ```
 
 - `pretokenize` splits text into chunks that merges never cross: a word or a run of punctuation,

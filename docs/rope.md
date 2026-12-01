@@ -37,7 +37,7 @@ whole window again for each token.
 ```bash
 python pretrain.py 10 --rope    # to checkpoints/pretrain-rope
 python evaluate.py checkpoints/pretrain/model.pt checkpoints/pretrain-rope/model.pt
-python context.py checkpoints/pretrain/model.pt checkpoints/pretrain-rope/model.pt
+python side-quests/long-context/context.py checkpoints/pretrain/model.pt checkpoints/pretrain-rope/model.pt
 ```
 
 ## Past the window

@@ -139,15 +139,15 @@ as the window has tokens.
 
 ```bash
 python -m pytest -q tests/test_hyena.py
-python hyena_bench.py --lengths 256 1024 4096 16384 65536           # a layer of each, forward and backward
+python side-quests/hyena/hyena_bench.py --lengths 256 1024 4096 16384 65536           # a layer of each, forward and backward
 torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --compile --block 1024 \
-  --batch 24 --accum 4 --hyena --name web-hyena                      # episode 19's recipe, with Hyena
+  --batch 24 --accum 4 --hyena --name web-hyena                                        # episode 19's recipe, with Hyena
 torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --compile --block 1024 \
   --batch 24 --accum 4 --hyena --attention-layers 3 9 --name web-hybrid   # and the hybrid
-CUDA_VISIBLE_DEVICES=1 ./hyena_runs.sh                               # the six small models, half an hour each
-python hyena_eval.py checkpoints/small-*-4096/model.pt               # loss by position, copying, pass keys, writing
-python hyena_eval.py checkpoints/pretrain-web/model.pt checkpoints/web-hyena/model.pt checkpoints/web-hybrid/model.pt
-python hellaswag.py checkpoints/web-hyena/model.pt                   # and bits.py MODEL.pt ... --web
-python flow.py ATTENTION.pt HYENA.pt "Marie Curie was born in Warsaw. Marie Curie was born in" --layer 3 --head 2
-python recall.py --steps 30000 --lrs 1e-3                            # multi-query associative recall
+CUDA_VISIBLE_DEVICES=1 side-quests/hyena/hyena_runs.sh                                 # the six small models, half an hour each
+python side-quests/hyena/hyena_eval.py checkpoints/small-*-4096/model.pt               # loss by position, copying, pass keys, writing
+python side-quests/hyena/hyena_eval.py checkpoints/pretrain-web/model.pt checkpoints/web-hyena/model.pt checkpoints/web-hybrid/model.pt
+python hellaswag.py checkpoints/web-hyena/model.pt                                     # and bits.py MODEL.pt ... --web
+python side-quests/hyena/flow.py ATTENTION.pt HYENA.pt "Marie Curie was born in Warsaw. Marie Curie was born in" --layer 3 --head 2
+python side-quests/hyena/recall.py --steps 30000 --lrs 1e-3                            # multi-query associative recall
 ```

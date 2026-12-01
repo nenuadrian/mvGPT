@@ -7,11 +7,11 @@ up, weighted by the scores. The idea goes back to Shazeer et al.'s sparsely-gate
 
 ```bash
 python -m pytest tests/test_moe.py
-python pretrain.py --modern --steps 2000                       # the dense model, for comparison
-python pretrain.py --modern --moe 8 --steps 2000               # 8 experts, 2 per token, the balancing loss
+python pretrain.py --modern --steps 2000                                       # the dense model, for comparison
+python pretrain.py --modern --moe 8 --steps 2000                               # 8 experts, 2 per token, the balancing loss
 python pretrain.py --modern --moe 8 --balance none --steps 2000
 python pretrain.py --modern --moe 8 --balance bias --steps 2000
-python experts.py checkpoints/pretrain-modern-moe8/model.pt    # which words each expert gets
+python side-quests/moe/experts.py checkpoints/pretrain-modern-moe8/model.pt    # which words each expert gets
 ```
 
 ## Sizes

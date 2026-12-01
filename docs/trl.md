@@ -2,7 +2,7 @@
 
 [GRPO](grpo.md) was written by hand in `grpo.py`. [TRL](https://huggingface.co/docs/trl), Hugging
 Face's library for training language models after pretraining, has a GRPO trainer of its own, used on
-models with billions of parameters. [`trl_grpo.py`](https://github.com/nenuadrian/mvGPT/blob/main/trl_grpo.py)
+models with billions of parameters. [`trl_grpo.py`](https://github.com/nenuadrian/mvGPT/blob/main/side-quests/trl/trl_grpo.py)
 gives it our fine-tuned model and our reward, first with `grpo.py`'s settings and then with TRL's
 defaults, and measures what it trained with our own scripts.
 
@@ -62,7 +62,7 @@ instructions.
 | Activations kept for the backward pass | `gradient_checkpointing=False` | recomputed, to save memory |
 | Groups whose stories all tie, counted | logged as `frac_reward_zero_std` | |
 
-`python trl_grpo.py 32 matched` uses all of `grpo.py`'s settings. `python trl_grpo.py 32 defaults`
+`trl_grpo.py 32 matched` uses all of `grpo.py`'s settings. `trl_grpo.py 32 defaults`
 keeps our learning rate, schedule and story length, and takes TRL's defaults for the rest: no KL
 penalty, [DAPO](https://arxiv.org/abs/2503.14476)'s loss, one pass, bfloat16 and gradient checkpointing. TRL's documentation of its
 [loss types](https://huggingface.co/docs/trl/grpo_trainer#loss-types) compares GRPO's, DAPO's and
@@ -77,8 +77,8 @@ name or path. A model built in memory has none, and the trainer stops with
 tokenizer. With TRL's defaults, there's no reference to load.
 
 ```bash
-python trl_grpo.py 32 matched    # grpo.py's settings, to checkpoints/trl/matched
-python trl_grpo.py 32 defaults   # TRL's defaults, to checkpoints/trl/defaults
+python side-quests/trl/trl_grpo.py 32 matched    # grpo.py's settings, to checkpoints/trl/matched
+python side-quests/trl/trl_grpo.py 32 defaults   # TRL's defaults, to checkpoints/trl/defaults
 python evaluate.py checkpoints/sft/model.pt checkpoints/trl/matched/model.pt checkpoints/trl/defaults/model.pt
 ```
 

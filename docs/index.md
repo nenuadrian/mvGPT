@@ -7,7 +7,8 @@ stories, so it learns to write believable English in minutes on a laptop.
 
 It's the code of the YouTube series [Minimum Viable GPT](https://mvgpt.nenuadrian.com), which builds
 it one tagged step at a time and then takes it through the training pipeline of a language model.
-Each episode adds a page here.
+Each episode adds a page here. The episodes that step off the pipeline keep their code in `side-quests/`, and
+[Side quests](side-quests.md) lists them.
 
 ## The model at a glance
 

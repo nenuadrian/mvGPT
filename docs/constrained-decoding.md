@@ -8,9 +8,9 @@ That's constrained decoding, which is how production models keep a response to a
 grammar.
 
 ```bash
-python -m pytest tests/test_constrain.py
-python constrain.py checkpoints/graph-agent/model.pt "How much does the Okapi weigh?"   # names copied from the task
-python agent.py checkpoints/graph-agent/model.pt "Are the Okapi and the Giraffe in the same family?" --names task
+python -m pytest side-quests/agents/test_constrain.py
+python side-quests/agents/constrain.py checkpoints/graph-agent/model.pt "How much does the Okapi weigh?"   # names copied from the task
+python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "Are the Okapi and the Giraffe in the same family?" --names task
 ```
 
 ## A mask on the logits
@@ -47,7 +47,7 @@ facts file. They keep a name real, not right. The model's likeliest token after 
 and the graph has an Oak Titmouse:
 
 ```
-$ python constrain.py checkpoints/graph-agent/model.pt "How much does the Okapi weigh?" --names graph --facts ../smollerGraph/data/wikidata.txt
+$ python side-quests/agents/constrain.py checkpoints/graph-agent/model.pt "How much does the Okapi weigh?" --names graph --facts ../smollerGraph/data/wikidata.txt
 name so far           most likely        allowed  their share   picked
 '                     'O'         7.7%       621        18.1%   'O'
 'O                    'ak'       25.0%       139        33.3%   'ak'
@@ -84,7 +84,7 @@ agent [episode 25](graph-agent.md)'s held-out tasks two ways, greedily, through 
 an animal it doesn't hold, as in the *missing* set.
 
 ```bash
-python constrain_eval.py checkpoints/graph-agent/model.pt ../smollerGraph/data/wikidata.txt   # with sg serve running
+python side-quests/agents/constrain_eval.py checkpoints/graph-agent/model.pt ../smollerGraph/data/wikidata.txt   # with sg serve running
 ```
 
 | The graph role | Free | The graph's names | The task's words | Off the graph |

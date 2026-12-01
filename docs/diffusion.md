@@ -98,7 +98,7 @@ Mac's GPU, and scores them with the 91-million-parameter next-token model from
 [Training on several GPUs](distributed.md):
 
 ```bash
-python diffusion_bench.py checkpoints/pretrain-rope-bpe-diffusion/model.pt --against checkpoints/pretrain-rope-bpe/model.pt --judge checkpoints/pretrain-ddp/model.pt
+python side-quests/diffusion/diffusion_bench.py checkpoints/pretrain-rope-bpe-diffusion/model.pt --against checkpoints/pretrain-rope-bpe/model.pt --judge checkpoints/pretrain-ddp/model.pt
 ```
 
 | | Steps | ms a story | Tokens | Judge's perplexity | Distinct 3-word runs |
