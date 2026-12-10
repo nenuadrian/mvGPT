@@ -45,11 +45,19 @@ def examples(batch, length, pairs, generator, device):
     return x.to(device), y.to(device)
 
 
+# What each mixer's name builds: episode 29's attention, Hyena and hybrid, and episode 37's linear attention with each
+# decay, and its hybrid.
+MIXERS = {"attention": dict(mixer="attention"), "hyena": dict(mixer="hyena"),
+          "hybrid": dict(mixer="hyena", attention_layers=(1,)), "linear": dict(mixer="linear"),
+          "linear-fixed": dict(mixer="linear", decay="fixed"), "linear-token": dict(mixer="linear", decay="token"),
+          "linear-hybrid": dict(mixer="linear", decay="token", attention_layers=(1,))}
+
+
 def model_for(mixer, width, length):
-    # Two blocks, as in the Zoology paper: attention in both, Hyena in both, or Hyena then attention.
+    # Two blocks, as in the Zoology paper: attention in both, Hyena or linear attention in both, or either one then
+    # attention.
     config = GPTConfig(vocab_size=VOCAB, block_size=length, n_layer=2, n_head=max(1, width // 32), n_embd=width,
-                       dropout=0.0, rope=True, mixer="attention" if mixer == "attention" else "hyena",
-                       attention_layers=(1,) if mixer == "hybrid" else ())
+                       dropout=0.0, rope=True, **MIXERS[mixer])
     return GPT(config)
 
 
@@ -96,7 +104,7 @@ def train(mixer, width, length, mix, steps, lr, device, seed=0):
 def main():
     parser = argparse.ArgumentParser(description="Train two-block models on multi-query associative recall, and "
                                      "measure how many keys they answer, by mixer, width and number of pairs.")
-    parser.add_argument("--mixers", nargs="+", default=["attention", "hyena", "hybrid"])
+    parser.add_argument("--mixers", nargs="+", default=["attention", "hyena", "hybrid"], choices=list(MIXERS))
     parser.add_argument("--widths", type=int, nargs="+", default=[64, 128, 256])
     parser.add_argument("--pairs", type=int, nargs="+", default=[4, 8, 16, 32, 64],
                         help="each model trains on these numbers of pairs, the fewest first, and is scored on each")
