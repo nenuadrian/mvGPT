@@ -35,6 +35,7 @@ class GPTConfig:
     qk_norm: bool = False  # RMSNorm on each head's queries and keys, before attention compares them
     n_kv_head: int | None = None  # heads of keys and values, each shared by a group of query heads; None is n_head
     mixer: str = "attention"  # what mixes the tokens in a block: "attention", "hyena" or "linear" (linear_attention.py)
+    decay: str = "none"  # with mixer "linear": "none", "fixed" for each head, or "token", computed from each token
     attention_layers: tuple = ()  # with mixer "hyena" or "linear", the blocks that keep attention, from 0: a hybrid
     n_expert: int = 0  # a mixture of experts in place of each block's MLP, with this many; 0 is one MLP
     expert_top_k: int = 2  # the experts each token goes to
@@ -362,8 +363,8 @@ class Block(nn.Module):
             # Hyena's convolutions know how far back each token is, so the rotary angles aren't for them.
             x = x + self.hyena(self.attn_norm(x), cache)
         elif hasattr(self, "linear"):
-            # Neither does linear attention: its sums don't keep the tokens' order, and the short filter gives it the
-            # order of the last three tokens.
+            # Neither does linear attention: its sums don't keep the tokens' order, and the short filter and the
+            # decay give it what it knows of where a token is.
             x = x + self.linear(self.attn_norm(x), cache)
         else:
             x = x + self.attn(self.attn_norm(x), cache, angles)
@@ -398,6 +399,10 @@ class GPT(nn.Module):
                 nn.init.normal_(module.weight, mean=0.0, std=std)
             if isinstance(module, nn.Linear) and module.bias is not None:
                 nn.init.zeros_(module.bias)
+        for block in self.blocks:
+            if hasattr(block, "linear"):
+                # After the loop, which visits a block's gate after the block and zeroes its bias.
+                block.linear.reset_gate()
 
     def num_params(self):
         return sum(p.numel() for p in self.parameters())
