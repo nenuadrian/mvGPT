@@ -6,6 +6,7 @@ import torch.nn as nn
 from torch.nn import functional as F
 
 from hyena import Hyena
+from linear_attention import LinearAttention, state_bytes
 
 
 def pick_device():
@@ -33,8 +34,8 @@ class GPTConfig:
     swiglu: bool = False  # a gated MLP, SwiGLU, in place of GELU's
     qk_norm: bool = False  # RMSNorm on each head's queries and keys, before attention compares them
     n_kv_head: int | None = None  # heads of keys and values, each shared by a group of query heads; None is n_head
-    mixer: str = "attention"  # what mixes the tokens in each block: "attention", or "hyena" (hyena.py)
-    attention_layers: tuple = ()  # with mixer "hyena", the blocks that keep attention, from 0: a hybrid
+    mixer: str = "attention"  # what mixes the tokens in a block: "attention", "hyena" or "linear" (linear_attention.py)
+    attention_layers: tuple = ()  # with mixer "hyena" or "linear", the blocks that keep attention, from 0: a hybrid
     n_expert: int = 0  # a mixture of experts in place of each block's MLP, with this many; 0 is one MLP
     expert_top_k: int = 2  # the experts each token goes to
     expert_hidden: int | None = None  # an expert's width; None is the MLP's divided by top k, for as much compute
@@ -52,6 +53,8 @@ class KVCache:
         self.values = [None] * n_layer
         # Hyena's blocks (hyena.py) keep theirs here instead: each token's gated values, and the last two projections.
         self.hyena = [None] * n_layer
+        # And linear attention's blocks theirs: a state per head, which stays the same size, and two projections.
+        self.linear = [None] * n_layer
         # The position of the next token, which, once the cache slides, is past the tokens it keeps.
         self.position = 0
 
@@ -88,9 +91,12 @@ class KVCache:
 def kv_cache_bytes(config, tokens, bytes_per_number=4):
     # Per token, a key and a value for each layer, key and value head and channel; float32 is 4 bytes a number.
     # A Hyena block keeps one number a channel instead, and its last two tokens' projections, which don't grow.
-    hyena = config.n_layer - len(config.attention_layers) if config.mixer == "hyena" else 0
-    per_token = 2 * (config.n_layer - hyena) * (config.n_kv_head or config.n_head) * (config.n_embd // config.n_head)
-    return (per_token + hyena * config.n_embd) * tokens * bytes_per_number
+    # A linear attention block keeps a state that doesn't grow at all.
+    others = config.n_layer - len(config.attention_layers) if config.mixer != "attention" else 0
+    hyena = others if config.mixer == "hyena" else 0
+    per_token = 2 * (config.n_layer - others) * (config.n_kv_head or config.n_head) * (config.n_embd // config.n_head)
+    fixed = others * state_bytes(config, bytes_per_number) if config.mixer == "linear" else 0
+    return (per_token + hyena * config.n_embd) * tokens * bytes_per_number + fixed
 
 
 SCALINGS = ("pi", "ntk", "parts", "yarn")
@@ -341,9 +347,11 @@ class MoE(nn.Module):
 class Block(nn.Module):
     def __init__(self, config, layer):
         super().__init__()
-        self.attn_norm = norm_layer(config, config.n_embd)  # before attention, or before Hyena in its place
+        self.attn_norm = norm_layer(config, config.n_embd)  # before attention, or what mixes the tokens in its place
         if config.mixer == "hyena" and layer not in config.attention_layers:
             self.hyena = Hyena(config, layer)
+        elif config.mixer == "linear" and layer not in config.attention_layers:
+            self.linear = LinearAttention(config, layer)
         else:
             self.attn = CausalSelfAttention(config, layer)
         self.mlp_norm = norm_layer(config, config.n_embd)
@@ -353,6 +361,10 @@ class Block(nn.Module):
         if hasattr(self, "hyena"):
             # Hyena's convolutions know how far back each token is, so the rotary angles aren't for them.
             x = x + self.hyena(self.attn_norm(x), cache)
+        elif hasattr(self, "linear"):
+            # Neither does linear attention: its sums don't keep the tokens' order, and the short filter gives it the
+            # order of the last three tokens.
+            x = x + self.linear(self.attn_norm(x), cache)
         else:
             x = x + self.attn(self.attn_norm(x), cache, angles)
         x = x + self.mlp(self.mlp_norm(x))

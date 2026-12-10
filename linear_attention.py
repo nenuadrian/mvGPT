@@ -13,6 +13,7 @@ gets.
 """
 
 import torch
+import torch.nn as nn
 from torch.nn import functional as F
 
 CHUNK = 64  # tokens a chunk, in the form training runs
@@ -78,3 +79,45 @@ def chunked(q, k, v, state=None, chunk=CHUNK):
     before = q @ begin
     y = (inside + before).view(B, H, n * chunk, d + 1)[..., :T, :]
     return divide(y), state
+
+
+class LinearAttention(nn.Module):
+    # Where a block had attention: each token projected to q, k and v, through the short filter Hyena has, then
+    # linear attention for each head.
+    def __init__(self, config, layer):
+        super().__init__()
+        C, H = config.n_embd, config.n_head
+        self.layer, self.n_head = layer, H
+        self.in_proj = nn.Linear(C, 3 * C, bias=config.bias)
+        # A filter three tokens long on each channel, as in hyena.py: what tells this token from the two before
+        # it, as the sums over the tokens before don't keep their order.
+        self.short_conv = nn.Conv1d(3 * C, 3 * C, kernel_size=3, padding=2, groups=3 * C)
+        self.o_proj = nn.Linear(C, C, bias=config.bias)
+        self.resid_dropout = nn.Dropout(config.dropout)
+
+    def forward(self, x, cache=None):
+        B, T, C = x.shape  # batch, tokens, channels
+        p = self.in_proj(x).transpose(1, 2)  # (B, 3C, T): channels first, as the convolution takes them
+        before = None if cache is None else cache.linear[self.layer]
+        if before is not None:
+            # Writing with a cache: the last two tokens' projections, for the short filter.
+            p = torch.cat([before["p"], p], dim=-1)
+        u = self.short_conv(p)[..., : p.size(-1)][..., -T:]
+        q, k, v = (s.reshape(B, self.n_head, C // self.n_head, T).transpose(-2, -1) for s in u.split(C, dim=1))
+        q, k = feature(q), feature(k)
+        state = None if before is None else before["state"]
+        if state is not None and T == 1:
+            y, state = recurrent(q, k, v, state)
+        else:
+            y, state = chunked(q, k, v, state)
+        if cache is not None:
+            # The state, the same size after 10 tokens as after 10,000, and the short filter's last two tokens.
+            cache.linear[self.layer] = {"p": p[..., -2:], "state": state}
+        y = y.transpose(1, 2).reshape(B, T, C)
+        return self.resid_dropout(self.o_proj(y))
+
+
+def state_bytes(config, bytes_per_number=4):
+    # A linear block's cache: for each head, a d x (d + 1) state, and the short filter's last two projections.
+    d = config.n_embd // config.n_head
+    return (config.n_head * d * (d + 1) + 2 * 3 * config.n_embd) * bytes_per_number
