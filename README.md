@@ -104,6 +104,7 @@ torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --c
 torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --compile --block 1024 --batch 24 --accum 4 --hyena --attention-layers 3 9 --name web-hybrid   # and a hybrid
 python -m pytest tests/test_moe.py   # each token's two experts, the sizes, the balancing loss and the bias
 python pretrain.py --modern --moe 8 --steps 2000   # 8 experts, 2 per token, with the balancing loss (--balance bias or none)
+python -m pdb pretrain.py --steps 200   # pretraining under pdb, with .pdbrc's aliases for checking a step by hand (docs/pdb.md)
 ```
 
 ## Side quests

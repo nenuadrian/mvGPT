@@ -125,3 +125,6 @@ Both training runs log to TensorBoard, under `runs/`.
   ThreadSanitizer finds, a cache per call, and a heap for long chunks.
 - [Our GPT's kernels in Mojo](mojo.md): the path a token takes as Mojo GPU kernels called from Python, PyTorch's
   logits and story, three versions raced against PyTorch and MLX on a Mac, and what a kernel launch costs.
+- [Checking training with pdb](pdb.md): pretraining stopped in Python's debugger, and a training step checked by
+  hand from its prompt, from the batch, attention and the loss to the clip, the learning rate, AdamW and autograd,
+  with the aliases in `.pdbrc` and the traps of pdb at a training loop.
