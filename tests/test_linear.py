@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from linear_attention import feature, quadratic, recurrent
+from linear_attention import chunked, feature, quadratic, recurrent
 
 
 def streams(T):
@@ -11,10 +11,15 @@ def streams(T):
 
 
 @pytest.mark.parametrize("T", [1, 50, 64, 200])
-def test_the_rnn_gives_the_quadratic_form(T):
+def test_the_rnn_and_the_chunks_give_the_quadratic_form(T):
     q, k, v = streams(T)
-    by_token, _ = recurrent(q, k, v)
-    assert (by_token - quadratic(q, k, v)).abs().max() < 1e-4
+    expected = quadratic(q, k, v)
+    by_token, last = recurrent(q, k, v)
+    by_chunk, state = chunked(q, k, v)
+    assert (by_token - expected).abs().max() < 1e-4
+    assert (by_chunk - expected).abs().max() < 1e-4
+    # And both end in the same state, the one the cache keeps: sums of up to 200 tokens, to float32's rounding.
+    assert (state - last).abs().max() < 1e-5 * last.abs().max()
 
 
 def test_the_weights_are_attention_with_a_kernel_in_place_of_exp():

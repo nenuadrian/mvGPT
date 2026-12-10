@@ -15,6 +15,8 @@ gets.
 import torch
 from torch.nn import functional as F
 
+CHUNK = 64  # tokens a chunk, in the form training runs
+
 
 def feature(x):
     # elu(x) + 1: x + 1 above 0, exp(x) below it, so always above 0, and smooth where the two meet.
@@ -48,3 +50,31 @@ def recurrent(q, k, v, state=None):
         state = state + k[..., t, :, None] * with_ones(v[..., t, None, :])
         ys.append(q[..., t, None, :] @ state)
     return divide(torch.cat(ys, dim=-2)), state
+
+
+def chunked(q, k, v, state=None, chunk=CHUNK):
+    # What training runs: the quadratic form inside chunks of 64 tokens, and the recurrent one from chunk to chunk.
+    # O(T x 64 x d) for the chunks and O(T x d^2) for the states, where attention's scores take O(T^2 x d).
+    B, H, T, d = q.shape
+    pad = -T % chunk
+    if pad:
+        # Padded at the end to whole chunks: keys and values of 0 add nothing to the state. The queries of 1 read
+        # something finite, which is dropped.
+        q = F.pad(q, (0, 0, 0, pad), value=1.0)
+        k, v = F.pad(k, (0, 0, 0, pad)), F.pad(v, (0, 0, 0, pad))
+    n = q.size(-2) // chunk
+    q, k, v1 = (x.view(B, H, n, chunk, -1) for x in (q, k, with_ones(v)))
+    inside = (q @ k.transpose(-2, -1)).tril() @ v1
+    # What each chunk adds to the state: its tokens' phi(k) v^T.
+    adds = k.transpose(-2, -1) @ v1  # (B, H, n, d, d + 1)
+    # The state as each chunk starts is the sum of the chunks before it.
+    begin = adds.cumsum(dim=2) - adds
+    if state is not None:
+        # A state carried in from tokens before these.
+        begin = begin + state[:, :, None]
+    # The state after the last chunk, for the cache.
+    state = begin[:, :, -1] + adds[:, :, -1]
+    # Each token reads the state as its chunk began.
+    before = q @ begin
+    y = (inside + before).view(B, H, n * chunk, d + 1)[..., :T, :]
+    return divide(y), state
