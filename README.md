@@ -105,6 +105,8 @@ torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --c
 python -m pytest tests/test_moe.py   # each token's two experts, the sizes, the balancing loss and the bias
 python pretrain.py --modern --moe 8 --steps 2000   # 8 experts, 2 per token, with the balancing loss (--balance bias or none)
 python -m pdb pretrain.py --steps 200   # pretraining under pdb, with .pdbrc's aliases for checking a step by hand (docs/pdb.md)
+python -m pytest tests/test_linear.py   # linear attention as a table, an RNN and in chunks, with each decay, the cache and a hybrid
+python pretrain.py --steps 3000 --web --rope --block 1024 --batch 16 --linear --decay token --name race-token   # linear attention, with a decay from each token, on the Mac
 ```
 
 ## Side quests
@@ -123,12 +125,13 @@ episode's video and Colab notebook use the code at the episode's tag, where thes
 | [`diffusion`](side-quests/diffusion) | 15 | The diffusion model against next-token prediction, by steps and by a judge |
 | [`agents`](side-quests/agents) | 20, 21, 24–28 | A calculator, an agent with subagents, a graph database, constrained and speculative decoding, and attention heads looked at and turned off |
 | [`optimizers`](side-quests/optimizers) | 23 | AdamW, Lion, Sophia and Muon from scratch, raced at their best learning rates |
-| [`hyena`](side-quests/hyena) | 29 | Hyena timed against attention, and measured on loss by position, copying and recall |
+| [`hyena`](side-quests/hyena) | 29, 37 | Hyena timed against attention, and measured on loss by position, copying and recall, which episode 37 runs for linear attention too |
 | [`trl`](side-quests/trl) | 30 | GRPO with Hugging Face's TRL, next to our own |
 | [`moe`](side-quests/moe) | 31 | Which words each expert gets |
 | [`mlx`](side-quests/mlx) | 32 | Our GPT in Apple's MLX, raced against PyTorch, and pretrained in it |
 | [`sae`](side-quests/sae) | 33 | A sparse autoencoder on the web model's stream, its features, and steering |
 | [`mojo`](side-quests/mojo) | 35 | Our GPT's writing as Mojo kernels on a Mac's GPU, raced against PyTorch and MLX |
+| [`linear`](side-quests/linear) | 37 | Linear attention timed against attention and Hyena, six small models raced on a Mac, loss past the window, copying and writing |
 
 ```bash
 python side-quests/profiling/explore.py checkpoints/sft/model.pt --times     # the model as a graph, in Model Explorer
@@ -214,6 +217,11 @@ python -m pytest side-quests/mojo/test_mojo.py   # our Mojo kernels against PyTo
 python side-quests/mojo/mojo_model.py checkpoints/sft/model.pt "Once upon a time"   # a story written through our Mojo kernels on the GPU
 python side-quests/mojo/mojo_bench.py checkpoints/sft/model.pt   # writing: PyTorch, MLX and our Mojo kernels, taking turns
 mojo run side-quests/mojo/launches.mojo   # what starting a kernel on the GPU and waiting for it cost
+side-quests/linear/linear_runs.sh   # six small models on the Mac, an hour or so each: attention, linear attention with each decay, a hybrid, Hyena
+python side-quests/linear/linear_bench.py layers    # a layer of each kind, forward and backward, by window, and where attention fails on MPS
+python side-quests/linear/linear_bench.py writing   # milliseconds a token and the cache, after texts of up to 32,768 tokens
+python side-quests/linear/linear_eval.py checkpoints/race-*/model.pt   # loss by position past the window, and copying
+python side-quests/hyena/recall.py --mixers attention linear linear-token linear-hybrid --widths 64 --steps 30000 --lrs 1e-3 3e-3   # recall from a state of fixed size
 ```
 
 ## Docs

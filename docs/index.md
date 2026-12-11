@@ -128,3 +128,6 @@ Both training runs log to TensorBoard, under `runs/`.
 - [Checking training with pdb](pdb.md): pretraining stopped in Python's debugger, and a training step checked by
   hand from its prompt, from the batch, attention and the loss to the clip, the learning rate, AdamW and autograd,
   with the aliases in `.pdbrc` and the traps of pdb at a training loop.
+- [Linear attention, a GPT that writes as an RNN](linear-attention.md): attention's exponential swapped for a feature
+  map, which regroups the sums into a state of fixed size, written as a table, as an RNN and in chunks, with a decay
+  fixed for each head or computed from each token, and six small models raced and measured on a Mac.

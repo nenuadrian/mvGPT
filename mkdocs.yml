@@ -105,3 +105,4 @@ nav:
   - The tokenizer, measured and fixed: bpe-measured.md
   - Our GPT's kernels in Mojo: mojo.md
   - Checking training with pdb: pdb.md
+  - Linear attention, a GPT that writes as an RNN: linear-attention.md
