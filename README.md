@@ -55,6 +55,7 @@ A notebook for each episode runs its commands on its code, as the episode left i
 | 31 | [Mixture of experts from scratch in PyTorch](https://youtu.be/TwfM0aXovPo) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep031-moe.ipynb) |
 | 33 | [Sparse autoencoder features inside our GPT](https://youtu.be/34t5PYpZ1W0) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep033-sae.ipynb) |
 | 34 | [Measuring and fixing our C++ BPE tokenizer](https://youtu.be/G525_7elarw) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep034-tokenizer.ipynb) |
+| 36 | [Checking a GPT's math from inside the training loop with pdb](https://youtu.be/XzoNFsjZM3Q) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep036-pdb.ipynb) |
 <!-- /notebooks -->
 
 ## Run it
