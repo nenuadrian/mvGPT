@@ -1,5 +1,3 @@
-[![mvGPT: understand language models from the ground up](.github/cover.jpg)](https://mvgpt.nenuadrian.com)
-
 # mvGPT
 
 <div align="center">
