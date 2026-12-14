@@ -2,7 +2,10 @@
 
 # mvGPT
 
-[![Docs](https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml/badge.svg)](https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml)
+<div align="center">
+  <a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A"><img src="https://img.shields.io/badge/YouTube-watch%20the%20series-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml"><img src="https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
+</div>
 
 A minimum viable GPT: a small decoder-only transformer, written from scratch in PyTorch, that you
 can read from one end to the other. It has 14.6 million parameters and learns to write children's
