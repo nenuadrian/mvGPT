@@ -1,14 +1,24 @@
 # mvGPT
 
-<div align="center">
-  <a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A"><img src="https://img.shields.io/badge/YouTube-watch%20the%20series-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
-  <a href="https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml"><img src="https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
-</div>
-
 A minimum viable GPT: a small decoder-only transformer, written from scratch in PyTorch, that you
 can read from one end to the other. It has 14.6 million parameters and learns to write children's
 stories from [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories), in minutes on a
 laptop.
+
+<p align="center">
+  <a href="#each-episode-in-colab">Run it in Colab</a> ·
+  <a href="#run-it">Run it locally</a> ·
+  <a href="#side-quests">Side quests</a> ·
+  <a href="https://huggingface.co/nenuadrian/mvGPT">The model on the Hub</a> ·
+  <a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A">Watch the series</a> ·
+  <a href="https://mvgpt.nenuadrian.com">Website</a> ·
+  <a href="https://nenuadrian.github.io/mvGPT/">Documentation</a>
+</p>
+
+<div align="center">
+  <a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A"><img src="https://img.shields.io/badge/YouTube-watch%20the%20series-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml"><img src="https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
+</div>
 
 It's the code of the YouTube series [Minimum Viable GPT](https://mvgpt.nenuadrian.com), which builds
 it on camera, one tagged step at a time (`ep001/step-1`, ...), and then takes it through the
