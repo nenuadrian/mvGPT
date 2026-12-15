@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Gets a rented machine with NVIDIA GPUs ready to train: the code at HEAD, the BPE merges learned here,
 # the C++ tokenizer built, and all of TinyStories, tokenized.
-#   ./remote.sh HOST             (an ssh host, from ~/.ssh/config)
-#   ./remote.sh HOST --web 6     six of FineWeb-Edu's files instead, with the web's merges
+# From the repository's top:
+#   serve/remote.sh HOST             (an ssh host, from ~/.ssh/config)
+#   serve/remote.sh HOST --web 6     six of FineWeb-Edu's files instead, with the web's merges
 set -euo pipefail
 host=$1
 shift
@@ -17,5 +18,6 @@ cd mvGPT
 command -v g++ > /dev/null || { apt-get -qq update && apt-get -qq install -y g++ > /dev/null; }
 # The image has the system Python, which pip leaves alone unless told to: fine on a machine we throw away.
 pip install -q --root-user-action=ignore --break-system-packages numpy tensorboard pybind11 pyarrow
-python setup.py -q build_ext --inplace
-python data.py $data"
+# mvgpt as a package, with the C++ tokenizer, without reinstalling PyTorch.
+pip install -q --root-user-action=ignore --break-system-packages --no-deps --no-build-isolation -e .
+python mvgpt/data.py $data"

@@ -4,7 +4,7 @@ mvGPT is a decoder-only transformer, the family GPT-2 belongs to, scaled down to
 parameters. It follows the decoder of [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
 (Vaswani et al., 2017), with the changes GPT-2 made to it: learned positions, LayerNorm before each
 sublayer, GELU, and an output head that shares the token embeddings. All of it is in
-[`model.py`](https://github.com/nenuadrian/mvGPT/blob/main/model.py).
+[`mvgpt/model.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/model.py).
 
 ## How data flows through it
 

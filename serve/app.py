@@ -4,7 +4,7 @@ import gradio as gr
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from tokenizer import detokenize
+from mvgpt.tokenizer import detokenize
 
 REPO = os.environ.get("MVGPT_REPO", "nenuadrian/mvGPT")
 # The labels the app shows, and the tags on the Hub they load.
@@ -25,7 +25,7 @@ def load(revision):
 
 
 def instruction(features, words, summary):
-    # The fields in the order sft.py gives them, ending where the story starts.
+    # The fields in the order train/sft.py gives them, ending where the story starts.
     lines = [f"Features: {', '.join(features)}"] if features else []
     if words.strip():
         lines.append(f"Words: {words.strip()}")

@@ -9,14 +9,14 @@ import torch.distributed as dist
 from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.tensorboard import SummaryWriter
 
-from attention import attention_by_hand
-from checkpoint import CHECKPOINTS, RUNS, save_checkpoint
-from data import DATA_DIR, load_tokenizer
-from diffusion import diffusion_loss, from_autoregressive, mask_id
-from diffusion import write as write_by_denoising
-from model import MODERN, GPT, GPTConfig
-from pretrain import EVAL_EVERY, LR, estimate_loss, get_batch, learning_rate, next_token_loss, param_groups
-from sample import write
+from mvgpt.attention import attention_by_hand
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, save_checkpoint
+from mvgpt.data import DATA_DIR, load_tokenizer
+from mvgpt.diffusion import diffusion_loss, from_autoregressive, mask_id
+from mvgpt.diffusion import write as write_by_denoising
+from mvgpt.model import MODERN, GPT, GPTConfig
+from mvgpt.train.pretrain import EVAL_EVERY, LR, estimate_loss, get_batch, learning_rate, next_token_loss, param_groups
+from mvgpt.sample import write
 
 
 def setup():
@@ -42,20 +42,20 @@ def main():
     parser.add_argument("--block", type=int, default=512)
     parser.add_argument("--batch", type=int, default=48, help="sequences per GPU per step")
     parser.add_argument("--dropout", type=float, default=0.0)
-    parser.add_argument("--full", action="store_true", help="all of TinyStories: python data.py --full")
-    parser.add_argument("--web", action="store_true", help="FineWeb-Edu, with its own merges: python data.py --web N")
+    parser.add_argument("--full", action="store_true", help="all of TinyStories: python mvgpt/data.py --full")
+    parser.add_argument("--web", action="store_true", help="FineWeb-Edu, with its own merges: python mvgpt/data.py --web N")
     parser.add_argument("--accum", type=int, default=1, help="batches whose gradients add up to each step")
     parser.add_argument("--resume", action="store_true", help="carry on from the run's last checkpoint")
     parser.add_argument("--steps", type=int, help="this many steps instead of minutes, the schedule following them")
     parser.add_argument("--compile", action="store_true")
     parser.add_argument("--attention", default="pytorch", choices=["pytorch", "by-hand", "triton"],
-                        help="PyTorch's, ours written out (attention.py), or our flash attention kernel (flash.py)")
+                        help="PyTorch's, ours written out (mvgpt/attention.py), or our flash attention kernel (mvgpt/flash.py)")
     parser.add_argument("--diffusion", action="store_true",
-                        help="a diffusion model: attention both ways, trained to fill in hidden tokens (diffusion.py)")
+                        help="a diffusion model: attention both ways, trained to fill in hidden tokens (mvgpt/diffusion.py)")
     parser.add_argument("--init", help="for --diffusion, start from this next-token model's weights")
-    parser.add_argument("--modern", action="store_true", help="RMSNorm, SwiGLU, QK-norm, no biases: model.py's MODERN")
+    parser.add_argument("--modern", action="store_true", help="RMSNorm, SwiGLU, QK-norm, no biases: mvgpt/model.py's MODERN")
     parser.add_argument("--kv-heads", type=int, help="grouped-query attention, with this many heads of keys and values")
-    parser.add_argument("--hyena", action="store_true", help="Hyena's long convolutions and gates in place of attention (hyena.py)")
+    parser.add_argument("--hyena", action="store_true", help="Hyena's long convolutions and gates in place of attention (mvgpt/hyena.py)")
     parser.add_argument("--attention-layers", type=int, nargs="+", default=[],
                         help="with --hyena, the blocks that keep attention, counted from 0: a hybrid")
     parser.add_argument("--name", help="the run's folder: by default pretrain-ddp, with -modern and -kvN after it")
@@ -89,7 +89,7 @@ def main():
     if args.attention == "by-hand":
         raw.attend_with(attention_by_hand)
     elif args.attention == "triton":
-        from flash import flash_attention  # Triton runs on Linux, with NVIDIA GPUs
+        from mvgpt.flash import flash_attention  # Triton runs on Linux, with NVIDIA GPUs
 
         raw.attend_with(flash_attention)
     # DDP gives all ranks rank 0's starting weights, and averages the gradients across them after each backward.

@@ -10,13 +10,13 @@ uv pip install -r requirements.txt                              # mlx and mlx-me
 python -m pytest side-quests/mlx/test_mlx.py                    # skipped where MLX isn't installed
 python side-quests/mlx/mlx_bench.py checkpoints/sft/model.pt    # writing and training, MLX against PyTorch
 python side-quests/mlx/mlx_pretrain.py 1250                     # pretraining in MLX, saved as checkpoints/pretrain-mlx/model.pt
-python sample.py checkpoints/pretrain-mlx/model.pt "Once upon a time"
+python mvgpt/sample.py checkpoints/pretrain-mlx/model.pt "Once upon a time"
 ```
 
 ## The model
 
 `mlx_model.py` has episode one's blocks (learned positions, LayerNorm, GELU, biases, a head tied to the token
-embeddings) under the names `model.py` gives them, so `from_torch` loads one of our PyTorch checkpoints by name: each
+embeddings) under the names `mvgpt/model.py` gives them, so `from_torch` loads one of our PyTorch checkpoints by name: each
 tensor goes through NumPy into an MLX array, and `load_weights` raises an error for a name that doesn't match. MLX's
 `Linear` stores its weight outputs by inputs, as PyTorch does, so nothing is transposed. Modules have `__call__` where
 PyTorch has `forward`, attention uses `mx.fast.scaled_dot_product_attention` with `mask="causal"`, and the head is
@@ -31,7 +31,7 @@ goes to MLX and back with each weight unchanged.
 ## The race
 
 `mlx_bench.py` writes 200 tokens with each, greedily, from one checkpoint, and checks they write the same story; then
-it times training steps of episode two's model on `pretrain.py`'s batch with PyTorch, MLX, and MLX's compiled step, all
+it times training steps of episode two's model on `train/pretrain.py`'s batch with PyTorch, MLX, and MLX's compiled step, all
 without dropout, as MLX's fused attention has none. The contenders take turns, a warm-up run each and then rounds, and
 the fastest time of each is kept, so whatever else the machine runs slows them alike.
 
@@ -48,9 +48,9 @@ lower; a training step is mostly large matrix multiplies, and compiling the step
 
 ## Training in MLX
 
-`mlx_pretrain.py` is `pretrain.py`'s run for a number of steps: its batch, learning rates and warmup, the cosine
+`mlx_pretrain.py` is `train/pretrain.py`'s run for a number of steps: its batch, learning rates and warmup, the cosine
 written with MLX's operations, AdamW with weight decay on the matrices only (`optim.MultiOptimizer`), gradients clipped
-to 1, and the whole step compiled. Two things differ from `pretrain.py`: MLX's fused attention has no dropout (the rest
+to 1, and the whole step compiled. Two things differ from `train/pretrain.py`: MLX's fused attention has no dropout (the rest
 of the model has it), and MLX's AdamW leaves out Adam's bias correction by default. There's no `backward()`:
 `nn.value_and_grad` gives a function that returns the loss and the gradients, and `optimizer.update` applies them. The
 compiled step names the model's, the optimiser's and the random state as its inputs and outputs, and each step ends
@@ -58,6 +58,6 @@ with `mx.eval` on them.
 
 1,250 steps (15.4M tokens) in 10.6 minutes, about 36,700 tokens a second after a slow start, on the shared GPU. The
 held-out loss ended at 2.295, against 2.252 for episode two's PyTorch run of as many steps, a little higher at each
-evaluation. MLX's layers and embedding start from their own initialisation, wider than `model.py`'s (0.02, smaller for
+evaluation. MLX's layers and embedding start from their own initialisation, wider than `mvgpt/model.py`'s (0.02, smaller for
 the projections into the residual stream), which isn't ported here; that's the likeliest reason, as less dropout should
 help a run this short, and the bias correction matters in the first few dozen steps, inside the warmup.

@@ -1,14 +1,11 @@
 import os
-import sys
 import time
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-import bpe
-import bpe_reference as reference
-from data import DATA_DIR
+from mvgpt import bpe
+from mvgpt import bpe_reference as reference
+from mvgpt.data import DATA_DIR
 
 MERGES = 500
 SIZES = (100_000, 1_000_000)  # bytes of the training stories

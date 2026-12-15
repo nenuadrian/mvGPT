@@ -6,10 +6,10 @@ read its variables, and check each piece of a training step by hand against what
 changes the model or the loop: it's a way to see that the maths does what the code says.
 
 ```bash
-python -m pdb pretrain.py --steps 200
-(Pdb) b pretrain.py:145, step == 0    # a breakpoint at the clip, on the first step
-(Pdb) c                               # run on to it
-(Pdb) gradnorm                        # one of .pdbrc's aliases
+python -m pdb train/pretrain.py --steps 200
+(Pdb) b train/pretrain.py:145, step == 0  # a breakpoint at the clip, on the first step
+(Pdb) c                                   # run on to it
+(Pdb) gradnorm                            # one of .pdbrc's aliases
 (Pdb) q
 ```
 
@@ -25,14 +25,14 @@ Python, which an assignment needs when its name is also a pdb command.
 
 ## Where to stop, and what to check
 
-The line numbers are those of `pretrain.py` and `model.py` at this episode's tag.
+The line numbers are those of `train/pretrain.py` and `mvgpt/model.py` at this episode's tag.
 
 | Breakpoint | Where it stops | Then |
 | --- | --- | --- |
-| `b pretrain.py:145, step == 0` | at the clip, after the first backward pass | `shift`, `initstd`, `gradnorm`, `n`, `gradnorm` |
-| `b model.py:208, self.training and self.layer == 0` | in block 0's attention, while training | `attncheck`, `p att[0, 0, 3, :6]` |
-| `b model.py:422, self.training` | on the loss line of `GPT.forward` | `n`, to compute it, then `startloss`, `losscheck` |
-| `b pretrain.py:146, step == 120` | at `optimizer.step()`, past the warmup | `lrcheck`, `adampredict`, `n`, `adamcheck`, `fdcheck` |
+| `b train/pretrain.py:145, step == 0` | at the clip, after the first backward pass | `shift`, `initstd`, `gradnorm`, `n`, `gradnorm` |
+| `b mvgpt/model.py:208, self.training and self.layer == 0` | in block 0's attention, while training | `attncheck`, `p att[0, 0, 3, :6]` |
+| `b mvgpt/model.py:422, self.training` | on the loss line of `GPT.forward` | `n`, to compute it, then `startloss`, `losscheck` |
+| `b train/pretrain.py:146, step == 120` | at `optimizer.step()`, past the warmup | `lrcheck`, `adampredict`, `n`, `adamcheck`, `fdcheck` |
 
 `self.training` keeps the model's breakpoints out of the evaluation, which runs in eval mode before the first step.
 `disable N` turns breakpoint N off once it has done its job, and `cl` clears them all.
@@ -69,9 +69,9 @@ The line numbers are those of `pretrain.py` and `model.py` at this episode's tag
 
 ## Other ways in
 
-- `breakpoint()` in the code stops there, under pdb, without `-m pdb`. `PYTHONBREAKPOINT=0 python pretrain.py` runs
+- `breakpoint()` in the code stops there, under pdb, without `-m pdb`. `PYTHONBREAKPOINT=0 python train/pretrain.py` runs
   past them.
-- `python -m pdb -c continue pretrain.py` runs until something raises, then stops in the frame that raised it, for a
+- `python -m pdb -c continue train/pretrain.py` runs until something raises, then stops in the frame that raised it, for a
   post-mortem. Ctrl-C under pdb stops the program wherever it is, and `c` carries on.
 - `-c` takes any command, as if typed, which runs the checks without a prompt, as the Colab notebook does:
-  `python -m pdb -c "b pretrain.py:145, step == 0" -c c -c gradnorm -c q pretrain.py --steps 200`.
+  `python -m pdb -c "b train/pretrain.py:145, step == 0" -c c -c gradnorm -c q train/pretrain.py --steps 200`.

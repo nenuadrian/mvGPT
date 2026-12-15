@@ -74,51 +74,52 @@ A notebook for each episode runs its commands on its code, as the episode left i
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+pip install -e .  # mvgpt as a package, for the scripts and tests, with the C++ tokenizer
 
-python summary.py      # the model as PyTorch sees it: modules, parameters, shapes
-python data.py         # download TinyStories, build the vocabulary, store the stories as token ids
-python pretrain.py 10  # pretrain for 10 minutes
-python sample.py checkpoints/pretrain/model.pt "Once upon a time"
-python sft.py 10       # fine-tune on instructions for 10 minutes
-python sample.py checkpoints/sft/model.pt "Words: dog, ball, happy. Story:"
-python evaluate.py checkpoints/pretrain/model.pt checkpoints/sft/model.pt
-tensorboard --logdir runs  # the training runs, at http://localhost:6006
-python plot.py runs/*      # read the runs' logs and plot them to results/
-python bench.py checkpoints/sft/model.pt --device cpu  # check the KV cache and time it
-python hub.py checkpoints/sft/model.pt hf/sft  # save it as a GPT-2 for transformers, and as ONNX
-python app.py              # write stories in a web app, at http://127.0.0.1:7860
-python preferences.py 2000 200   # pairs of stories, the one that uses more of the words preferred
-python dpo.py 10                 # learn from the pairs with DPO for 10 minutes
-python ppo.py 10 0.05            # reinforcement learning with PPO, a KL weight of 0.05, for 10 minutes
-python lora.py 10                # fine-tune on instructions with LoRA, 2% of the weights, for 10 minutes
-python pretrain.py 10 --rope     # pretrain with rotary position embeddings, to checkpoints/pretrain-rope
-python server.py         # the model as an OpenAI-style completions API, at http://127.0.0.1:8000
-python load.py           # a crowd of players against the server: tokens a second, and how long they wait
-python diffusion.py mask                         # a held-out story with some of its tokens hidden
-python pretrain.py 10 --rope --bpe --diffusion   # a masked diffusion model, to checkpoints/pretrain-rope-bpe-diffusion
-python diffusion.py write checkpoints/pretrain-rope-bpe-diffusion/model.pt --ladder 8 16 32 64  # write by unhiding
-python diffusion.py fill checkpoints/pretrain-rope-bpe-diffusion/model.pt "Once upon a time, there was a little dog named Max." "Max was never scared of the dark again."
-python bits.py checkpoints/pretrain-rope-bpe/model.pt checkpoints/pretrain-rope-bpe-diffusion/model.pt  # bits per character, a bound for diffusion
-python pretrain.py 5 --rope --bpe --diffusion --init checkpoints/pretrain-rope-bpe/model.pt  # from a next-token model
-python grpo.py 10 0.05           # reinforcement learning with GRPO: 8 stories per instruction, no critic, for 10 minutes
-python summary.py --rope --modern   # a modern block: RMSNorm, SwiGLU, QK-norm and no biases
-python pretrain.py 10 --rope --modern   # pretrain with it, to checkpoints/pretrain-rope-modern
-python -m pytest tests/test_block.py    # check the modern block against PyTorch and the original block
-python summary.py --rope --modern --kv-heads 2   # grouped-query attention: 2 heads of keys and values, and the KV cache's size
-python -m pytest tests/test_gqa.py      # check it against multi-head attention, and the cache against the whole sequence
-python data.py --web 1   # FineWeb-Edu: merges learned on web pages, the held-out pages, and one file of tokens
-torchrun --standalone --nproc_per_node 1 pretrain_ddp.py 470 --web --compile --block 1024 --batch 24 --accum 4  # a night on one GPU
-python hellaswag.py checkpoints/pretrain-web/model.pt   # HellaSwag; gpt2 for GPT-2 small
-python bits.py checkpoints/pretrain-ddp/model.pt checkpoints/pretrain-web/model.pt --web  # bits per character on web pages
+python evaluate/summary.py   # the model as PyTorch sees it: modules, parameters, shapes
+python mvgpt/data.py         # download TinyStories, build the vocabulary, store the stories as token ids
+python train/pretrain.py 10  # pretrain for 10 minutes
+python mvgpt/sample.py checkpoints/pretrain/model.pt "Once upon a time"
+python train/sft.py 10       # fine-tune on instructions for 10 minutes
+python mvgpt/sample.py checkpoints/sft/model.pt "Words: dog, ball, happy. Story:"
+python evaluate/evaluate.py checkpoints/pretrain/model.pt checkpoints/sft/model.pt
+tensorboard --logdir runs    # the training runs, at http://localhost:6006
+python mvgpt/plot.py runs/*  # read the runs' logs and plot them to results/
+python evaluate/bench.py checkpoints/sft/model.pt --device cpu  # check the KV cache and time it
+python mvgpt/hub.py checkpoints/sft/model.pt hf/sft  # save it as a GPT-2 for transformers, and as ONNX
+python serve/app.py          # write stories in a web app, at http://127.0.0.1:7860
+python train/preferences.py 2000 200  # pairs of stories, the one that uses more of the words preferred
+python train/dpo.py 10                # learn from the pairs with DPO for 10 minutes
+python train/ppo.py 10 0.05           # reinforcement learning with PPO, a KL weight of 0.05, for 10 minutes
+python train/lora.py 10               # fine-tune on instructions with LoRA, 2% of the weights, for 10 minutes
+python train/pretrain.py 10 --rope    # pretrain with rotary position embeddings, to checkpoints/pretrain-rope
+python serve/server.py        # the model as an OpenAI-style completions API, at http://127.0.0.1:8000
+python serve/load.py          # a crowd of players against the server: tokens a second, and how long they wait
+python mvgpt/diffusion.py mask                           # a held-out story with some of its tokens hidden
+python train/pretrain.py 10 --rope --bpe --diffusion     # a masked diffusion model, to checkpoints/pretrain-rope-bpe-diffusion
+python mvgpt/diffusion.py write checkpoints/pretrain-rope-bpe-diffusion/model.pt --ladder 8 16 32 64  # write by unhiding
+python mvgpt/diffusion.py fill checkpoints/pretrain-rope-bpe-diffusion/model.pt "Once upon a time, there was a little dog named Max." "Max was never scared of the dark again."
+python evaluate/bits.py checkpoints/pretrain-rope-bpe/model.pt checkpoints/pretrain-rope-bpe-diffusion/model.pt  # bits per character, a bound for diffusion
+python train/pretrain.py 5 --rope --bpe --diffusion --init checkpoints/pretrain-rope-bpe/model.pt  # from a next-token model
+python train/grpo.py 10 0.05          # reinforcement learning with GRPO: 8 stories per instruction, no critic, for 10 minutes
+python evaluate/summary.py --rope --modern  # a modern block: RMSNorm, SwiGLU, QK-norm and no biases
+python train/pretrain.py 10 --rope --modern  # pretrain with it, to checkpoints/pretrain-rope-modern
+python -m pytest tests/test_block.py         # check the modern block against PyTorch and the original block
+python evaluate/summary.py --rope --modern --kv-heads 2  # grouped-query attention: 2 heads of keys and values, and the KV cache's size
+python -m pytest tests/test_gqa.py           # check it against multi-head attention, and the cache against the whole sequence
+python mvgpt/data.py --web 1  # FineWeb-Edu: merges learned on web pages, the held-out pages, and one file of tokens
+torchrun --standalone --nproc_per_node 1 train/pretrain_ddp.py 470 --web --compile --block 1024 --batch 24 --accum 4  # a night on one GPU
+python evaluate/hellaswag.py checkpoints/pretrain-web/model.pt  # HellaSwag; gpt2 for GPT-2 small
+python evaluate/bits.py checkpoints/pretrain-ddp/model.pt checkpoints/pretrain-web/model.pt --web  # bits per character on web pages
 python -m pytest tests/test_long.py   # each way's speeds, and a stretched model against the whole sequence
 python -m pytest tests/test_hyena.py   # the FFT against the sums, causal, the matrices, the cache
-torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --compile --block 1024 --batch 24 --accum 4 --hyena   # episode 19's recipe, with Hyena
-torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --compile --block 1024 --batch 24 --accum 4 --hyena --attention-layers 3 9 --name web-hybrid   # and a hybrid
+torchrun --standalone --nproc_per_node 1 train/pretrain_ddp.py --steps 36743 --web --compile --block 1024 --batch 24 --accum 4 --hyena  # episode 19's recipe, with Hyena
+torchrun --standalone --nproc_per_node 1 train/pretrain_ddp.py --steps 36743 --web --compile --block 1024 --batch 24 --accum 4 --hyena --attention-layers 3 9 --name web-hybrid  # and a hybrid
 python -m pytest tests/test_moe.py   # each token's two experts, the sizes, the balancing loss and the bias
-python pretrain.py --modern --moe 8 --steps 2000   # 8 experts, 2 per token, with the balancing loss (--balance bias or none)
-python -m pdb pretrain.py --steps 200   # pretraining under pdb, with .pdbrc's aliases for checking a step by hand (docs/pdb.md)
-python -m pytest tests/test_linear.py   # linear attention as a table, an RNN and in chunks, with each decay, the cache and a hybrid
-python pretrain.py --steps 3000 --web --rope --block 1024 --batch 16 --linear --decay token --name race-token   # linear attention, with a decay from each token, on the Mac
+python train/pretrain.py --modern --moe 8 --steps 2000  # 8 experts, 2 per token, with the balancing loss (--balance bias or none)
+python -m pdb train/pretrain.py --steps 200  # pretraining under pdb, with .pdbrc's aliases for checking a step by hand (docs/pdb.md)
+python -m pytest tests/test_linear.py        # linear attention as a table, an RNN and in chunks, with each decay, the cache and a hybrid
+python train/pretrain.py --steps 3000 --web --rope --block 1024 --batch 16 --linear --decay token --name race-token   # linear attention, with a decay from each token, on the Mac
 ```
 
 ## Side quests

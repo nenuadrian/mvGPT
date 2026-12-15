@@ -3,9 +3,9 @@ import torch
 import agent as agent_module
 from agent import MAX_CALLS, Agent, Sandbox
 from constrain import Names, vocabulary
-from model import GPTConfig
+from mvgpt.model import GPTConfig
 from speculative import Draft, Lookup
-from tokenizer import BPETokenizer
+from mvgpt.tokenizer import BPETokenizer
 
 
 class Scripted:

@@ -3,13 +3,10 @@ import json
 import os
 import random
 import re
-import sys
-from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 # Looking inside the model: each layer's attention weights on a text, the logit lens on its residual stream, and heads
 # turned off to see what they were doing.
@@ -154,10 +151,10 @@ def heads(model, tokenizer, server, limit):
 
 def main():
     from agent import prompt
-    from checkpoint import load_checkpoint
+    from mvgpt.checkpoint import load_checkpoint
     from graph import SERVER
-    from hellaswag import RESULTS
-    from model import pick_device
+    from mvgpt.evaluate.hellaswag import RESULTS
+    from mvgpt.model import pick_device
 
     parser = argparse.ArgumentParser(description="Look inside the model: the logit lens, and heads turned off.")
     parser.add_argument("checkpoint")

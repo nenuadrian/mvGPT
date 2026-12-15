@@ -3,7 +3,7 @@
 [Linear attention](https://arxiv.org/abs/2006.16236) (Katharopoulos, Vyas, Pappas and Fleuret, 2020, "Transformers are
 RNNs") swaps the exponential in attention for a dot product of two feature maps. The sums over the tokens can then be
 regrouped into a state of fixed size, which lets a block train on whole windows as attention does and write a token at a
-time as an RNN, from a state whose size doesn't grow with the text. `linear_attention.py` writes it three
+time as an RNN, from a state whose size doesn't grow with the text. `mvgpt/linear_attention.py` writes it three
 ways, adds a decay to the state as in [RetNet](https://arxiv.org/abs/2307.08621) (Sun et al., 2023) or computed from the
 token as in [Mamba-2](https://arxiv.org/abs/2405.21060) (Dao and Gu, 2024), and `GPTConfig(mixer="linear", decay=...)`
 puts it in the blocks, or in the blocks other than those listed in `attention_layers`, for a hybrid.
@@ -176,7 +176,7 @@ hadn't learned the task yet, which is why these runs are 30,000 steps long, as i
 
 ```bash
 python -m pytest tests/test_linear.py   # the three forms with each decay, the cache, the hybrid
-python pretrain.py --steps 3000 --web --rope --block 1024 --batch 16 --linear --decay token --name race-token
+python train/pretrain.py --steps 3000 --web --rope --block 1024 --batch 16 --linear --decay token --name race-token
 side-quests/linear/linear_runs.sh   # the six small models, one after another
 python side-quests/linear/linear_bench.py layers    # a layer of each kind, forward and backward, by window
 python side-quests/linear/linear_bench.py writing   # ms a token and the cache, after texts up to 32,768 tokens

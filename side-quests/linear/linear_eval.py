@@ -12,18 +12,17 @@ from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest,
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest,
 # and episode 22's long.py and episode 29's hyena_eval.py.
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(1, str(ROOT))
 sys.path.insert(1, str(ROOT / "side-quests" / "long-context"))
 sys.path.insert(1, str(ROOT / "side-quests" / "hyena"))
 
-from checkpoint import load_checkpoint
-from hellaswag import RESULTS
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.evaluate.hellaswag import RESULTS
 from hyena_eval import copying
 from long import full_losses, long_pages
-from model import pick_device
+from mvgpt.model import pick_device
 
 BINS = 16  # each page's positions in this many groups
 

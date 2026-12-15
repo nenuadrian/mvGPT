@@ -9,18 +9,15 @@ import argparse
 import json
 import math
 import os
-import sys
 import time
-from pathlib import Path
 
 import torch
 from torch.nn import functional as F
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from hellaswag import RESULTS
-from model import GPT, GPTConfig, pick_device
+from mvgpt.evaluate.hellaswag import RESULTS
+from mvgpt.model import GPT, GPTConfig, pick_device
 
 VOCAB = 8192  # 0 is the filler, keys are 1 to 4,095 and values 4,096 to 8,191
 

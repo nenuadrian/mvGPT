@@ -57,7 +57,7 @@ query head, the multi-head attention mvGPT had, so checkpoints saved before load
 with the 12-head models of [distributed training](distributed.md). `n_head` has to be a multiple of
 `n_kv_head`: with 6 heads, that's 6, 3, 2 or 1, and any other number raises a `ValueError`.
 
-In [`model.py`](https://github.com/nenuadrian/mvGPT/blob/main/model.py), `k_proj` and `v_proj` project
+In [`mvgpt/model.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/model.py), `k_proj` and `v_proj` project
 to `n_kv_head × 64` channels, and the keys and values are viewed as `n_kv_head` heads. QK-norm and
 rotary embeddings, when the config has them, apply as before, and the `KVCache` stores those heads,
 which is the saving. Right before attention, `repeat_interleave` repeats each key and value head
@@ -80,15 +80,15 @@ key and value heads as query heads. The repeated keys and values are a full-size
 block's attention, while the cache holds the smaller tensors: in this code, GQA saves memory, and
 attention itself still reads as many keys and values as before.
 
-`kv_cache_bytes(config, tokens)` in `model.py` works out the cache's size from the config, and
-`summary.py` prints it, per token and for a full window:
+`kv_cache_bytes(config, tokens)` in `mvgpt/model.py` works out the cache's size from the config, and
+`evaluate/summary.py` prints it, per token and for a full window:
 
 ```bash
-python summary.py --rope --modern --kv-heads 2   # the model, and the size of its KV cache
+python evaluate/summary.py --rope --modern --kv-heads 2  # the model, and the size of its KV cache
 ```
 
-`--kv-heads N` goes on `summary.py`, `pretrain.py` and `pretrain_ddp.py`. `pretrain.py`'s runs save to
-folders ending in `-kvN`, and `pretrain_ddp.py`'s to `pretrain-ddp-kvN`, unless `--name` says
+`--kv-heads N` goes on `evaluate/summary.py`, `train/pretrain.py` and `train/pretrain_ddp.py`. `train/pretrain.py`'s runs save to
+folders ending in `-kvN`, and `train/pretrain_ddp.py`'s to `pretrain-ddp-kvN`, unless `--name` says
 otherwise, so they don't overwrite the runs with multi-head attention.
 
 ## Tests

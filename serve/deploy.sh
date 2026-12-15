@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the app on a server and runs it in Docker, on port 7860: ./deploy.sh debian@203.0.113.7
+# Builds the app on a server and runs it in Docker, on port 7860, from the repository's top:
+#   serve/deploy.sh debian@203.0.113.7
 set -euo pipefail
 server=$1
 

@@ -7,7 +7,7 @@ import graph_data
 from graph import generate_with_graph, literal, result_text
 from graph_data import Maker, read_facts
 from test_tools import Scripted
-from tokenizer import BPETokenizer
+from mvgpt.tokenizer import BPETokenizer
 
 
 def answer(*rows, count=None):

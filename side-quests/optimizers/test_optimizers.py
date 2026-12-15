@@ -2,7 +2,7 @@ import pytest
 import torch
 
 from bakeoff import NAMES, make_optimizers
-from model import GPT, GPTConfig
+from mvgpt.model import GPT, GPTConfig
 from optimizers import AdamW, Lion, Muon, Sophia, curvature, orthogonalize
 
 

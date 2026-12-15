@@ -4,18 +4,16 @@ import shutil
 import sys
 import tempfile
 import time
-from pathlib import Path
 
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import Agent, Sandbox, show
 from agent_data import load
-from checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
-from model import pick_device
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
+from mvgpt.model import pick_device
 from tool_sft import encode, estimate_loss, make_batch
 
 RUN_DIR = os.path.join(CHECKPOINTS, "agent")

@@ -1,21 +1,18 @@
 import argparse
 import json
 import os
-import sys
 import time
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import Agent
 from agent_eval import attempt
-from checkpoint import load_checkpoint
+from mvgpt.checkpoint import load_checkpoint
 from constrain import task_words
 from graph import SERVER
 from graph_agent_data import load
-from hellaswag import RESULTS
-from model import pick_device
+from mvgpt.evaluate.hellaswag import RESULTS
+from mvgpt.model import pick_device
 from speculative import Draft, Lookup
 
 SETS = ["seen", "phrasing", "unknown"]  # episode 25's held-out tasks

@@ -3,7 +3,6 @@ import os
 import sys
 import time
 from functools import partial
-from pathlib import Path
 
 import mlx.core as mx
 import mlx.nn as nn
@@ -11,15 +10,14 @@ import mlx.optimizers as optim
 import numpy as np
 from mlx.utils import tree_flatten
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import CHECKPOINTS
-from data import DATA_DIR, load_tokenizer
+from mvgpt.checkpoint import CHECKPOINTS
+from mvgpt.data import DATA_DIR, load_tokenizer
 from mlx_model import GPT, to_torch
-from pretrain import BATCH_SIZE, EVAL_EVERY, LR, MIN_LR, WARMUP_STEPS
+from mvgpt.train.pretrain import BATCH_SIZE, EVAL_EVERY, LR, MIN_LR, WARMUP_STEPS
 
-# pretrain.py's run, in MLX: the model, batch and learning rate schedule, and AdamW, for a number of steps. Two
+# train/pretrain.py's run, in MLX: the model, batch and learning rate schedule, and AdamW, for a number of steps. Two
 # differences: MLX's fused attention has no dropout, and its AdamW leaves out the bias correction by default.
 
 
@@ -47,12 +45,12 @@ def main(steps):
     print(f"{n_params:,} parameters on {mx.default_device()}, {len(splits['train']):,} training tokens")
 
     def learning_rate(step):
-        # pretrain.py's schedule: a warmup over 100 steps, then a cosine down to a tenth, by the share of the steps.
+        # train/pretrain.py's schedule: a warmup over 100 steps, then a cosine down to a tenth, by the share of the steps.
         warm = LR * (step + 1) / WARMUP_STEPS
         cosine = MIN_LR + 0.5 * (LR - MIN_LR) * (1 + mx.cos(math.pi * step / steps))
         return mx.where(step < WARMUP_STEPS, warm, cosine)
 
-    # Weight decay on the matrices, and none on the biases and the norms' gains, as pretrain.py's param_groups does.
+    # Weight decay on the matrices, and none on the biases and the norms' gains, as train/pretrain.py's param_groups does.
     optimizer = optim.MultiOptimizer(
         [optim.AdamW(learning_rate, betas=[0.9, 0.95], weight_decay=0.1),
          optim.AdamW(learning_rate, betas=[0.9, 0.95], weight_decay=0.0)],

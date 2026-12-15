@@ -4,10 +4,10 @@ import random
 import numpy as np
 import pytest
 
-import bpe
-import bpe_reference as reference
-from data import DATA_DIR, load_tokenizer
-from tokenizer import EOT
+from mvgpt import bpe
+from mvgpt import bpe_reference as reference
+from mvgpt.data import DATA_DIR, load_tokenizer
+from mvgpt.tokenizer import EOT
 
 DATA = os.path.join(DATA_DIR, "train.txt")
 SAMPLE = open(DATA, "rb").read(500_000) if os.path.exists(DATA) else b"Once upon a time, there was a little girl. " * 2000
@@ -55,9 +55,9 @@ def test_special_tokens_split_the_text():
 WEB = [os.path.join(DATA_DIR, name) for name in ("web-merges.txt", "valid-web.txt", "valid-web.bin")]
 
 
-@pytest.mark.skipif(not all(map(os.path.exists, WEB)), reason="needs python data.py --web")
+@pytest.mark.skipif(not all(map(os.path.exists, WEB)), reason="needs python mvgpt/data.py --web")
 def test_the_held_out_pages_encode_as_they_did():
-    # valid-web.bin is what data.py --web wrote in episode 19, with the tokenizer as it was then: the same ids, all
+    # valid-web.bin is what mvgpt/data.py --web wrote in episode 19, with the tokenizer as it was then: the same ids, all
     # of them, or the models trained on the web would read their pages differently from now on.
     tokenizer = load_tokenizer(bpe=True, merges="web-merges.txt")
     with open(WEB[1], "rb") as f:

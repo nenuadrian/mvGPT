@@ -3,7 +3,7 @@
 [Hyena](https://arxiv.org/abs/2302.10866) (Poli, Massaroli et al., 2023) replaces attention in the block with long
 convolutions, as long as the window, between gates read off the tokens. A convolution over the whole window is
 computed with the fast Fourier transform in $O(T \log T)$ operations, where attention's table of scores takes
-$O(T^2)$. `hyena.py` writes the paper's operator of order 2 as its authors' code computes it, and `GPTConfig(mixer=
+$O(T^2)$. `mvgpt/hyena.py` writes the paper's operator of order 2 as its authors' code computes it, and `GPTConfig(mixer=
 "hyena")` puts it in each block, or in each block but those listed in `attention_layers`, for a hybrid.
 
 ## Attention and Hyena, as matrices
@@ -96,7 +96,7 @@ was born in Warsaw. Marie Curie was born in": the attention model's head 2 in bl
 **Three models of 110M,** episode 19's recipe (12 blocks of 768 channels, windows of 1,024, 3.6B tokens of
 FineWeb-Edu, 36,743 steps of 98,304 tokens), one 4090 each: episode 19's attention model, Hyena, and a hybrid with
 attention in blocks 3 and 9 (`--attention-layers 3 9`), measured afterwards on one GPU (`hyena_eval.py`,
-`hellaswag.py`, `bits.py --web`):
+`evaluate/hellaswag.py`, `evaluate/bits.py --web`):
 
 | | attention | Hyena | hybrid |
 |---|---|---|---|
@@ -140,14 +140,14 @@ as the window has tokens.
 ```bash
 python -m pytest -q tests/test_hyena.py
 python side-quests/hyena/hyena_bench.py --lengths 256 1024 4096 16384 65536           # a layer of each, forward and backward
-torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --compile --block 1024 \
+torchrun --standalone --nproc_per_node 1 train/pretrain_ddp.py --steps 36743 --web --compile --block 1024 \
   --batch 24 --accum 4 --hyena --name web-hyena                                        # episode 19's recipe, with Hyena
-torchrun --standalone --nproc_per_node 1 pretrain_ddp.py --steps 36743 --web --compile --block 1024 \
+torchrun --standalone --nproc_per_node 1 train/pretrain_ddp.py --steps 36743 --web --compile --block 1024 \
   --batch 24 --accum 4 --hyena --attention-layers 3 9 --name web-hybrid   # and the hybrid
 CUDA_VISIBLE_DEVICES=1 side-quests/hyena/hyena_runs.sh                                 # the six small models, half an hour each
 python side-quests/hyena/hyena_eval.py checkpoints/small-*-4096/model.pt               # loss by position, copying, pass keys, writing
 python side-quests/hyena/hyena_eval.py checkpoints/pretrain-web/model.pt checkpoints/web-hyena/model.pt checkpoints/web-hybrid/model.pt
-python hellaswag.py checkpoints/web-hyena/model.pt                                     # and bits.py MODEL.pt ... --web
+python evaluate/hellaswag.py checkpoints/web-hyena/model.pt                            # and bits.py MODEL.pt ... --web
 python side-quests/hyena/flow.py ATTENTION.pt HYENA.pt "Marie Curie was born in Warsaw. Marie Curie was born in" --layer 3 --head 2
 python side-quests/hyena/recall.py --steps 30000 --lrs 1e-3                            # multi-query associative recall
 ```

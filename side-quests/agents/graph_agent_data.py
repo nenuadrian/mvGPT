@@ -2,23 +2,20 @@ import argparse
 import json
 import os
 import random
-import sys
 from collections import defaultdict
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import prompt
 from agent_data import Maker as FilesMaker
 from agent_data import load as load_episode21
 from agent_data import show, trace
-from data import DATA_DIR
+from mvgpt.data import DATA_DIR
 from graph import SERVER
 from graph_data import SHARE as GRAPH_SHARE
 from graph_data import Maker as GraphMaker
 from graph_data import read_facts
-from tokenizer import EOT
+from mvgpt.tokenizer import EOT
 from tools import calculate
 
 GRAPH_AGENT_DIR = os.path.join(DATA_DIR, "graph-agent")

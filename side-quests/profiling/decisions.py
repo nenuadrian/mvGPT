@@ -3,27 +3,24 @@ import json
 import math
 import os
 import statistics
-import sys
 import time
 from contextlib import ExitStack
-from pathlib import Path
 from unittest import mock
 
 import torch
 from torch.nn import functional as F
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-import model as mvgpt
-from bench import STORY, sync
-from checkpoint import load_checkpoint
-from model import GPT, GPTConfig, pick_device
+from mvgpt import model as mvgpt
+from mvgpt.evaluate.bench import STORY, sync
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.model import GPT, GPTConfig, pick_device
 from profiler import PROMPT, TOKENS, ms_per_token, profile_writing, summary
 
 
 def attention_by_hand(q, k, v, attn_mask=None, dropout_p=0.0, is_causal=False):
-    # scaled_dot_product_attention, written out, for the arguments model.py passes it.
+    # scaled_dot_product_attention, written out, for the arguments mvgpt/model.py passes it.
     T, S = q.size(-2), k.size(-2)
     scores = q @ k.transpose(-2, -1) / math.sqrt(q.size(-1))
     if is_causal:
@@ -33,7 +30,7 @@ def attention_by_hand(q, k, v, attn_mask=None, dropout_p=0.0, is_causal=False):
     return F.dropout(scores.softmax(dim=-1), dropout_p) @ v
 
 
-# Each decision is a set of patches: model.py runs as it is, with a function swapped for another.
+# Each decision is a set of patches: mvgpt/model.py runs as it is, with a function swapped for another.
 DECISIONS = {
     "as written": [],
     "GELU as one operation": [lambda: mock.patch.object(mvgpt, "gelu", F.gelu)],

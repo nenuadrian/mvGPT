@@ -6,11 +6,11 @@ import os
 import torch
 from torch.nn import functional as F
 
-from checkpoint import load_checkpoint
-from data import DATA_DIR
-from diffusion import hidden_losses, mask_id
-from model import pick_device
-from tokenizer import EOT
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.diffusion import hidden_losses, mask_id
+from mvgpt.model import pick_device
+from mvgpt.tokenizer import EOT
 
 CHARACTERS = 2_000_000  # of the validation stories, or of the held-out web pages
 RATES = 16  # slices of 0 to 1, for a diffusion model's mask rates
@@ -63,7 +63,7 @@ def main():
     parser.add_argument("checkpoints", nargs="+")
     parser.add_argument("--device", default=pick_device())
     parser.add_argument("--out", help="a file to write the measurements to, as JSON")
-    parser.add_argument("--web", action="store_true", help="the held-out web pages (data.py --web) instead of the stories")
+    parser.add_argument("--web", action="store_true", help="the held-out web pages (mvgpt/data.py --web) instead of the stories")
     args = parser.parse_args()
 
     with open(os.path.join(DATA_DIR, "valid-web.txt" if args.web else "valid.txt"), encoding="utf-8") as f:

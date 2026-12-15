@@ -12,14 +12,14 @@ for that a story uses, between 0 and 1. So the two methods aim at one target, an
 
 ## The loop
 
-[`ppo.py`](https://github.com/nenuadrian/mvGPT/blob/main/ppo.py) starts from the fine-tuned model,
+[`train/ppo.py`](https://github.com/nenuadrian/mvGPT/blob/main/train/ppo.py) starts from the fine-tuned model,
 with a frozen copy as the reference, and repeats:
 
 1. **Rollout.** The policy writes 128 stories, for 16 groups of 8 instructions of one length,
    sampling from its full softmax, at a temperature of 1, with no top k, so the probabilities it
    trains on are the ones the tokens were drawn from. Each story is scored.
 2. **Credit.** The reward goes on the story's last token. A critic, a linear layer on the channels
-   after the final norm (read with a forward hook, so `model.py` doesn't change, and detached, so
+   after the final norm (read with a forward hook, so `mvgpt/model.py` doesn't change, and detached, so
    the critic learns from them without changing them), estimates the reward to come at each token.
    Generalised advantage estimation, with $\lambda = 1$, gives each token its advantage: the
    story's reward minus the critic's estimate, so a token is credited for doing better than
@@ -37,14 +37,14 @@ reward's own spread at this scale, and the policy learned little. A critic that 
 with the policy's channels collapsed it.
 
 ```bash
-python ppo.py 10 0.05    # ten minutes, with a KL penalty weighted 0.05
-python ppo.py 10 0.5     # and with ten times the weight
-python evaluate.py checkpoints/sft/model.pt checkpoints/dpo/model.pt checkpoints/ppo/kl-0.05/model.pt checkpoints/ppo/kl-0.5/model.pt
+python train/ppo.py 10 0.05  # ten minutes, with a KL penalty weighted 0.05
+python train/ppo.py 10 0.5   # and with ten times the weight
+python evaluate/evaluate.py checkpoints/sft/model.pt checkpoints/dpo/model.pt checkpoints/ppo/kl-0.05/model.pt checkpoints/ppo/kl-0.5/model.pt
 ```
 
 ## Results
 
-Ten minutes of each, from the fine-tuned model, on an Apple M4 Pro, measured by `evaluate.py`:
+Ten minutes of each, from the fine-tuned model, on an Apple M4 Pro, measured by `evaluate/evaluate.py`:
 
 | | Fine-tuned | DPO | PPO, KL weight 0.05 | PPO, KL weight 0.5 |
 | --- | --- | --- | --- | --- |

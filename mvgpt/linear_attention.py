@@ -111,7 +111,7 @@ class LinearAttention(nn.Module):
         C, H = config.n_embd, config.n_head
         self.layer, self.n_head, self.decay = layer, H, config.decay
         self.in_proj = nn.Linear(C, 3 * C, bias=config.bias)
-        # A filter three tokens long on each channel, as in hyena.py: what tells this token from the two before
+        # A filter three tokens long on each channel, as in mvgpt/hyena.py: what tells this token from the two before
         # it, as the sums over the tokens before don't keep their order.
         self.short_conv = nn.Conv1d(3 * C, 3 * C, kernel_size=3, padding=2, groups=3 * C)
         g = retnet_decays(H)

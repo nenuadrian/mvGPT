@@ -1,7 +1,5 @@
 import argparse
-import sys
 import time
-from pathlib import Path
 
 import mlx.core as mx
 import mlx.nn as nn
@@ -9,16 +7,15 @@ import mlx.optimizers as optim
 import numpy as np
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import load_checkpoint
+from mvgpt.checkpoint import load_checkpoint
 from mlx_model import GPT as MlxGPT
 from mlx_model import from_torch, generate
-from model import GPT, GPTConfig, pick_device
-from pretrain import BATCH_SIZE
+from mvgpt.model import GPT, GPTConfig, pick_device
+from mvgpt.train.pretrain import BATCH_SIZE
 
-# MLX against PyTorch on this Mac's GPU: writing a story a token at a time, and training steps on pretrain.py's batch.
+# MLX against PyTorch on this Mac's GPU: writing a story a token at a time, and training steps on train/pretrain.py's batch.
 # The contenders take turns, as in moe_bench.py, so that whatever else the machine is doing slows them both alike.
 
 
@@ -60,7 +57,7 @@ def writing(path, prompt, tokens, rounds):
 
 
 def training(steps, rounds):
-    # Episode two's model, and a batch of pretrain.py's size, of random tokens: the time of a step doesn't depend on
+    # Episode two's model, and a batch of train/pretrain.py's size, of random tokens: the time of a step doesn't depend on
     # which tokens they are. Without dropout, as MLX's fused attention has none, so both do the same work.
     config = dict(vocab_size=10_000, block_size=256, n_layer=6, n_head=6, n_embd=384, dropout=0.0, bias=True)
     x = np.random.default_rng(0).integers(0, 10_000, (BATCH_SIZE, 257))

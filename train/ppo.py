@@ -10,13 +10,13 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.tensorboard import SummaryWriter
 
-from checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
-from data import DATA_DIR
-from dpo import DEMO, words_rate
-from evaluate import load_instructions, words_used
-from model import pick_device
-from preferences import GROUP, MAX_TOKENS, load_asks
-from sample import write
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.train.dpo import DEMO, words_rate
+from mvgpt.evaluate.evaluate import load_instructions, words_used
+from mvgpt.model import pick_device
+from mvgpt.train.preferences import GROUP, MAX_TOKENS, load_asks
+from mvgpt.sample import write
 
 ROLLOUT = 16  # groups of instructions per rollout: 16 x 8 = 128 stories
 EPOCHS = 2  # passes over each rollout
@@ -100,7 +100,7 @@ def main(minutes, kl):
     reference = copy.deepcopy(policy).eval().requires_grad_(False)
     policy.eval()  # dropout off, so the probabilities at the update match the rollout's
     critic = ValueHead(policy.config.n_embd).to(device)
-    # A hook keeps the channels after the final norm, which the critic reads, without changing model.py.
+    # A hook keeps the channels after the final norm, which the critic reads, without changing mvgpt/model.py.
     hidden = {}
     policy.norm.register_forward_hook(lambda module, inputs, output: hidden.update(h=output))
     optimizer = torch.optim.AdamW(list(policy.parameters()) + list(critic.parameters()), lr=LR, weight_decay=0.0)

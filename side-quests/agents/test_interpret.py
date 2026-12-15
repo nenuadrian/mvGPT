@@ -1,7 +1,7 @@
 import torch
 
 from interpret import HeadsOff, attention, lens
-from model import GPT, GPTConfig
+from mvgpt.model import GPT, GPTConfig
 
 
 def tiny():

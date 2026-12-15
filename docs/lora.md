@@ -14,20 +14,20 @@ as the pretrained one, and $\alpha / r$ scales the update.
 
 ## In the code
 
-[`lora.py`](https://github.com/nenuadrian/mvGPT/blob/main/lora.py) wraps each linear layer of the
+[`train/lora.py`](https://github.com/nenuadrian/mvGPT/blob/main/train/lora.py) wraps each linear layer of the
 attention and the MLP, in each block, in a `LoRALinear`: the frozen layer, plus $A$ and $B$. It then
-fine-tunes on instructions, as `sft.py` does, from the pretrained model, training $A$ and $B$ alone.
+fine-tunes on instructions, as `train/sft.py` does, from the pretrained model, training $A$ and $B$ alone.
 At the end, it saves the adapters on their own, and merges them into the weights, $W + \frac{\alpha}{r} B A$,
 so the merged model runs as fast as the original, and loads like any other checkpoint.
 
 ```bash
-python lora.py 10    # ten minutes, to checkpoints/lora: adapters.pt, and model.pt, merged
-python evaluate.py checkpoints/pretrain/model.pt checkpoints/sft/model.pt checkpoints/lora/model.pt
+python train/lora.py 10  # ten minutes, to checkpoints/lora: adapters.pt, and model.pt, merged
+python evaluate/evaluate.py checkpoints/pretrain/model.pt checkpoints/sft/model.pt checkpoints/lora/model.pt
 ```
 
 ## What it costs, and what it learns
 
-Ten minutes each, from the pretrained model, on an Apple M4 Pro, measured by `evaluate.py`:
+Ten minutes each, from the pretrained model, on an Apple M4 Pro, measured by `evaluate/evaluate.py`:
 
 | | Pretrained | Fine-tuned, all weights | LoRA, rank 8 |
 | --- | --- | --- | --- |

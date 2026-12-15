@@ -1,6 +1,6 @@
 import torch
 
-from model import GPT, GPTConfig, KVCache
+from mvgpt.model import GPT, GPTConfig, KVCache
 from speculative import Draft, Lookup, generate, passes
 
 

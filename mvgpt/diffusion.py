@@ -5,10 +5,10 @@ import textwrap
 import torch
 from torch.nn import functional as F
 
-from checkpoint import load_checkpoint
-from data import DATA_DIR, load_tokenizer
-from model import pick_device
-from tokenizer import EOT
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.data import DATA_DIR, load_tokenizer
+from mvgpt.model import pick_device
+from mvgpt.tokenizer import EOT
 
 
 def mask_id(tokenizer):

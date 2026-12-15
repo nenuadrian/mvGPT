@@ -6,8 +6,8 @@ import time
 
 import torch
 
-from checkpoint import load_checkpoint
-from model import KVCache, pick_device
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.model import KVCache, pick_device
 
 PROMPT = "Once upon a time"
 STORY = "Once upon a time, there was a little girl named Lily. She loved to play in the park with her dog."

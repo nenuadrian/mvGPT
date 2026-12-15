@@ -6,18 +6,16 @@ import statistics
 import subprocess
 import sys
 import time
-from pathlib import Path
 
 import torch
 from torch.autograd import DeviceType
 from torch.nn import functional as F
 from torch.profiler import ProfilerActivity, profile
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from attention import attention_by_hand, flash_attention_pytorch
-from bench import sync
+from mvgpt.attention import attention_by_hand, flash_attention_pytorch
+from mvgpt.evaluate.bench import sync
 
 
 def pytorch(q, k, v):
@@ -26,7 +24,7 @@ def pytorch(q, k, v):
 
 METHODS = {"by-hand": attention_by_hand, "pytorch": pytorch, "flash-pytorch": flash_attention_pytorch}
 if torch.cuda.is_available():
-    from flash import flash_attention
+    from mvgpt.flash import flash_attention
 
     METHODS["triton"] = flash_attention
 

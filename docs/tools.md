@@ -46,7 +46,7 @@ questions with numbers that need no call (*numbers*), and the start of web pages
 
 ## Fine-tuning, with a mask
 
-`tool_sft.py` fine-tunes `pretrain-web` the way `sft.py` does, with a mask per token. The loss
+`tool_sft.py` fine-tunes `pretrain-web` the way `train/sft.py` does, with a mask per token. The loss
 counts the call and the sentence after the result. It skips the question, which the model is
 given, and the calculator's result: a model trained to predict that would be learning arithmetic,
 the job we hand to the calculator. Each segment of an example is encoded on its own, which gives

@@ -27,7 +27,7 @@ Each episode adds a page here. The episodes that step off the pipeline keep thei
 | Output head | Tied to the token embeddings |
 
 All of these come from one dataclass, `GPTConfig`, in
-[`model.py`](https://github.com/nenuadrian/mvGPT/blob/main/model.py). A trained model only loads
+[`mvgpt/model.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/model.py). A trained model only loads
 into a GPT built with the config it was trained with, since the config fixes every tensor's shape.
 
 ## Run it
@@ -37,20 +37,21 @@ git clone https://github.com/nenuadrian/mvGPT
 cd mvGPT
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+pip install -e .  # mvgpt as a package, for the scripts and tests, with the C++ tokenizer
 
-python summary.py
-python data.py
-python pretrain.py 10
-python sample.py checkpoints/pretrain/model.pt "Once upon a time"
-python sft.py 10
-python sample.py checkpoints/sft/model.pt "Words: dog, ball, happy. Story:"
+python evaluate/summary.py
+python mvgpt/data.py
+python train/pretrain.py 10
+python mvgpt/sample.py checkpoints/pretrain/model.pt "Once upon a time"
+python train/sft.py 10
+python mvgpt/sample.py checkpoints/sft/model.pt "Words: dog, ball, happy. Story:"
 tensorboard --logdir runs
 ```
 
-`summary.py` builds the model and prints it the way PyTorch sees it: the modules, the parameters
+`evaluate/summary.py` builds the model and prints it the way PyTorch sees it: the modules, the parameters
 by layer, the shape of the data after each layer, and a few tokens generated before any training.
-`data.py` downloads TinyStories and tokenizes it, `pretrain.py` trains the model for ten minutes, and
-`sample.py` writes stories with it. `sft.py` then fine-tunes it to write the story an instruction asks for.
+`mvgpt/data.py` downloads TinyStories and tokenizes it, `train/pretrain.py` trains the model for ten minutes, and
+`mvgpt/sample.py` writes stories with it. `train/sft.py` then fine-tunes it to write the story an instruction asks for.
 Both training runs log to TensorBoard, under `runs/`.
 
 ## Pages

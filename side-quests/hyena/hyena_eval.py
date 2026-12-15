@@ -10,15 +10,14 @@ from pathlib import Path
 import torch
 from torch.nn import functional as F
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "long-context"))  # long.py and passkey.py
 
-from bench import sync
-from checkpoint import load_checkpoint
-from hellaswag import RESULTS
+from mvgpt.evaluate.bench import sync
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.evaluate.hellaswag import RESULTS
 from long import full_losses, long_pages
-from model import KVCache, pick_device
+from mvgpt.model import KVCache, pick_device
 from passkey import DEPTHS, TRIALS, answer, prompt
 
 BINS = 16  # each window's positions in this many groups

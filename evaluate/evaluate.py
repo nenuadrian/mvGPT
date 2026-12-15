@@ -8,11 +8,11 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from checkpoint import load_checkpoint
-from data import DATA_DIR
-from model import pick_device
-from sft import build_examples, instruction, make_batch, parse
-from tokenizer import EOT
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.model import pick_device
+from mvgpt.train.sft import build_examples, instruction, make_batch, parse
+from mvgpt.tokenizer import EOT
 
 PROMPT = "Once upon a time, there was a little"
 INSTRUCTIONS = 50

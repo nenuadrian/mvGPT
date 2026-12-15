@@ -3,8 +3,8 @@ import textwrap
 
 import torch
 
-from checkpoint import load_checkpoint
-from model import pick_device
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.model import pick_device
 
 
 def write(model, tokenizer, prompt, max_new_tokens=200, temperature=0.8, top_k=50, with_prompt=True):

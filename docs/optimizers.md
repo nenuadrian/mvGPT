@@ -71,7 +71,7 @@ The held-out loss after 1,000 steps, with seed 0, the best of each in bold:
 | 6.8e-3 |  |  |  | 1.766 |
 | 9.6e-3 |  |  |  | 1.786 |
 
-AdamW at 6e-4, the learning rate `pretrain.py` uses, ends at 2.133, about 0.2 above AdamW at its best,
+AdamW at 6e-4, the learning rate `train/pretrain.py` uses, ends at 2.133, about 0.2 above AdamW at its best,
 four times higher. Lion's and Sophia's best rates are lower than AdamW's, as their steps are often the
 full learning rate, and at 1.2e-3 Sophia learns much more slowly. Muon's loss barely changes from 2.4e-3
 to 9.6e-3.

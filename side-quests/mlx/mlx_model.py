@@ -1,15 +1,12 @@
 import math
-import sys
-from pathlib import Path
 
 import mlx.core as mx
 import mlx.nn as nn
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 # Our GPT in MLX, Apple's array library for its own chips: episode one's blocks, with LayerNorm, GELU and a learned
-# embedding per position, under the names model.py gives them, so that a PyTorch checkpoint's weights load by name.
+# embedding per position, under the names mvgpt/model.py gives them, so that a PyTorch checkpoint's weights load by name.
 
 
 class Attention(nn.Module):
@@ -25,7 +22,7 @@ class Attention(nn.Module):
 
     def __call__(self, x, cache=None):
         B, T, C = x.shape
-        # Batch, heads, tokens, channels per head, as in model.py.
+        # Batch, heads, tokens, channels per head, as in mvgpt/model.py.
         q = self.q_proj(x).reshape(B, T, self.n_head, -1).transpose(0, 2, 1, 3)
         k = self.k_proj(x).reshape(B, T, self.n_head, -1).transpose(0, 2, 1, 3)
         v = self.v_proj(x).reshape(B, T, self.n_head, -1).transpose(0, 2, 1, 3)
@@ -86,7 +83,7 @@ class GPT(nn.Module):
         x = self.drop(self.embed_tokens(idx) + self.embed_positions(mx.arange(start, start + T)))
         for i, block in enumerate(self.blocks):
             x = block(x, None if cache is None else cache[i])
-        # The head shares its weights with the token embeddings, as in model.py: as_linear multiplies by them.
+        # The head shares its weights with the token embeddings, as in mvgpt/model.py: as_linear multiplies by them.
         return self.embed_tokens.as_linear(self.norm(x))
 
 
@@ -94,7 +91,7 @@ def from_torch(path):
     """A PyTorch checkpoint of ours, as an MLX model and the checkpoint's tokenizer."""
     import torch
 
-    from checkpoint import load_checkpoint
+    from mvgpt.checkpoint import load_checkpoint
 
     torch_model, tokenizer, ckpt = load_checkpoint(path)
     config = dict(ckpt["config"])
@@ -133,13 +130,13 @@ def generate(model, ids, max_new_tokens, temperature=1.0, top_k=None, eos_id=Non
 
 
 def to_torch(model, tokenizer, path):
-    """An MLX model of ours back as a PyTorch checkpoint, so that sample.py and evaluate.py load it."""
+    """An MLX model of ours back as a PyTorch checkpoint, so that mvgpt/sample.py and evaluate/evaluate.py load it."""
     import numpy as np
     import torch
     from mlx.utils import tree_flatten
 
-    from checkpoint import save_checkpoint
-    from model import GPT as TorchGPT, GPTConfig
+    from mvgpt.checkpoint import save_checkpoint
+    from mvgpt.model import GPT as TorchGPT, GPTConfig
 
     state = {name: torch.from_numpy(np.array(w)) for name, w in tree_flatten(model.parameters())}
     state["lm_head.weight"] = state["embed_tokens.weight"]

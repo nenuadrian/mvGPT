@@ -4,10 +4,10 @@ import torch
 
 pytest.importorskip("mojo.importer")  # requirements.txt installs Mojo on macOS: elsewhere, these tests are skipped
 
-from checkpoint import save_checkpoint  # noqa: E402
-from model import GPT, GPTConfig  # noqa: E402
+from mvgpt.checkpoint import save_checkpoint  # noqa: E402
+from mvgpt.model import GPT, GPTConfig  # noqa: E402
 from mojo_model import from_torch, generate  # noqa: E402
-from tokenizer import WordTokenizer  # noqa: E402
+from mvgpt.tokenizer import WordTokenizer  # noqa: E402
 
 
 def tiny(tmp_path):

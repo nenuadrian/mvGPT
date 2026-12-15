@@ -8,11 +8,11 @@ import numpy as np
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-from checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
-from data import DATA_DIR
-from model import pick_device
-from sample import write
-from tokenizer import EOT
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.model import pick_device
+from mvgpt.sample import write
+from mvgpt.tokenizer import EOT
 
 RUN_DIR = os.path.join(CHECKPOINTS, "sft")
 BATCH_SIZE = 48

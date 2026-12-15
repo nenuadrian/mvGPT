@@ -3,7 +3,7 @@ import math
 import pytest
 import torch
 
-from model import SCALINGS, GPT, GPTConfig, KVCache, rope_speeds, rotary, stretch
+from mvgpt.model import SCALINGS, GPT, GPTConfig, KVCache, rope_speeds, rotary, stretch
 
 
 def tiny(**options):

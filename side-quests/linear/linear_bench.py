@@ -10,20 +10,17 @@ import argparse
 import json
 import os
 import statistics
-import sys
 import time
-from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py and the rest.
 
-from bench import sync
-from hellaswag import RESULTS
-from hyena import Hyena
-from linear_attention import LinearAttention
-from model import GPT, CausalSelfAttention, GPTConfig, KVCache, pick_device, rotary
+from mvgpt.evaluate.bench import sync
+from mvgpt.evaluate.hellaswag import RESULTS
+from mvgpt.hyena import Hyena
+from mvgpt.linear_attention import LinearAttention
+from mvgpt.model import GPT, CausalSelfAttention, GPTConfig, KVCache, pick_device, rotary
 
 KINDS = {"attention": dict(mixer="attention"), "Hyena": dict(mixer="hyena"),
          "linear": dict(mixer="linear", decay="token")}

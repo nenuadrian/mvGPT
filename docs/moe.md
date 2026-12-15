@@ -7,10 +7,10 @@ up, weighted by the scores. The idea goes back to Shazeer et al.'s sparsely-gate
 
 ```bash
 python -m pytest tests/test_moe.py
-python pretrain.py --modern --steps 2000                                       # the dense model, for comparison
-python pretrain.py --modern --moe 8 --steps 2000                               # 8 experts, 2 per token, the balancing loss
-python pretrain.py --modern --moe 8 --balance none --steps 2000
-python pretrain.py --modern --moe 8 --balance bias --steps 2000
+python train/pretrain.py --modern --steps 2000                                 # the dense model, for comparison
+python train/pretrain.py --modern --moe 8 --steps 2000                         # 8 experts, 2 per token, the balancing loss
+python train/pretrain.py --modern --moe 8 --balance none --steps 2000
+python train/pretrain.py --modern --moe 8 --balance bias --steps 2000
 python side-quests/moe/experts.py checkpoints/pretrain-modern-moe8/model.pt    # which words each expert gets
 ```
 
@@ -38,7 +38,7 @@ the weighted sum of its two experts written out token by token.
 ## Balancing
 
 A router left alone tends to send most tokens to a few experts, which then get the most training and are picked
-even more. `pretrain.py --balance` picks how that's prevented:
+even more. `train/pretrain.py --balance` picks how that's prevented:
 
 - `loss` (the default): Switch Transformer's balancing loss, `n_expert` times the sum over experts of the share of
   the pairs each got times its average score, which is 1 when the load is even. It's averaged over the blocks and
@@ -53,7 +53,7 @@ printed line gets the smallest and largest share: 12.5% each when 8 experts are 
 
 ## Runs
 
-Four runs of `pretrain.py --modern --steps 2000` on a Mac mini with an M4 Pro: 2,000 steps of 48 x 256 tokens,
+Four runs of `train/pretrain.py --modern --steps 2000` on a Mac mini with an M4 Pro: 2,000 steps of 48 x 256 tokens,
 24.6M tokens, about 1.24 times TinyStories' 19.85M training tokens, in random windows.
 
 | Run | Parameters | Held-out loss | Minutes | Busiest expert, at the end |

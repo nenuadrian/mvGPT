@@ -1,17 +1,14 @@
 import os
 import re
-import sys
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from constrain import pick, written
 from graph import SERVER, run_query
-from model import KVCache
+from mvgpt.model import KVCache
 from tools import calculate
 
 # One model, four roles. A role is a line at the top of the prompt, with the tools it may call: the agent
@@ -234,9 +231,9 @@ def main():
     import argparse
     import json
 
-    from checkpoint import load_checkpoint
+    from mvgpt.checkpoint import load_checkpoint
     from constrain import graph_names, task_words
-    from model import pick_device
+    from mvgpt.model import pick_device
     from speculative import Draft, Lookup
 
     parser = argparse.ArgumentParser(description="Give the agent a task, with a folder of files to work in.")

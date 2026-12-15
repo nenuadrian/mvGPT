@@ -26,7 +26,7 @@ too.
 
 ## In the code
 
-[`model.py`](https://github.com/nenuadrian/mvGPT/blob/main/model.py) has a `KVCache` with a slot per
+[`mvgpt/model.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/model.py) has a `KVCache` with a slot per
 block, for the keys and for the values, each `(batch, heads, tokens, 64)`. `len(cache)` is how many
 tokens it holds, and `cache.update(layer, k, v)` joins the new tokens' keys and values after the
 slot's, with `torch.cat` along the tokens, and returns all of them. Each `CausalSelfAttention` knows
@@ -49,7 +49,7 @@ logits, _ = model(prompt, cache=cache)       # the prompt fills the cache
 logits, _ = model(next_id, cache=cache)      # then one token at a time
 ```
 
-`generate` does this by default, so `sample.py`, `sft.py`'s samples and `evaluate.py` use the cache.
+`generate` does this by default, so `mvgpt/sample.py`, `train/sft.py`'s samples and `evaluate/evaluate.py` use the cache.
 `use_cache=False` runs the whole context for each token, as before.
 
 ### The context window
@@ -62,11 +62,11 @@ as it did without a cache.
 ## Checking and timing it
 
 ```bash
-python bench.py checkpoints/sft/model.pt --device cpu
-python bench.py checkpoints/sft/model.pt --device mps    # Apple's GPU; cuda on NVIDIA's
+python evaluate/bench.py checkpoints/sft/model.pt --device cpu
+python evaluate/bench.py checkpoints/sft/model.pt --device mps  # Apple's GPU; cuda on NVIDIA's
 ```
 
-[`bench.py`](https://github.com/nenuadrian/mvGPT/blob/main/bench.py) first checks that the cache
+[`evaluate/bench.py`](https://github.com/nenuadrian/mvGPT/blob/main/evaluate/bench.py) first checks that the cache
 changes nothing: the logits of a story run all at once and one token at a time through the cache
 differ by about $2 \times 10^{-5}$, rounding from the arithmetic's different order, and a story
 sampled from one seed comes out token for token as it did without the cache. Then it times each new

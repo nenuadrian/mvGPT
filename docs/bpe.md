@@ -15,7 +15,7 @@ o n → on          on c → onc          onc e → once          ␣ once → �
 `bpe/bpe.cpp` is the tokenizer, in C++, built into a Python module with pybind11:
 
 ```bash
-python setup.py build_ext --inplace          # builds bpe.*.so
+python setup.py build_ext --inplace          # builds mvgpt/bpe.*.so
 pytest tests                                 # the C++ against bpe_reference.py, in plain Python
 python side-quests/tokenizer/bpe_bench.py    # how much faster the C++ is
 ```
@@ -29,7 +29,7 @@ python side-quests/tokenizer/bpe_bench.py    # how much faster the C++ is
 - `Encoder.encode` applies the merges to each chunk in the order they were learned, and remembers
   the chunks it has seen.
 
-`bpe_reference.py` is the same algorithm in about fifty lines of Python, and the tests check that
+`mvgpt/bpe_reference.py` is the same algorithm in about fifty lines of Python, and the tests check that
 both give the same chunks, the same merges and the same tokens, and that decoding gives back the
 text, accents and emoji included. `bpe_bench.py` times both on the same stories, on an Apple M4 Pro:
 
@@ -41,19 +41,19 @@ text, accents and emoji included. `bpe_bench.py` times both on the same stories,
 The C++ learns the tokenizer's 7,934 merges from 158 MB of stories and instructions in about one
 and a half seconds.
 
-`BPETokenizer` in `tokenizer.py` wraps the module for the model: the 256 bytes, the merges, then
+`BPETokenizer` in `mvgpt/tokenizer.py` wraps the module for the model: the 256 bytes, the merges, then
 padding and end of text. Checkpoints keep the merges, so a model loads with its tokenizer.
 
 ```bash
-python data.py --bpe              # learns 7,934 merges: a vocabulary of 8,192
-python pretrain.py 10 --rope --bpe    # to checkpoints/pretrain-rope-bpe
-python bits.py checkpoints/pretrain/model.pt checkpoints/pretrain-rope/model.pt checkpoints/pretrain-rope-bpe/model.pt
+python mvgpt/data.py --bpe        # learns 7,934 merges: a vocabulary of 8,192
+python train/pretrain.py 10 --rope --bpe  # to checkpoints/pretrain-rope-bpe
+python evaluate/bits.py checkpoints/pretrain/model.pt checkpoints/pretrain-rope/model.pt checkpoints/pretrain-rope-bpe/model.pt
 ```
 
 ## Comparing tokenizers
 
 A model's loss is per token, and two tokenizers cut the same text into different numbers of tokens,
-so their losses can't be compared. `bits.py` measures bits per character instead: the loss summed
+so their losses can't be compared. `evaluate/bits.py` measures bits per character instead: the loss summed
 over the first two million characters of the held-out stories, in bits, divided by the characters.
 
 Ten minutes of pretraining each, on an Apple M4 Pro:

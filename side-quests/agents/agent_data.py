@@ -3,14 +3,12 @@ import os
 import random
 import re
 import sys
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import NUMBER, prompt
-from data import DATA_DIR
-from tokenizer import EOT
+from mvgpt.data import DATA_DIR
+from mvgpt.tokenizer import EOT
 from tool_data import ASK, ASK_HELD_OUT, WORD, WORD_HELD_OUT, number, web_pages
 from tools import calculate
 

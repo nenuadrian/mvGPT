@@ -22,7 +22,7 @@ Sara and Ben were playing in the park. They liked to climb the big oak tree ...
 ```
 
 The fields come in any order, and in almost a third of the documents the summary comes after the
-story. [`sft.py`](https://github.com/nenuadrian/mvGPT/blob/main/sft.py) parses each document into
+story. [`train/sft.py`](https://github.com/nenuadrian/mvGPT/blob/main/train/sft.py) parses each document into
 its fields and writes the instruction in one order, features, words, a random sentence and the
 summary, ending with `Story:`. The story follows as the completion, and the end-of-text token after
 it, so the model also learns where a story should end.
@@ -51,13 +51,13 @@ Otherwise the loop is pretraining's: AdamW, gradient clipping, an evaluation eve
 story written for one instruction, and a time budget.
 
 ```bash
-python sft.py 10
-python sample.py checkpoints/sft/model.pt "Words: dog, ball, happy. Story:"
+python train/sft.py 10
+python mvgpt/sample.py checkpoints/sft/model.pt "Words: dog, ball, happy. Story:"
 ```
 
 ## Evaluation
 
-[`evaluate.py`](https://github.com/nenuadrian/mvGPT/blob/main/evaluate.py) compares checkpoints on
+[`evaluate/evaluate.py`](https://github.com/nenuadrian/mvGPT/blob/main/evaluate/evaluate.py) compares checkpoints on
 held-out data. Along with the story metrics from pretraining, it now has a story written for 50
 held-out instructions that ask for words, and reports:
 
@@ -68,7 +68,7 @@ held-out instructions that ask for words, and reports:
 - **story_tokens**, the stories' average length.
 
 ```bash
-python evaluate.py checkpoints/pretrain/model.pt checkpoints/sft/model.pt --out results
+python evaluate/evaluate.py checkpoints/pretrain/model.pt checkpoints/sft/model.pt --out results
 ```
 
 ## What to expect

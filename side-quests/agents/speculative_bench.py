@@ -2,19 +2,16 @@ import argparse
 import json
 import os
 import statistics
-import sys
 import time
-from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from bench import sync
-from checkpoint import load_checkpoint
-from hellaswag import RESULTS
-from model import KVCache, pick_device
+from mvgpt.evaluate.bench import sync
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.evaluate.hellaswag import RESULTS
+from mvgpt.model import KVCache, pick_device
 
 NEW = [1, 2, 3, 4, 5, 6, 8, 12, 16]  # tokens in a pass
 CONTEXT = 100  # tokens already in the cache, about an agent's run: its prompt and what it has written

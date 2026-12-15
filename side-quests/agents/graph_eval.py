@@ -2,19 +2,16 @@ import argparse
 import json
 import os
 import re
-import sys
 from collections import defaultdict
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import load_checkpoint
+from mvgpt.checkpoint import load_checkpoint
 from graph import CLOSE, OPEN, SERVER, generate_with_graph
 from graph_data import load
-from hellaswag import RESULTS
-from model import pick_device
-from tokenizer import EOT
+from mvgpt.evaluate.hellaswag import RESULTS
+from mvgpt.model import pick_device
+from mvgpt.tokenizer import EOT
 
 GRAPH_SETS = ["seen", "phrasing", "missing"]
 # A name copied with the space its first token has in the question: {name: ' Westland Petrel'}.

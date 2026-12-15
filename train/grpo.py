@@ -8,14 +8,14 @@ import numpy as np
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-from checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
-from data import DATA_DIR
-from dpo import DEMO, words_rate
-from evaluate import load_instructions, words_used
-from model import pick_device
-from ppo import CLIP, EPOCHS, LR, MINIBATCH, pack, token_log_probs
-from preferences import MAX_TOKENS, load_asks
-from sample import write
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.train.dpo import DEMO, words_rate
+from mvgpt.evaluate.evaluate import load_instructions, words_used
+from mvgpt.model import pick_device
+from mvgpt.train.ppo import CLIP, EPOCHS, LR, MINIBATCH, pack, token_log_probs
+from mvgpt.train.preferences import MAX_TOKENS, load_asks
+from mvgpt.sample import write
 
 PROMPTS = 16  # instructions per rollout
 GROUP = 8  # stories per instruction: 16 x 8 = 128 stories, as many as a rollout of PPO's
@@ -89,7 +89,7 @@ def main(minutes, kl):
                 new = token_log_probs(policy(seq[rows])[0], seq[rows])
                 ratio = torch.exp(new - old[rows])
                 a = adv[rows].unsqueeze(1)
-                # PPO's clipped objective, and the KL from the reference per token, as in ppo.py.
+                # PPO's clipped objective, and the KL from the reference per token, as in train/ppo.py.
                 surrogate = torch.min(ratio * a, ratio.clamp(1 - CLIP, 1 + CLIP) * a)
                 r = ref[rows] - new
                 per_token = (surrogate - kl * (torch.exp(r) - r - 1)) * mask[rows]

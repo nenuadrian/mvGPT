@@ -3,17 +3,14 @@ import json
 import os
 import random
 import re
-import sys
 import zlib
 from collections import defaultdict
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from data import DATA_DIR
+from mvgpt.data import DATA_DIR
 from graph import CLOSE, OPEN, SERVER, literal, run_query
-from tokenizer import EOT
+from mvgpt.tokenizer import EOT
 from tool_data import NUMBERS, NUMBERS_HELD_OUT, number_question, question, show
 
 GRAPH_DIR = os.path.join(DATA_DIR, "graph")

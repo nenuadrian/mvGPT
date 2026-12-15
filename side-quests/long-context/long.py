@@ -1,20 +1,17 @@
 import argparse
 import json
 import os
-import sys
-from pathlib import Path
 
 import numpy as np
 import torch
 from torch.nn import functional as F
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import load_checkpoint
-from data import DATA_DIR
-from hellaswag import RESULTS
-from model import SCALINGS, pick_device, stretch
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.evaluate.hellaswag import RESULTS
+from mvgpt.model import SCALINGS, pick_device, stretch
 
 FACTOR = 4  # pages four windows long, and a model trained on one window stretched to fit them
 PAGES = 64

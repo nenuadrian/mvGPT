@@ -2,19 +2,16 @@ import argparse
 import json
 import os
 import statistics
-import sys
 import time
-from pathlib import Path
 
 import torch
 from torch.profiler import ProfilerActivity, profile, record_function
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from bench import sync
-from checkpoint import load_checkpoint
-from model import pick_device
+from mvgpt.evaluate.bench import sync
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.model import pick_device
 
 PROMPT = "Once upon a time"
 TOKENS = 100

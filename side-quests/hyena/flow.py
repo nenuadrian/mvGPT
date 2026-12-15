@@ -6,14 +6,13 @@ from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "agents"))  # interpret.py
 
-from checkpoint import load_checkpoint
-from hellaswag import RESULTS
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.evaluate.hellaswag import RESULTS
 from interpret import attention
-from model import pick_device
+from mvgpt.model import pick_device
 
 # How the numbers flow for one text, in a block of each kind. Attention: a head's weights, from comparing each token's
 # query with the keys before it. Hyena: a channel's gates and filter, the matrix they make, and the last token's

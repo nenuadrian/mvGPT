@@ -12,7 +12,7 @@ tokens of it that a classifier scored 3 or more, out of 5, for educational value
 460,000 pages, and a linear layer on an embedding model learned to give its scores, then scored all
 of FineWeb.
 
-`data.py --web N` downloads N of the 14 files of FineWeb-Edu's 10-billion-token sample, about 2 GB
+`mvgpt/data.py --web N` downloads N of the 14 files of FineWeb-Edu's 10-billion-token sample, about 2 GB
 each, and the last file, whose first 10,000 pages are held out and never trained on.
 
 - **Merges of their own.** 32,510 merges are learned from the first 256 MB of the first file, by
@@ -32,8 +32,8 @@ On the first two million characters of the held-out pages:
 So a page takes 31% fewer tokens, and a window holds 45% more text.
 
 ```bash
-python data.py --web 1        # on a laptop: the merges, the held-out pages, and one file (753 million tokens)
-./remote.sh vast --web 5      # on a rented machine: five files, 3.76 billion tokens, with the laptop's merges
+python mvgpt/data.py --web 1  # on a laptop: the merges, the held-out pages, and one file (753 million tokens)
+serve/remote.sh vast --web 5      # on a rented machine: five files, 3.76 billion tokens, with the laptop's merges
 ```
 
 ## A night's budget
@@ -46,7 +46,7 @@ rotary embeddings, and the web's vocabulary. That's 2.2 billion tokens at 20 per
 
 ## The new options
 
-`pretrain_ddp.py` gets three:
+`train/pretrain_ddp.py` gets three:
 
 - `--web` trains on `train-web.bin` with the web's merges, measures `valid-web.bin`, and writes
   from "Photosynthesis is" at each evaluation, into `checkpoints/pretrain-web`.
@@ -58,7 +58,7 @@ rotary embeddings, and the web's vocabulary. That's 2.2 billion tokens at 20 per
   learning rate's schedule, picks up where it was.
 
 ```bash
-ssh vast 'cd mvGPT; nohup torchrun --standalone --nproc_per_node 1 pretrain_ddp.py 470 --web --compile --block 1024 --batch 24 --accum 4 > train.log 2>&1 < /dev/null & echo $! > train.pid'
+ssh vast 'cd mvGPT; nohup torchrun --standalone --nproc_per_node 1 train/pretrain_ddp.py 470 --web --compile --block 1024 --batch 24 --accum 4 > train.log 2>&1 < /dev/null & echo $! > train.pid'
 ssh vast 'cd mvGPT && tail -f --pid $(cat train.pid) train.log'
 ```
 
@@ -83,14 +83,14 @@ It writes like the pages it read, fluently, with facts that often don't hold.
 
 ## HellaSwag
 
-`hellaswag.py` scores a model on [HellaSwag](https://arxiv.org/abs/1905.07830)'s 10,042 validation
+`evaluate/hellaswag.py` scores a model on [HellaSwag](https://arxiv.org/abs/1905.07830)'s 10,042 validation
 examples, from the copy on Hugging Face (`Rowan/hellaswag`): for each beginning of a scene, the
 average loss of each of the four endings' tokens, and the lowest is the model's pick. Guessing gets
 25%, people about 95%.
 
 ```bash
-python hellaswag.py checkpoints/pretrain-web/model.pt
-python hellaswag.py gpt2      # OpenAI's GPT-2 small, from transformers
+python evaluate/hellaswag.py checkpoints/pretrain-web/model.pt
+python evaluate/hellaswag.py gpt2  # OpenAI's GPT-2 small, from transformers
 ```
 
 | Model | Parameters | Right | Accuracy |
@@ -105,7 +105,7 @@ test this size.
 
 ## Bits per character
 
-`bits.py --web` measures the held-out web pages instead of the stories, so each model can be
+`evaluate/bits.py --web` measures the held-out web pages instead of the stories, so each model can be
 measured on the other's text:
 
 | Bits per character | On stories | On web pages |

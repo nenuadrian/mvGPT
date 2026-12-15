@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from tokenizer import detokenize
+from mvgpt.tokenizer import detokenize
 
 REPO = os.environ.get("MVGPT_REPO", "nenuadrian/mvGPT")
 REVISION = os.environ.get("MVGPT_REVISION", "ep003-sft")

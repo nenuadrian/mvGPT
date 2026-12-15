@@ -24,7 +24,7 @@ position stays right when the window moves on.
 ## In the code
 
 `GPTConfig(rope=True)` builds a model with no table of positions, 98,304 fewer parameters, and
-`rotate` in `model.py` turns the queries and keys in each block, before they go into the cache. (It
+`rotate` in `mvgpt/model.py` turns the queries and keys in each block, before they go into the cache. (It
 pairs channel $i$ with channel $i + 32$, the "rotate half" form Llama's code uses, which is the
 formula above with the channels in another order.) Checkpoints without `rope` in their config load
 as before, with learned positions.
@@ -35,8 +35,8 @@ slides the cache past the window, a token at a time, where a model with learned 
 whole window again for each token.
 
 ```bash
-python pretrain.py 10 --rope    # to checkpoints/pretrain-rope
-python evaluate.py checkpoints/pretrain/model.pt checkpoints/pretrain-rope/model.pt
+python train/pretrain.py 10 --rope  # to checkpoints/pretrain-rope
+python evaluate/evaluate.py checkpoints/pretrain/model.pt checkpoints/pretrain-rope/model.pt
 python side-quests/long-context/context.py checkpoints/pretrain/model.pt checkpoints/pretrain-rope/model.pt
 ```
 
@@ -50,7 +50,7 @@ Ten minutes of pretraining each, on an Apple M4 Pro, from the same seed and data
 | Steps in 10 minutes | 1,250 | 1,178 |
 | Held-out loss at step 1,000 | 2.31 | 2.18 |
 | Held-out loss at the end | 2.25 | 2.18 |
-| Perplexity on held-out stories (`evaluate.py`) | 9.5 | 8.5 |
+| Perplexity on held-out stories (`evaluate/evaluate.py`) | 9.5 | 8.5 |
 
 RoPE learns faster per step, and ends lower despite fewer steps, as rotating the queries and keys
 adds small operations to each block.

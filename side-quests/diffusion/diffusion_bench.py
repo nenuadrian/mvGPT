@@ -3,22 +3,19 @@ import json
 import math
 import os
 import statistics
-import sys
 import time
-from pathlib import Path
 
 import torch
 from torch.nn import functional as F
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from bench import sync
-from checkpoint import load_checkpoint
-from data import DATA_DIR
-from diffusion import canvas_for, denoise, mask_id
-from model import pick_device
-from tokenizer import EOT
+from mvgpt.evaluate.bench import sync
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.diffusion import canvas_for, denoise, mask_id
+from mvgpt.model import pick_device
+from mvgpt.tokenizer import EOT
 
 PROMPT = "Once upon a time"
 

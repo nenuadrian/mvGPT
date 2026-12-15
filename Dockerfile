@@ -6,16 +6,19 @@ ENV HOST=0.0.0.0
 
 # The completions API: docker build --target server -t mvgpt-server .
 FROM base AS server
-COPY requirements-server.txt .
+COPY serve/requirements-server.txt .
 RUN pip install --no-cache-dir -r requirements-server.txt
-COPY server.py tokenizer.py ./
+# The server, and the tokenizer from the package, at the path it imports it by.
+COPY mvgpt/__init__.py mvgpt/tokenizer.py mvgpt/
+COPY serve/server.py .
 EXPOSE 8000
 CMD ["python", "server.py"]
 
 # The Gradio app. It's the last stage, so it's what docker build makes without a --target.
 FROM base AS app
-COPY requirements-app.txt .
+COPY serve/requirements-app.txt .
 RUN pip install --no-cache-dir -r requirements-app.txt
-COPY app.py tokenizer.py ./
+COPY mvgpt/__init__.py mvgpt/tokenizer.py mvgpt/
+COPY serve/app.py .
 EXPOSE 7860
 CMD ["python", "app.py"]

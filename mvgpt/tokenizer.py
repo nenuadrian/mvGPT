@@ -66,7 +66,7 @@ class WordTokenizer:
 
 class BPETokenizer:
     def __init__(self, merges):
-        import bpe  # the C++ module: python setup.py build_ext --inplace
+        from mvgpt import bpe  # the C++ module, which pip install -e . builds
 
         self.merges = [tuple(m) for m in merges]
         # Each token's bytes: the 256 single bytes, then, for each merge, its pair's bytes joined.
@@ -88,7 +88,7 @@ class BPETokenizer:
         return self.encoder.encode(text.encode("utf-8")).tolist()
 
     def encode_bytes(self, data):
-        # Text that's already UTF-8, to ids as data.py stores them, without a str or a Python list on the way.
+        # Text that's already UTF-8, to ids as mvgpt/data.py stores them, without a str or a Python list on the way.
         return self.encoder.encode(data).astype("uint16")
 
     def decode(self, ids, skip_special=True):

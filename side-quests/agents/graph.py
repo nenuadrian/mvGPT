@@ -1,17 +1,14 @@
 import json
 import os
-import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from model import KVCache
+from mvgpt.model import KVCache
 from tools import show
 
 # A call is a query in smollerGraph's Cypher, as plain text: the model writes
@@ -102,8 +99,8 @@ def generate_with_graph(model, tokenizer, ids, max_new_tokens=192, use_tool=True
 def main():
     import argparse
 
-    from checkpoint import load_checkpoint
-    from model import pick_device
+    from mvgpt.checkpoint import load_checkpoint
+    from mvgpt.model import pick_device
 
     parser = argparse.ArgumentParser(description="Ask a model a question, with smollerGraph to look facts up in.")
     parser.add_argument("checkpoint")

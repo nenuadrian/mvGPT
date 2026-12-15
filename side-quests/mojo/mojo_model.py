@@ -1,8 +1,6 @@
 import argparse
-import sys
 import textwrap
 import time
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -11,8 +9,7 @@ import mojo.importer  # noqa: F401  (with this imported, `import kernels` compil
 
 import kernels  # noqa: E402
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 # Our GPT writing on the GPU through Mojo kernels (kernels.mojo), from Python: a PyTorch checkpoint's weights go to
 # the GPU once, and then each step runs one token through the model and gives back the next token's logits.
@@ -55,7 +52,7 @@ def flatten(model):
 
 def from_torch(path):
     """A PyTorch checkpoint of ours, on the GPU through Mojo, and the checkpoint's tokenizer."""
-    from checkpoint import load_checkpoint
+    from mvgpt.checkpoint import load_checkpoint
 
     model, tokenizer, _ = load_checkpoint(path)
     return MojoGPT(model), tokenizer

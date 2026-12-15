@@ -8,9 +8,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from tokenizer import EOT, BPETokenizer, WordTokenizer, build_vocab
+from mvgpt.tokenizer import EOT, BPETokenizer, WordTokenizer, build_vocab
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 VOCAB_SIZE = 10_000
 BPE_SIZE = 8_192  # 256 bytes, 7,934 merges, padding and end of text
 HF = "https://huggingface.co/datasets/roneneldan"
@@ -60,7 +60,7 @@ def load_tokenizer(bpe=False, merges="merges.txt"):
 
 
 def build_bpe():
-    import bpe
+    from mvgpt import bpe
 
     # The merges are learned from the stories and the instructions, as the vocabulary was.
     text = ""
@@ -161,7 +161,7 @@ def build_web(shards):
         paths = list(downloads.map(download_shard, [*range(shards), WEB_SHARDS - 1]))
     merges_path = os.path.join(DATA_DIR, "web-merges.txt")
     if not os.path.exists(merges_path):
-        import bpe
+        from mvgpt import bpe
 
         text = []
         for piece in web_pieces(paths[0]):
@@ -209,7 +209,7 @@ def main():
         build_full()
         return
     if "--web" in sys.argv:
-        # How many of FineWeb-Edu's files to train on: python data.py --web 6
+        # How many of FineWeb-Edu's files to train on: python mvgpt/data.py --web 6
         build_web(int(sys.argv[sys.argv.index("--web") + 1]))
         return
     for name, url in DOWNLOADS.items():

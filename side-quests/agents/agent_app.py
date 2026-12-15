@@ -1,21 +1,18 @@
 import argparse
 import queue
 import shutil
-import sys
 import tempfile
 import threading
 import time
-from pathlib import Path
 
 import gradio as gr
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import Agent, Sandbox
-from app import THEME
-from checkpoint import load_checkpoint
-from model import pick_device
+from mvgpt.serve.app import THEME
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.model import pick_device
 
 # Files each session starts with, so there's something to ask about.
 START = {"jan.txt": "120, 45, 300, 18", "feb.txt": "64, 7, 220", "mar.txt": "15, 980, 33, 41, 6",

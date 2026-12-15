@@ -2,8 +2,8 @@ import math
 
 import torch
 
-from diffusion import add_noise, denoise, diffusion_loss, from_autoregressive
-from model import GPT, GPTConfig
+from mvgpt.diffusion import add_noise, denoise, diffusion_loss, from_autoregressive
+from mvgpt.model import GPT, GPTConfig
 
 MASK = 49  # the last of 50 ids
 

@@ -1,8 +1,8 @@
 import torch
 
-from hub import from_gpt2, to_gpt2
-from model import GPT, GPTConfig
-from tokenizer import SPECIALS, WordTokenizer
+from mvgpt.hub import from_gpt2, to_gpt2
+from mvgpt.model import GPT, GPTConfig
+from mvgpt.tokenizer import SPECIALS, WordTokenizer
 
 
 def test_gpt2_and_back():

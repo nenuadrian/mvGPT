@@ -6,12 +6,12 @@ import time
 import numpy as np
 import torch
 
-from checkpoint import CHECKPOINTS, load_checkpoint
-from data import DATA_DIR
-from evaluate import words_used
-from model import pick_device
-from sft import instruction, parse
-from tokenizer import EOT
+from mvgpt.checkpoint import CHECKPOINTS, load_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.evaluate.evaluate import words_used
+from mvgpt.model import pick_device
+from mvgpt.train.sft import instruction, parse
+from mvgpt.tokenizer import EOT
 
 SAMPLES = 4  # stories per instruction: the one that uses the most words is preferred to the one that uses the fewest
 GROUP = 8  # instructions of one length, written for together, as a batch of 32 stories
@@ -70,7 +70,7 @@ def main(n_train, n_valid):
     max_prompt = model.config.block_size - MAX_TOKENS
     start = time.time()
     splits = {}
-    # Held-out pairs come from validation instructions past the ones evaluate.py uses.
+    # Held-out pairs come from validation instructions past the ones evaluate/evaluate.py uses.
     for split, path, n, skip in [("train", "instruct_train.txt", n_train, 0), ("valid", "instruct_valid.txt", n_valid, 2000)]:
         by_length = load_asks(os.path.join(DATA_DIR, path), tokenizer, max_prompt, skip)
         pairs, ties = make_pairs(model, tokenizer, by_length, n, rng)

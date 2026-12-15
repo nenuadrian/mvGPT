@@ -1,15 +1,12 @@
 import ast
 import operator
 import re
-import sys
-from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from model import KVCache
+from mvgpt.model import KVCache
 
 # A call is plain text: the model writes <<calc 37 * 24>>, and the program running it, which watches for the >>,
 # appends " = 888" and lets the model carry on. The vocabulary doesn't change.
@@ -92,8 +89,8 @@ def generate_with_tools(model, tokenizer, ids, max_new_tokens=64, use_tool=True,
 def main():
     import argparse
 
-    from checkpoint import load_checkpoint
-    from model import pick_device
+    from mvgpt.checkpoint import load_checkpoint
+    from mvgpt.model import pick_device
 
     parser = argparse.ArgumentParser(description="Ask a model a question, with the calculator.")
     parser.add_argument("checkpoint")

@@ -5,7 +5,7 @@ import torch
 from torch.nn import functional as F
 
 triton = pytest.importorskip("triton", reason="Triton runs on Linux, with NVIDIA (or AMD) GPUs")
-from flash import flash_attention  # noqa: E402
+from mvgpt.flash import flash_attention  # noqa: E402
 
 # On an NVIDIA GPU; or, slowly, on the CPU, with Triton's interpreter (TRITON_INTERPRET=1).
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu" if os.environ.get("TRITON_INTERPRET") == "1" else None

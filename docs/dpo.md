@@ -8,20 +8,20 @@ reward model and no reinforcement learning.
 ## Preferences, scored by code
 
 For a model like ChatGPT, people compare answers. Here, the preference is scored by code, as the
-share of the words an instruction asks for that a story uses, with the matching `evaluate.py` uses
-(a word counts in its plural, or with -d, -ed or -ing). [`preferences.py`](https://github.com/nenuadrian/mvGPT/blob/main/preferences.py)
+share of the words an instruction asks for that a story uses, with the matching `evaluate/evaluate.py` uses
+(a word counts in its plural, or with -d, -ed or -ing). [`train/preferences.py`](https://github.com/nenuadrian/mvGPT/blob/main/train/preferences.py)
 has the fine-tuned model write four stories for each instruction that asks for words, at a
 temperature of 1, and pairs the story that uses the most of the words, as the chosen one, with the
 story that uses the fewest, as the rejected one. Ties are skipped, as they say nothing about which
 is better.
 
 ```bash
-python preferences.py 2000 200    # 2,000 training pairs and 200 held-out ones
+python train/preferences.py 2000 200  # 2,000 training pairs and 200 held-out ones
 ```
 
 Eight instructions with the same number of tokens are written for together, with each repeated four
 times, as a batch of 32 stories that needs no padding. Held-out pairs come from validation
-instructions past the 50 `evaluate.py` uses.
+instructions past the 50 `evaluate/evaluate.py` uses.
 
 ## The loss
 
@@ -40,8 +40,8 @@ story gains probability against the reference, and the rejected one loses it. $\
 far the policy may move from the reference for a given margin, as the gains are measured against it.
 
 ```bash
-python dpo.py 10    # ten minutes, from checkpoints/sft/model.pt to checkpoints/dpo/model.pt
-python evaluate.py checkpoints/sft/model.pt checkpoints/dpo/model.pt
+python train/dpo.py 10  # ten minutes, from checkpoints/sft/model.pt to checkpoints/dpo/model.pt
+python evaluate/evaluate.py checkpoints/sft/model.pt checkpoints/dpo/model.pt
 ```
 
 ## What it does, and what it doesn't

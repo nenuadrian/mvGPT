@@ -33,7 +33,7 @@ In the code:
   after it. It costs no parameters.
 - `[MASK]` is one more token, after the tokenizer's ids: one row more in the embedding, 384
   parameters on the laptop's model.
-- `diffusion_loss` in `diffusion.py` draws a rate per row, spread evenly across the batch from one
+- `diffusion_loss` in `mvgpt/diffusion.py` draws a rate per row, spread evenly across the batch from one
   random offset, and divides each row's loss on its hidden tokens by its rate, then by the window's
   length, which puts it per token, on the scale of next-token prediction's loss.
 - The head still predicts each position's next token, as [Dream 7B](https://hkunlp.github.io/blog/2025/dream/)'s
@@ -42,8 +42,8 @@ In the code:
   below).
 
 ```bash
-python diffusion.py mask                         # a held-out story with 10%, 50% and 90% hidden
-python pretrain.py 10 --rope --bpe --diffusion   # to checkpoints/pretrain-rope-bpe-diffusion
+python mvgpt/diffusion.py mask                        # a held-out story with 10%, 50% and 90% hidden
+python train/pretrain.py 10 --rope --bpe --diffusion  # to checkpoints/pretrain-rope-bpe-diffusion
 ```
 
 ## Writing: unhide the surest guesses
@@ -56,8 +56,8 @@ remasking. A story ends at the next end of text; the rest of the canvas is the s
 as windows in training run on into the next story.
 
 ```bash
-python diffusion.py write checkpoints/pretrain-rope-bpe-diffusion/model.pt --ladder 8 16 32 64
-python diffusion.py fill checkpoints/pretrain-rope-bpe-diffusion/model.pt "Once upon a time, there was a little dog named Max." "Max was never scared of the dark again."
+python mvgpt/diffusion.py write checkpoints/pretrain-rope-bpe-diffusion/model.pt --ladder 8 16 32 64
+python mvgpt/diffusion.py fill checkpoints/pretrain-rope-bpe-diffusion/model.pt "Once upon a time, there was a little dog named Max." "Max was never scared of the dark again."
 ```
 
 `fill` gives the beginning of a story and its end, with a gap of `[MASK]` between them, which a
@@ -75,14 +75,14 @@ next to the next-token model from the [BPE](bpe.md) page:
 | --- | --- | --- |
 | Parameters | 13,793,280 | 13,793,664 (the `[MASK]` row) |
 | Steps in 10 minutes | 1,234 | 1,216 |
-| Held-out loss per token (`bits.py`'s windows) | 2.12 | ≤ 3.08 |
+| Held-out loss per token (`evaluate/bits.py`'s windows) | 2.12 | ≤ 3.08 |
 | Bits per character | 0.763 | ≤ 1.109 |
 
 ```bash
-python bits.py checkpoints/pretrain-rope-bpe/model.pt checkpoints/pretrain-rope-bpe-diffusion/model.pt
+python evaluate/bits.py checkpoints/pretrain-rope-bpe/model.pt checkpoints/pretrain-rope-bpe-diffusion/model.pt
 ```
 
-`bits.py` also gives the diffusion model's loss per hidden token, by the share of tokens hidden:
+`evaluate/bits.py` also gives the diffusion model's loss per hidden token, by the share of tokens hidden:
 
 | Hidden | 3% | 16% | 34% | 53% | 72% | 84% | 97% |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -120,15 +120,15 @@ more: the share of three-word runs it doesn't repeat falls from 85% to 71%.
 ## Starting from a next-token model
 
 Training a diffusion model from scratch is the expensive way. [Dream 7B](https://hkunlp.github.io/blog/2025/dream/)
-started from the weights of Qwen2.5 7B, a next-token model. `from_autoregressive` in `diffusion.py`
+started from the weights of Qwen2.5 7B, a next-token model. `from_autoregressive` in `mvgpt/diffusion.py`
 loads a next-token model's weights into a diffusion model, with the new model's row for `[MASK]`
 added to the embedding (and so to the head, which shares it). As the head still predicts the next
 token, the weights start close to their new job: what's new to them is seeing the tokens after
 each position, and the masks.
 
 ```bash
-python pretrain.py 5 --rope --bpe --diffusion --init checkpoints/pretrain-rope-bpe/model.pt   # to checkpoints/pretrain-rope-bpe-diffusion-converted
-torchrun --standalone --nproc_per_node 4 pretrain_ddp.py 15 --full --compile --batch 96 --diffusion --init checkpoints/pretrain-ddp/model.pt --name diffusion-ddp-converted
+python train/pretrain.py 5 --rope --bpe --diffusion --init checkpoints/pretrain-rope-bpe/model.pt  # to checkpoints/pretrain-rope-bpe-diffusion-converted
+torchrun --standalone --nproc_per_node 4 train/pretrain_ddp.py 15 --full --compile --batch 96 --diffusion --init checkpoints/pretrain-ddp/model.pt --name diffusion-ddp-converted
 ```
 
 On the laptop, five minutes from the next-token model above:
@@ -147,7 +147,7 @@ machine the [next-token model](distributed.md) trained on, with its settings: GP
 512 tokens of context, 96 windows per GPU per step, `torch.compile`, and all of TinyStories.
 
 ```bash
-ssh gpu 'cd mvGPT; nohup torchrun --standalone --nproc_per_node 4 pretrain_ddp.py 30 --full --compile --batch 96 --diffusion --name diffusion-ddp > diffusion.log 2>&1 < /dev/null &'
+ssh gpu 'cd mvGPT; nohup torchrun --standalone --nproc_per_node 4 train/pretrain_ddp.py 30 --full --compile --batch 96 --diffusion --name diffusion-ddp > diffusion.log 2>&1 < /dev/null &'
 ```
 
 | | Next-token | Diffusion, from scratch | Diffusion, from the next-token model |
@@ -156,7 +156,7 @@ ssh gpu 'cd mvGPT; nohup torchrun --standalone --nproc_per_node 4 pretrain_ddp.p
 | Steps | 4,096 | 3,869 | 1,935 |
 | Tokens trained on | 805 million | 761 million | 380 million |
 | Tokens per second, evaluations included | 446,000 | 421,000 | 420,000 |
-| Held-out loss per token (`bits.py`'s windows) | 1.07 | ≤ 1.64 | ≤ 1.63 |
+| Held-out loss per token (`evaluate/bits.py`'s windows) | 1.07 | ≤ 1.64 | ≤ 1.63 |
 | Bits per character | 0.386 | ≤ 0.588 | ≤ 0.585 |
 
 Attention both ways computes all of the scores, where causal attention skips the blocks above the

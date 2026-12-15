@@ -3,19 +3,16 @@ import json
 import math
 import os
 import statistics
-import sys
 import time
 from contextlib import nullcontext
-from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from bench import sync
-from hyena import Hyena
-from model import CausalSelfAttention, GPTConfig, rotary
+from mvgpt.evaluate.bench import sync
+from mvgpt.hyena import Hyena
+from mvgpt.model import CausalSelfAttention, GPTConfig, rotary
 
 
 def layer_flops(kind, T, C, heads):

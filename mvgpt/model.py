@@ -5,8 +5,8 @@ import torch
 import torch.nn as nn
 from torch.nn import functional as F
 
-from hyena import Hyena
-from linear_attention import LinearAttention, state_bytes
+from mvgpt.hyena import Hyena
+from mvgpt.linear_attention import LinearAttention, state_bytes
 
 
 def pick_device():
@@ -29,7 +29,7 @@ class GPTConfig:
     rope: bool = False  # rotary position embeddings, instead of a learned embedding per position
     rope_scaling: str | None = None  # rotations stretched past the window trained on: "pi", "ntk", "parts" or "yarn"
     rope_factor: float = 1.0  # by how much: the window trained on is block_size / rope_factor
-    causal: bool = True  # each token sees the ones before it; for diffusion (diffusion.py), all of them
+    causal: bool = True  # each token sees the ones before it; for diffusion (mvgpt/diffusion.py), all of them
     rmsnorm: bool = False  # RMSNorm in place of LayerNorm: each token's channels rescaled, not centred
     swiglu: bool = False  # a gated MLP, SwiGLU, in place of GELU's
     qk_norm: bool = False  # RMSNorm on each head's queries and keys, before attention compares them
@@ -52,7 +52,7 @@ class KVCache:
         # Per block: the keys and values of the tokens so far, each (B, key and value heads, tokens, 64).
         self.keys = [None] * n_layer
         self.values = [None] * n_layer
-        # Hyena's blocks (hyena.py) keep theirs here instead: each token's gated values, and the last two projections.
+        # Hyena's blocks (mvgpt/hyena.py) keep theirs here instead: each token's gated values, and the last two projections.
         self.hyena = [None] * n_layer
         # And linear attention's blocks theirs: a state per head, which stays the same size, and two projections.
         self.linear = [None] * n_layer
@@ -191,7 +191,7 @@ class CausalSelfAttention(nn.Module):
         self.k_norm = RMSNorm(head_size) if config.qk_norm else None
         self.dropout_p = config.dropout
         self.resid_dropout = nn.Dropout(config.dropout)
-        # Another function for causal attention over whole sequences, such as flash.py's kernel (GPT.attend_with).
+        # Another function for causal attention over whole sequences, such as mvgpt/flash.py's kernel (GPT.attend_with).
         self.attend = None
         # For looking inside the model (interpret.py): keep the attention weights, and turn heads off.
         self.keep, self.weights, self.off = False, None, []

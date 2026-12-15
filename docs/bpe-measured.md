@@ -3,7 +3,7 @@
 [Episode 11](bpe.md)'s C++ BPE tokenizer, as [episode 19](web.md) runs it over FineWeb-Edu, measured with
 `bpe_measure.py` before anything changes, then fixed a step at a time, each step measured again. The numbers are from
 the episode's recordings, on an Apple M4 Pro (8 performance and 4 efficiency cores), with the web merges (32,768
-tokens) and pieces of 32 MB, as `data.py` encodes them; they move from run to run, and from machine to machine.
+tokens) and pieces of 32 MB, as `mvgpt/data.py` encodes them; they move from run to run, and from machine to machine.
 
 ```bash
 python setup.py build_ext --inplace
@@ -64,8 +64,8 @@ moves the entry to the front with `splice`; a new chunk goes in at the front, an
 
 **Bytes in, NumPy out.** `Encoder` takes the special tokens' bytes and ids and finds them in the text, searching it
 once; `encode` reads the bytes where Python keeps them and returns a NumPy array, and `BPETokenizer.encode_bytes`
-gives `data.py` uint16 ids without a `str` or a list on the way. `web_pieces` joins each page's bytes. A test checks
-that the held-out web pages give the 10,252,924 ids `data.py` wrote in episode 19. After it, the C++ had 99.9% of a
+gives `mvgpt/data.py` uint16 ids without a `str` or a list on the way. `web_pieces` joins each page's bytes. A test checks
+that the held-out web pages give the 10,252,924 ids `mvgpt/data.py` wrote in episode 19. After it, the C++ had 99.9% of a
 piece's 0.40 s, one thread did about 80 MB/s, and the process's peak went from 331 to 569 MB in 6 pieces.
 
 **The GIL, and a data race.** `encode` releases the GIL (`py::gil_scoped_release`) while the C++ works. Two threads
@@ -74,7 +74,7 @@ ThreadSanitizer's runtime into Python, reported the race: `LruCache::Find` readi
 `LruCache::Add` grew it on another thread.
 
 **A cache per call.** `Encode` makes its own `LruCache` and is `const`, so threads share the encoder and nothing they
-write. `data.py` encodes on a `ThreadPoolExecutor` of a thread per core sharing one tokenizer, with `in_order` keeping
+write. `mvgpt/data.py` encodes on a `ThreadPoolExecutor` of a thread per core sharing one tokenizer, with `in_order` keeping
 two pieces per thread read ahead, instead of processes replaced every four pieces.
 
 | Threads | Step 1, MB/s | Step 5, MB/s |
@@ -87,7 +87,7 @@ two pieces per thread read ahead, instead of processes replaced every four piece
 **A heap for long chunks.** `EncodeLong` keeps a chunk's tokens as a linked list over arrays and a min-heap of the
 neighbouring pairs that have a merge, by rank and then position; a stale pair is skipped when it comes off, and a
 merge pushes the two pairs it makes. Each doubling of a chunk now takes about 2.3 times as long, and 64 KB takes 8.2
-ms. Tests compare 500 random texts, and a chunk of 3,000 letters, with `bpe_reference.py`.
+ms. Tests compare 500 random texts, and a chunk of 3,000 letters, with `mvgpt/bpe_reference.py`.
 
 **Short chunks scanned, long ones off the heap.** The heap costs more to set up than a scan of a few pairs, and most
 chunks are a few bytes, so `Encoder` takes `heap_from` (16): shorter chunks use the old loop.

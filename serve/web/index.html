@@ -41,7 +41,7 @@
       .replace(/(^|\s)" /g, '$1"');
   }
 
-  // The fields in the order sft.py gives them, ending where the story starts.
+  // The fields in the order train/sft.py gives them, ending where the story starts.
   function instruction() {
     const features = [...form.features.querySelectorAll("input:checked")].map((box) => box.value);
     const lines = features.length ? [`Features: ${features.join(", ")}`] : [];

@@ -1,6 +1,6 @@
 # Watching training
 
-`pretrain.py` and `sft.py` log each run to [TensorBoard](https://www.tensorflow.org/tensorboard),
+`train/pretrain.py` and `train/sft.py` log each run to [TensorBoard](https://www.tensorflow.org/tensorboard),
 through PyTorch's `SummaryWriter`. Each run gets a folder of its own under `runs/`, named after the
 run and when it started, such as `runs/sft-20261015-101500`. A new run doesn't overwrite the last
 one, so runs can be compared side by side.
@@ -23,7 +23,7 @@ Scalars tab has a chart per tag, and its Text tab has the samples, by step.
 ## Reading the logs in Python
 
 The logs are TensorBoard's event files, and TensorBoard's own reader, `EventAccumulator`, loads them
-in Python. [`plot.py`](https://github.com/nenuadrian/mvGPT/blob/main/plot.py) uses it to print each
+in Python. [`mvgpt/plot.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/plot.py) uses it to print each
 tag and the samples, and plots the loss and the learning rate with matplotlib:
 
 ```python
@@ -36,7 +36,7 @@ for point in events.Scalars("loss/valid"):
 ```
 
 ```bash
-python plot.py runs/sft-20261015-101500    # writes results/sft-20261015-101500.png
+python mvgpt/plot.py runs/sft-20261015-101500  # writes results/sft-20261015-101500.png
 ```
 
 Both kinds of loss go on one chart: the training batches are noisy, while the held-out loss is an

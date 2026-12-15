@@ -16,9 +16,9 @@ from transformers import (AutoModelForCausalLM, AutoTokenizer, GPT2Config, GPT2L
                           GPTNeoXForCausalLM, PreTrainedTokenizerFast)
 from transformers.models.gpt2.tokenization_gpt2 import bytes_to_unicode
 
-from checkpoint import load_checkpoint
-from data import DATA_DIR
-from tokenizer import EOT, PAD, SPECIALS, UNK, BPETokenizer
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.tokenizer import EOT, PAD, SPECIALS, UNK, BPETokenizer
 
 
 def to_gpt2(model, tokenizer):
@@ -209,13 +209,13 @@ def describe(model, tokenizer):
                       "written here as a `tokenizer.json`.")
         limitations = ("- A word outside its vocabulary becomes `[UNK]`.\n"
                        "- The tokenizer drops whitespace, so `tokenizer.decode` puts spaces around some punctuation, "
-                       "as in\n  `Sam ' s` and `Summary :`. `detokenize` in mvGPT's `tokenizer.py` joins them back.")
+                       "as in\n  `Sam ' s` and `Summary :`. `detokenize` in mvGPT's `mvgpt/tokenizer.py` joins them back.")
     return {"architecture": architecture, "vocabulary": vocabulary, "limitations": limitations,
             "context": c.block_size, "arch_tag": "gpt_neox" if c.rope else "gpt2"}
 
 
 def push(folder, repo, tag, message, about, prompt):
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "model_card.md"), encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mvgpt/model_card.md"), encoding="utf-8") as f:
         card = Template(f.read()).substitute(repo=repo, tag=tag, message=message, prompt=json.dumps(prompt), **about)
     # The README of a model repo is its model card, the page the Hub shows for it.
     with open(os.path.join(folder, "README.md"), "w", encoding="utf-8") as f:

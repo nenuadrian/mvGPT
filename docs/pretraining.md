@@ -7,7 +7,7 @@ laptop takes it from random tokens to short stories that mostly hold together.
 
 ```mermaid
 flowchart LR
-    DL["data.py<br/>download, vocabulary, token ids"] --> BIN["train.bin, valid.bin<br/>uint16 token ids"]
+    DL["mvgpt/data.py<br/>download, vocabulary, token ids"] --> BIN["train.bin, valid.bin<br/>uint16 token ids"]
     BIN --> B["get_batch<br/>48 windows of 256"]
     B --> M["GPT forward<br/>logits, loss"]
     M --> BW["backward<br/>clip at 1"]
@@ -18,7 +18,7 @@ flowchart LR
 
 ## The tokenizer
 
-[`tokenizer.py`](https://github.com/nenuadrian/mvGPT/blob/main/tokenizer.py) splits text into words
+[`mvgpt/tokenizer.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/tokenizer.py) splits text into words
 and runs of punctuation, with a regular expression, and drops the whitespace:
 
 ```text
@@ -38,7 +38,7 @@ words into pieces and so have no unknown token.
 
 ## The data
 
-[`data.py`](https://github.com/nenuadrian/mvGPT/blob/main/data.py) downloads the first 80 MB of
+[`mvgpt/data.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/data.py) downloads the first 80 MB of
 [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) and of TinyStories-Instruct
 (used for fine-tuning later), builds the vocabulary from both training sets, and writes each split as
 a flat array of token ids, `uint16` as the ids are below 65,536. The training set is about 20 million
@@ -59,7 +59,7 @@ spreads its probability evenly, so it starts near $\ln(10{,}000) \approx 9.21$.
 
 ## The training loop
 
-[`pretrain.py`](https://github.com/nenuadrian/mvGPT/blob/main/pretrain.py) trains for a number of
+[`train/pretrain.py`](https://github.com/nenuadrian/mvGPT/blob/main/train/pretrain.py) trains for a number of
 minutes rather than a number of steps, so it fits whatever machine it runs on:
 
 | Setting | Value | Why |
@@ -82,21 +82,21 @@ goes from 9.3 to about 2.25, a perplexity of about 9.5, and the most likely next
 one about half the time. A CUDA GPU gets further in the same time, and a CPU less far.
 
 ```bash
-python data.py
-python pretrain.py 10
-python sample.py checkpoints/pretrain/model.pt "Once upon a time"
+python mvgpt/data.py
+python train/pretrain.py 10
+python mvgpt/sample.py checkpoints/pretrain/model.pt "Once upon a time"
 ```
 
 ## Sampling
 
-[`sample.py`](https://github.com/nenuadrian/mvGPT/blob/main/sample.py) writes stories from a prompt.
+[`mvgpt/sample.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/sample.py) writes stories from a prompt.
 At each step it divides the logits by a temperature (below 1 sharpens the distribution, above 1
 flattens it), keeps the 50 most likely tokens, and samples from their softmax. It stops at
 `<|endoftext|>` or after 200 tokens.
 
 ## Evaluation
 
-[`evaluate.py`](https://github.com/nenuadrian/mvGPT/blob/main/evaluate.py) runs checkpoints over the
+[`evaluate/evaluate.py`](https://github.com/nenuadrian/mvGPT/blob/main/evaluate/evaluate.py) runs checkpoints over the
 same 200 windows of validation stories and reports:
 
 - **loss**, the cross-entropy above;
@@ -106,6 +106,6 @@ same 200 windows of validation stories and reports:
 - the five tokens the model finds most likely after "Once upon a time, there was a little".
 
 ```bash
-python evaluate.py checkpoints/pretrain/step-0.pt checkpoints/pretrain/step-250.pt \
+python evaluate/evaluate.py checkpoints/pretrain/step-0.pt checkpoints/pretrain/step-250.pt \
     checkpoints/pretrain/model.pt --out results
 ```

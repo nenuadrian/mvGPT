@@ -4,15 +4,14 @@ from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "mlx"))  # mlx_bench.py and mlx_model.py
 
-from checkpoint import load_checkpoint
+from mvgpt.checkpoint import load_checkpoint
 from mlx_bench import race
 from mlx_model import from_torch as mlx_from_torch
 from mlx_model import generate as mlx_generate
-from model import pick_device
+from mvgpt.model import pick_device
 from mojo_model import from_torch as mojo_from_torch
 from mojo_model import generate as mojo_generate
 

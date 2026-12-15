@@ -1,22 +1,19 @@
 import argparse
 import json
 import os
-import sys
 from collections import defaultdict
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 import agent_data
 import graph_data
 from agent import Agent
 from agent_eval import attempt, summary
-from checkpoint import load_checkpoint
+from mvgpt.checkpoint import load_checkpoint
 from graph import SERVER
 from graph_agent_data import as_role, load
-from hellaswag import RESULTS
-from model import pick_device
+from mvgpt.evaluate.hellaswag import RESULTS
+from mvgpt.model import pick_device
 
 NEW_SETS = ["seen", "phrasing", "unknown"]
 GRAPH_SETS = ["seen", "phrasing"]  # episode 24's held-out questions, asked of the graph role

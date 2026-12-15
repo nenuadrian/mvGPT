@@ -1,8 +1,8 @@
 import pytest
 import torch
 
-from hyena import Hyena, direct_conv, fft_conv
-from model import GPT, GPTConfig, KVCache, kv_cache_bytes
+from mvgpt.hyena import Hyena, direct_conv, fft_conv
+from mvgpt.model import GPT, GPTConfig, KVCache, kv_cache_bytes
 
 
 def tiny(**kwargs):

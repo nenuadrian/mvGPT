@@ -1,6 +1,6 @@
 # Training on several GPUs
 
-Every model so far trained for ten minutes on a laptop. `pretrain_ddp.py` trains one about six times
+Every model so far trained for ten minutes on a laptop. `train/pretrain_ddp.py` trains one about six times
 bigger, GPT-2 small's shape, on four GPUs rented by the hour, with data parallelism: each GPU holds a
 whole copy of the model and trains on batches of its own, and after each backward pass, the GPUs
 average their gradients, so all the copies take the same step and stay the same.
@@ -8,7 +8,7 @@ average their gradients, so all the copies take the same step and stay the same.
 ## In the code
 
 PyTorch's `torchrun` starts a process per GPU, and tells each its rank, its GPU on the machine, and
-how many there are. `pretrain_ddp.py` then differs from `pretrain.py` in a few places:
+how many there are. `train/pretrain_ddp.py` then differs from `train/pretrain.py` in a few places:
 
 - **The process group:** NCCL, NVIDIA's library for moving data between GPUs, or gloo on a CPU, to try
   it out on a laptop.
@@ -27,16 +27,16 @@ On NVIDIA GPUs, the forward pass runs in bfloat16, and `--compile` compiles the 
 `torch.compile`. The model is 12 blocks of 12 heads, an embedding size of 768 and a context of 512
 tokens, with rotary embeddings and the [BPE tokenizer](bpe.md): 91,347,456 parameters.
 
-`data.py --full` downloads all of TinyStories' training stories, 2.2 GB, and tokenizes them with the
+`mvgpt/data.py --full` downloads all of TinyStories' training stories, 2.2 GB, and tokenizes them with the
 merges learned on the laptop, so the tokens, and the held-out stories, are the ones the laptop's
 models were measured on. It splits the text into pieces that end after a story, and encodes them on
-every core. `remote.sh HOST` gets a rented machine ready: the code at `HEAD`, the merges, the C++
+every core. `serve/remote.sh HOST` gets a rented machine ready: the code at `HEAD`, the merges, the C++
 tokenizer built, and the data.
 
 ```bash
-./remote.sh vast        # an ssh host
-ssh vast 'cd mvGPT && torchrun --standalone --nproc_per_node 4 pretrain_ddp.py 30 --full --compile --batch 96'
-torchrun --nnodes 1 --nproc_per_node 2 --master_addr 127.0.0.1 pretrain_ddp.py 1 --layers 2 --heads 2 --embd 64 --block 64 --batch 8   # on a CPU
+serve/remote.sh vast        # an ssh host
+ssh vast 'cd mvGPT && torchrun --standalone --nproc_per_node 4 train/pretrain_ddp.py 30 --full --compile --batch 96'
+torchrun --nnodes 1 --nproc_per_node 2 --master_addr 127.0.0.1 train/pretrain_ddp.py 1 --layers 2 --heads 2 --embd 64 --block 64 --batch 8  # on a CPU
 ```
 
 ## How it scales
@@ -61,7 +61,7 @@ to four times one: 84% of it, against 72%. `torch.compile` gave 383,000 tokens p
 ## Thirty minutes on four GPUs
 
 ```bash
-ssh vast 'cd mvGPT; nohup torchrun --standalone --nproc_per_node 4 pretrain_ddp.py 30 --full --compile --batch 96 > train.log 2>&1 < /dev/null & echo $! > train.pid'
+ssh vast 'cd mvGPT; nohup torchrun --standalone --nproc_per_node 4 train/pretrain_ddp.py 30 --full --compile --batch 96 > train.log 2>&1 < /dev/null & echo $! > train.pid'
 ssh vast 'cd mvGPT && tail -f --pid $(cat train.pid) train.log'
 scp vast:mvGPT/checkpoints/pretrain-ddp/model.pt checkpoints/pretrain-ddp/
 ```
@@ -78,7 +78,7 @@ about an hour in all, cost $2.62.
 | Context | 256 tokens | 512 tokens |
 | Tokens trained on | 15.2 million | 805 million |
 | Held-out loss, per token | 2.12 | 1.07 |
-| Bits per character (`bits.py`) | 0.763 | 0.386 |
+| Bits per character (`evaluate/bits.py`) | 0.763 | 0.386 |
 
 Both use rotary embeddings and the same BPE tokenizer, and are measured on the same held-out
 stories, so the loss per token compares too. From the same seed, the laptop's model writes:
@@ -94,4 +94,4 @@ and the one trained on four GPUs:
 > please clean up your toys and use soap to clean your room."
 
 It's on Hugging Face as the `ep012-pretrain` revision of
-[nenuadrian/mvGPT](https://huggingface.co/nenuadrian/mvGPT), saved as a GPT-NeoX by `hub.py`.
+[nenuadrian/mvGPT](https://huggingface.co/nenuadrian/mvGPT), saved as a GPT-NeoX by `mvgpt/hub.py`.

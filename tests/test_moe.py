@@ -1,6 +1,6 @@
 import torch
 
-from model import GPT, MLP, MODERN, GPTConfig, MoE
+from mvgpt.model import GPT, MLP, MODERN, GPTConfig, MoE
 
 
 def tiny(n_expert=4, top_k=2):

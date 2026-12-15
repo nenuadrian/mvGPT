@@ -1,18 +1,16 @@
 import os
 import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
 from long import FACTOR, full_losses, long_pages, long_spans
-from model import SCALINGS, pick_device, stretch
+from mvgpt.model import SCALINGS, pick_device, stretch
 
 ACCUM = 4  # pages per step, one at a time: two at once don't fit in a laptop's memory
 LR = 5e-5

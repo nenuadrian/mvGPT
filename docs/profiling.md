@@ -46,7 +46,7 @@ records the GPU's kernels.
 
 ## Decisions, measured
 
-[`decisions.py`](https://github.com/nenuadrian/mvGPT/blob/main/side-quests/profiling/decisions.py) runs `model.py` with
+[`decisions.py`](https://github.com/nenuadrian/mvGPT/blob/main/side-quests/profiling/decisions.py) runs `mvgpt/model.py` with
 a function swapped for another, through `unittest.mock`, and times a pass and a token:
 
 | Decision | Pass, CPU | Pass, GPU | Token, CPU | Token, GPU |
@@ -67,5 +67,5 @@ fewer operations per token, each reading and writing the MLP's channels. `torch.
 operations and helps on the GPU, where each operation has a cost of its own, and not on the CPU.
 Attention written out is slower on both, and more than twice as slow for a token on the GPU.
 
-`model.py` keeps its GELU written out, for reading, and `torch.compile` can fuse it where speed
+`mvgpt/model.py` keeps its GELU written out, for reading, and `torch.compile` can fuse it where speed
 matters.

@@ -1,7 +1,7 @@
 import torch
 
-from model import GPT, GPTConfig
-from tokenizer import BPETokenizer
+from mvgpt.model import GPT, GPTConfig
+from mvgpt.tokenizer import BPETokenizer
 from tools import calculate, generate_with_tools
 
 

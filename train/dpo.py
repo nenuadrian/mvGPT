@@ -8,13 +8,13 @@ import torch
 from torch.nn import functional as F
 from torch.utils.tensorboard import SummaryWriter
 
-from checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
-from data import DATA_DIR
-from evaluate import load_instructions, words_used
-from model import pick_device
-from preferences import load_pairs
-from sample import write
-from sft import make_batch
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.evaluate.evaluate import load_instructions, words_used
+from mvgpt.model import pick_device
+from mvgpt.train.preferences import load_pairs
+from mvgpt.sample import write
+from mvgpt.train.sft import make_batch
 
 RUN_DIR = os.path.join(CHECKPOINTS, "dpo")
 BATCH_SIZE = 16  # pairs per step: 16 chosen stories and 16 rejected ones

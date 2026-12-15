@@ -2,8 +2,8 @@ import pytest
 import torch
 from torch.nn import functional as F
 
-from linear_attention import LinearAttention, chunked, feature, quadratic, recurrent, retnet_decays, state_bytes
-from model import GPT, GPTConfig, KVCache, kv_cache_bytes
+from mvgpt.linear_attention import LinearAttention, chunked, feature, quadratic, recurrent, retnet_decays, state_bytes
+from mvgpt.model import GPT, GPTConfig, KVCache, kv_cache_bytes
 
 
 def tiny(**kwargs):

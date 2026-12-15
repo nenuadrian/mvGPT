@@ -1,12 +1,9 @@
-import sys
-from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from model import KVCache
+from mvgpt.model import KVCache
 
 # Speculative decoding: a cheap draft guesses the next few tokens, and the model checks them all in one forward pass.
 # At batch 1 on a GPU, a pass costs about the same for a few tokens as for one, as with a model this small, most of its
@@ -100,8 +97,8 @@ def main():
     import argparse
 
     from agent import prompt
-    from checkpoint import load_checkpoint
-    from model import pick_device
+    from mvgpt.checkpoint import load_checkpoint
+    from mvgpt.model import pick_device
 
     parser = argparse.ArgumentParser(description="Watch a role write up to its first call, a pass at a time, with a "
                                                  "draft's guesses.")

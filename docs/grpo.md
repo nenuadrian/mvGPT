@@ -12,7 +12,7 @@ The reward is PPO's: the share of the words an instruction asks for that a story
 
 ## The loop
 
-[`grpo.py`](https://github.com/nenuadrian/mvGPT/blob/main/grpo.py) starts from the fine-tuned model,
+[`train/grpo.py`](https://github.com/nenuadrian/mvGPT/blob/main/train/grpo.py) starts from the fine-tuned model,
 with a frozen copy as the reference, and repeats:
 
 1. **Rollout.** The policy writes 8 stories for each of 16 instructions, 128 stories, as many as in
@@ -20,10 +20,10 @@ with a frozen copy as the reference, and repeats:
 2. **Advantages.** In place of a critic, a story's advantage is its reward against its group's:
    $\hat A_i = (r_i - \operatorname{mean}(r)) / \operatorname{std}(r)$, with $10^{-4}$ added to the
    standard deviation, and each of the story's tokens gets it. A group whose eight stories all score
-   alike has nothing to tell them apart: its advantages are 0, and it teaches nothing. `grpo.py`
+   alike has nothing to tell them apart: its advantages are 0, and it teaches nothing. `train/grpo.py`
    counts those groups, as `tied`.
 3. **Update.** PPO's two passes over the rollout, in minibatches of 16, with PPO's settings,
-   imported from `ppo.py`: the clipped objective, with the ratio clipped to [0.8, 1.2], and a
+   imported from `train/ppo.py`: the clipped objective, with the ratio clipped to [0.8, 1.2], and a
    learning rate of $10^{-5}$. The KL from the reference goes in the objective per token, as
    $e^{r} - r - 1$ with $r = \log \pi_\text{ref} - \log \pi_\theta$, times a weight, as in
    DeepSeekMath's equation 3:
@@ -35,23 +35,23 @@ $$
 
 Each story's tokens are averaged first, then the stories, so a story counts once, however long it is.
 [DAPO](https://arxiv.org/abs/2503.14476) changes that to an average over all the tokens of a group,
-as `ppo.py` does, drops the KL penalty, and samples more questions in place of the groups that tie.
-`grpo.py` follows DeepSeekMath, with the KL weight as an argument, so that 0 drops the penalty. The
+as `train/ppo.py` does, drops the KL penalty, and samples more questions in place of the groups that tie.
+`train/grpo.py` follows DeepSeekMath, with the KL weight as an argument, so that 0 drops the penalty. The
 reference stays either way, to measure how far the policy drifts.
 
 ```bash
-python grpo.py 10 0.05   # ten minutes, with a KL penalty weighted 0.05, PPO's
-python grpo.py 10 0      # and with no penalty, as DAPO does
-python evaluate.py checkpoints/sft/model.pt checkpoints/ppo/kl-0.05/model.pt checkpoints/grpo/kl-0.05/model.pt checkpoints/grpo/kl-0.0/model.pt
+python train/grpo.py 10 0.05  # ten minutes, with a KL penalty weighted 0.05, PPO's
+python train/grpo.py 10 0     # and with no penalty, as DAPO does
+python evaluate/evaluate.py checkpoints/sft/model.pt checkpoints/ppo/kl-0.05/model.pt checkpoints/grpo/kl-0.05/model.pt checkpoints/grpo/kl-0.0/model.pt
 ```
 
-`evaluate.py` names a run per KL weight with its method, `ppo-kl-0.05` and `grpo-kl-0.05`, as both
+`evaluate/evaluate.py` names a run per KL weight with its method, `ppo-kl-0.05` and `grpo-kl-0.05`, as both
 methods save to folders named after the weight.
 
 ## Results
 
 Ten minutes of each, from the fine-tuned model, on an Apple M4, with PPO run again on that laptop,
-measured by `evaluate.py`:
+measured by `evaluate/evaluate.py`:
 
 | | Fine-tuned | PPO, KL weight 0.05 | GRPO, KL weight 0.05 | GRPO, no KL |
 | --- | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ found more and more questions with all their answers right as training went on.
   rules, on whether the answer is right and in the format asked for. Ours has 14.6 million
   parameters, writes 8 stories per instruction, and counts words.
 - DeepSeekMath makes a single update per rollout, so the ratio stays at 1 and the clip doesn't come
-  into play; `grpo.py` keeps PPO's two passes, where it does.
+  into play; `train/grpo.py` keeps PPO's two passes, where it does.
 - PPO's critic was a single linear layer here, so dropping it saves next to nothing; InstructGPT's
   was a model of 6 billion parameters, and at that size, not training or holding a second model is
   GRPO's saving.

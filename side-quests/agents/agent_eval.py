@@ -2,19 +2,16 @@ import argparse
 import json
 import os
 import shutil
-import sys
 import tempfile
 from collections import defaultdict
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import NUMBER, Agent, Sandbox, show
 from agent_data import load
-from checkpoint import load_checkpoint
-from hellaswag import RESULTS
-from model import pick_device
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.evaluate.hellaswag import RESULTS
+from mvgpt.model import pick_device
 
 SETS = ["math", "files", "files_new", "agent", "agent_new"]
 

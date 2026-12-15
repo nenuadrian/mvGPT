@@ -1,20 +1,17 @@
 import argparse
 import os
 import re
-import sys
 from collections import Counter, defaultdict
-from pathlib import Path
 
 import numpy as np
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import load_checkpoint
-from data import DATA_DIR
-from model import pick_device
-from tokenizer import EOT, SPECIALS
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.model import pick_device
+from mvgpt.tokenizer import EOT, SPECIALS
 
 # A colour for each expert, as 24-bit terminal colours that read well on a dark background.
 COLOURS = [(239, 83, 80), (255, 167, 38), (255, 238, 88), (102, 187, 106),

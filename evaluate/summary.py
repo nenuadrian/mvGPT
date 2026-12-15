@@ -3,7 +3,7 @@ import sys
 
 import torch
 
-from model import MODERN, GPT, GPTConfig, kv_cache_bytes
+from mvgpt.model import MODERN, GPT, GPTConfig, kv_cache_bytes
 
 torch.manual_seed(1337)
 # --rope: rotary position embeddings. --modern: the modern block, with RMSNorm, SwiGLU, QK-norm and no biases.

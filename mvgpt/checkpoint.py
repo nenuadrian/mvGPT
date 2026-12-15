@@ -3,12 +3,12 @@ from dataclasses import asdict
 
 import torch
 
-from model import GPT, GPTConfig
-from tokenizer import BPETokenizer, WordTokenizer
+from mvgpt.model import GPT, GPTConfig
+from mvgpt.tokenizer import BPETokenizer, WordTokenizer
 
-CHECKPOINTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "checkpoints")
+CHECKPOINTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "checkpoints")
 # Each training run logs to a folder of its own in here, for TensorBoard.
-RUNS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runs")
+RUNS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "runs")
 
 
 def save_checkpoint(path, model, tokenizer, **meta):

@@ -2,28 +2,26 @@ import os
 import sys
 import textwrap
 import time
-from pathlib import Path
 
 import torch
 from datasets import Dataset
 from transformers import ProgressCallback, TrainerCallback
 from trl import GRPOConfig, GRPOTrainer
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
-from data import DATA_DIR
-from dpo import DEMO, words_rate
-from evaluate import load_instructions, words_used
-from grpo import EVAL_EVERY, GROUP, PROMPTS
-from hub import from_gpt2, to_gpt2, to_hf_tokenizer
-from model import pick_device
-from ppo import CLIP, EPOCHS, LR, MINIBATCH
-from preferences import MAX_TOKENS
-from sample import write
-from sft import instruction, parse
-from tokenizer import EOT
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.train.dpo import DEMO, words_rate
+from mvgpt.evaluate.evaluate import load_instructions, words_used
+from mvgpt.train.grpo import EVAL_EVERY, GROUP, PROMPTS
+from mvgpt.hub import from_gpt2, to_gpt2, to_hf_tokenizer
+from mvgpt.model import pick_device
+from mvgpt.train.ppo import CLIP, EPOCHS, LR, MINIBATCH
+from mvgpt.train.preferences import MAX_TOKENS
+from mvgpt.sample import write
+from mvgpt.train.sft import instruction, parse
+from mvgpt.tokenizer import EOT
 
 STEPS = PROMPTS * GROUP // MINIBATCH  # minibatches per pass over a rollout: 128 stories, 16 at a time
 
@@ -43,7 +41,7 @@ def words_reward(completions, words, **kwargs):
 
 
 class Report(TrainerCallback):
-    # TRL runs the loop, and a callback is how our code gets a turn: a line per rollout, as grpo.py prints.
+    # TRL runs the loop, and a callback is how our code gets a turn: a line per rollout, as train/grpo.py prints.
     def __init__(self, policy, tokenizer, per_rollout):
         self.policy, self.tokenizer, self.per_rollout = policy, tokenizer, per_rollout
         self.instructions = load_instructions(os.path.join(DATA_DIR, "instruct_valid.txt"), 50)
@@ -51,7 +49,7 @@ class Report(TrainerCallback):
         self.last = None
 
     def evaluate(self, rollout, model):
-        # TRL's weights in our model, so that grpo.py's measurement measures them.
+        # TRL's weights in our model, so that train/grpo.py's measurement measures them.
         from_gpt2(model, self.policy)
         used = words_rate(self.policy, self.tokenizer, self.instructions)
         story = write(self.policy, self.tokenizer, DEMO, max_new_tokens=120, with_prompt=False)
@@ -84,7 +82,7 @@ def main(rollouts, recipe):
     dataset = load_prompts(os.path.join(DATA_DIR, "instruct_train.txt"), tokenizer, policy.config.block_size - MAX_TOKENS)
     print(f"{len(dataset):,} instructions that ask for words", flush=True)
     if recipe == "matched":
-        # grpo.py's choices: a KL penalty, each story's tokens averaged first, two passes over a rollout, and float32,
+        # train/grpo.py's choices: a KL penalty, each story's tokens averaged first, two passes over a rollout, and float32,
         # where TRL would train in bfloat16 and recompute activations for the backward pass, to save memory.
         choices = dict(beta=0.05, loss_type="grpo", num_iterations=EPOCHS, bf16=False, gradient_checkpointing=False)
     else:

@@ -37,9 +37,9 @@ by equal amounts. The paper's hypothesis is that LayerNorm's re-centring isn't w
 and in its experiments RMSNorm did about as well as LayerNorm in 7% to 64% less time, depending on
 the model. It has half the parameters: a gain per channel, which starts at one.
 
-`RMSNorm` in [`model.py`](https://github.com/nenuadrian/mvGPT/blob/main/model.py) is written out, as
+`RMSNorm` in [`mvgpt/model.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/model.py) is written out, as
 GELU is: `x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + eps) * weight`, with $\epsilon = 10^{-6}$.
-It computes in float32 and casts back, as squaring in bfloat16, which `pretrain_ddp.py` trains in on
+It computes in float32 and casts back, as squaring in bfloat16, which `train/pretrain_ddp.py` trains in on
 NVIDIA GPUs, loses precision. PyTorch has it as `nn.RMSNorm` and `F.rms_norm`, which the tests
 compare it with. `norm_layer(config, size)` builds RMSNorm or LayerNorm, for the norms before
 attention and the MLP, and the final one.
@@ -117,16 +117,16 @@ block:
 | `bias` | `True` | biases in the linear layers and the norms |
 | `rope` | `False` | [rotary position embeddings](rope.md) |
 
-`--modern` on `pretrain.py`, `pretrain_ddp.py` and `summary.py` turns on `rmsnorm`, `swiglu` and
+`--modern` on `train/pretrain.py`, `train/pretrain_ddp.py` and `evaluate/summary.py` turns on `rmsnorm`, `swiglu` and
 `qk_norm`, and turns off `bias`; rotary embeddings stay their own flag, `--rope`.
 
 ```bash
-python summary.py --rope --modern           # the modern block's modules and parameters
-python pretrain.py 10 --rope --modern       # ten minutes of pretraining with it, to checkpoints/pretrain-rope-modern
+python evaluate/summary.py --rope --modern   # the modern block's modules and parameters
+python train/pretrain.py 10 --rope --modern  # ten minutes of pretraining with it, to checkpoints/pretrain-rope-modern
 python -m pytest tests/test_block.py -v
 ```
 
-`pretrain_ddp.py --modern` saves to `checkpoints/pretrain-ddp-modern`, unless `--name` says
+`train/pretrain_ddp.py --modern` saves to `checkpoints/pretrain-ddp-modern`, unless `--name` says
 otherwise, so it doesn't overwrite `pretrain-ddp`.
 
 [`tests/test_block.py`](https://github.com/nenuadrian/mvGPT/blob/main/tests/test_block.py) checks

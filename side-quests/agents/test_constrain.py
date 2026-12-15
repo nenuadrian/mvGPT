@@ -1,7 +1,7 @@
 import torch
 
 from constrain import Names, pick, runs, task_words, vocabulary
-from tokenizer import BPETokenizer
+from mvgpt.tokenizer import BPETokenizer
 
 
 def tokenizer_with(*pieces):

@@ -1,7 +1,7 @@
 import torch
 from transformers import GPT2Config, GPT2LMHeadModel
 
-from server import Request, write
+from mvgpt.serve.server import Request, write
 
 PAD, EOS = 0, 1
 

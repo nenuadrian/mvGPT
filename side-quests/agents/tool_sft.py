@@ -1,23 +1,21 @@
 import os
 import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
-from model import pick_device
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
+from mvgpt.model import pick_device
 from tool_data import load
 from tools import generate_with_tools
 
 RUN_DIR = os.path.join(CHECKPOINTS, "tools")
 BATCH_SIZE = 32
-LR = 1e-4  # half of sft.py's: a model eight times the size, and a narrow task that shouldn't push out the rest
+LR = 1e-4  # half of train/sft.py's: a model eight times the size, and a narrow task that shouldn't push out the rest
 EVAL_EVERY = 250
 DEMO = "Question: A ferry carries 128 people on each trip and makes 37 trips. How many people does it carry?\nAnswer:"
 

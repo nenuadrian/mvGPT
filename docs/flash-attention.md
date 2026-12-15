@@ -33,10 +33,10 @@ keys after it are masked anyway, which skips about half the blocks.
 
 ## In the code
 
-- `attention.py`: `attention_by_hand`, attention with its table, and `flash_attention_pytorch`, the
+- `mvgpt/attention.py`: `attention_by_hand`, attention with its table, and `flash_attention_pytorch`, the
   algorithm above in PyTorch, with Python loops over blocks of 64 queries and 64 keys. It runs
   anywhere, the Mac's GPU included, and shows the memory saved, but a loop in Python is slow.
-- `flash.py`: the same loop as a Triton kernel. [Triton](https://triton-lang.org) is Python that
+- `mvgpt/flash.py`: the same loop as a Triton kernel. [Triton](https://triton-lang.org) is Python that
   compiles to an NVIDIA (or AMD) GPU; it runs on Linux. A program handles 128 queries of one head,
   going through the keys 64 at a time, and thousands of programs run at once. It works in powers of 2
   (`exp2`), which a GPU computes faster than powers of $e$, and saves each row's log-sum-exp,
@@ -45,8 +45,8 @@ keys after it are masked anyway, which skips about half the blocks.
   time, rather than storing them: one kernel computes the gradients of a block of keys and values,
   with the queries that see them going past, and another those of a block of queries.
   `FlashAttention` is an autograd function with both.
-- `GPT.attend_with(fn)` in `model.py` puts another causal attention in place of PyTorch's where it
-  can, over whole sequences without dropout, and `pretrain_ddp.py --attention` picks PyTorch's
+- `GPT.attend_with(fn)` in `mvgpt/model.py` puts another causal attention in place of PyTorch's where it
+  can, over whole sequences without dropout, and `train/pretrain_ddp.py --attention` picks PyTorch's
   (`pytorch`), ours by hand (`by-hand`), or ours in Triton (`triton`).
 
 ```bash
@@ -55,7 +55,7 @@ python side-quests/flash-attention/attention_bench.py --device cpu              
 python side-quests/flash-attention/attention_bench.py --device mps                    # time on the Mac's GPU
 python -m pytest tests/test_flash.py                                                  # the Triton kernel, on an NVIDIA GPU
 python side-quests/flash-attention/attention_bench.py --dtype bfloat16 --batch 4 --backward
-torchrun --standalone --nproc_per_node 1 pretrain_ddp.py 5 --block 2048 --batch 12 --attention triton
+torchrun --standalone --nproc_per_node 1 train/pretrain_ddp.py 5 --block 2048 --batch 12 --attention triton
 ```
 
 `tests/test_flash.py` compares the kernel's output and gradients with PyTorch's attention in
@@ -74,7 +74,7 @@ asks PyTorch's profiler which:
 | Apple GPU (MPS) | `_scaled_dot_product_attention_math_for_mps`: attention as written, in one operation |
 | NVIDIA GPU, bfloat16 | `_scaled_dot_product_flash_attention`, which launches `pytorch_flash::flash_fwd_kernel`: FlashAttention-2 |
 
-So `pretrain_ddp.py`, in bfloat16 on NVIDIA GPUs, has trained with FlashAttention all along.
+So `train/pretrain_ddp.py`, in bfloat16 on NVIDIA GPUs, has trained with FlashAttention all along.
 
 ## On the Mac
 

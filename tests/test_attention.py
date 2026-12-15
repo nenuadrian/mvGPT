@@ -2,7 +2,7 @@ import pytest
 import torch
 from torch.nn import functional as F
 
-from attention import attention_by_hand, flash_attention_pytorch
+from mvgpt.attention import attention_by_hand, flash_attention_pytorch
 
 DEVICES = ["cpu"] + (["mps"] if torch.backends.mps.is_available() else []) + (["cuda"] if torch.cuda.is_available() else [])
 

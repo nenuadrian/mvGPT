@@ -6,15 +6,15 @@ import urllib.request
 import torch
 from torch.nn import functional as F
 
-from checkpoint import load_checkpoint
-from data import DATA_DIR
-from model import pick_device
+from mvgpt.checkpoint import load_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.model import pick_device
 
 # HellaSwag's validation set, from its copy on Hugging Face: 10,042 beginnings of a scene, from ActivityNet
 # captions and WikiHow, each with four endings to choose from. People pick the right one about 95% of the time;
 # guessing gets 25%.
 URL = "https://huggingface.co/datasets/Rowan/hellaswag/resolve/main/data/validation-00000-of-00001.parquet"
-RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
+RESULTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 
 
 def load_examples(limit=None):

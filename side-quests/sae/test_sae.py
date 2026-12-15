@@ -1,6 +1,6 @@
 import torch
 
-from model import GPT, GPTConfig
+from mvgpt.model import GPT, GPTConfig
 from sae import SparseAutoencoder, Splice, stream
 
 

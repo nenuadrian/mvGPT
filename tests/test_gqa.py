@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from model import GPT, MODERN, GPTConfig, KVCache, kv_cache_bytes
+from mvgpt.model import GPT, MODERN, GPTConfig, KVCache, kv_cache_bytes
 
 
 def tiny(n_kv_head, modern):

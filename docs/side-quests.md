@@ -35,7 +35,7 @@ python -m pytest tests side-quests        # all the tests
 ```
 
 Python puts the folder of the script it runs on its path, so the files of a side quest import each other as they
-did at the root. Each one also adds the root of the repository, for `model.py`, `data.py`, `checkpoint.py` and the
+did at the root. Each one also adds the root of the repository, for `mvgpt/model.py`, `mvgpt/data.py`, `mvgpt/checkpoint.py` and the
 rest, before it imports them.
 
 ```python
@@ -48,9 +48,9 @@ Three of them use another side quest's files, and add its folder the same way. `
 
 ## What stays at the root
 
-Some files from these episodes stay at the root, as the core imports them. `model.py` builds Hyena's blocks from
-`hyena.py`, `pretrain.py` trains a diffusion model with `diffusion.py`, and `pretrain_ddp.py` can attend with
-`attention.py` or `flash.py`. `bench.py`, `hellaswag.py` and `bits.py` time and evaluate models for many scripts.
+Some files from these episodes stay at the root, as the core imports them. `mvgpt/model.py` builds Hyena's blocks from
+`mvgpt/hyena.py`, `train/pretrain.py` trains a diffusion model with `mvgpt/diffusion.py`, and `train/pretrain_ddp.py` can attend with
+`mvgpt/attention.py` or `mvgpt/flash.py`. `evaluate/bench.py`, `evaluate/hellaswag.py` and `evaluate/bits.py` time and evaluate models for many scripts.
 Their tests stay in `tests/`.
 
 An episode's video and its Colab notebook use the code at the episode's tag (`ep029/end`, for example), where

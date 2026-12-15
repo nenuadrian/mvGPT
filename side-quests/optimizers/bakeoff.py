@@ -2,21 +2,18 @@ import argparse
 import json
 import math
 import os
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import RUNS
-from data import DATA_DIR, load_tokenizer
-from hellaswag import RESULTS
-from model import GPT, GPTConfig, pick_device
+from mvgpt.checkpoint import RUNS
+from mvgpt.data import DATA_DIR, load_tokenizer
+from mvgpt.evaluate.hellaswag import RESULTS
+from mvgpt.model import GPT, GPTConfig, pick_device
 from optimizers import AdamW, Lion, Muon, Sophia, curvature
 
 STEPS = 1000
@@ -29,7 +26,7 @@ CURVATURE_EVERY = 10  # Sophia estimates the curvature once in ten steps, as in 
 
 
 def make_optimizers(name, model, lr, tokens=BATCH_SIZE * 256):
-    # Weight decay on the weight matrices, and not on the biases and the norms' gains, as in pretrain.py.
+    # Weight decay on the weight matrices, and not on the biases and the norms' gains, as in train/pretrain.py.
     decay = [p for p in model.parameters() if p.dim() >= 2]
     rest = [p for p in model.parameters() if p.dim() < 2]
     groups = [{"params": decay}, {"params": rest, "weight_decay": 0.0}]

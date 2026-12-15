@@ -7,12 +7,12 @@ import numpy as np
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-from checkpoint import CHECKPOINTS, RUNS, save_checkpoint
-from data import DATA_DIR, load_tokenizer
-from diffusion import diffusion_loss, from_autoregressive, mask_id
-from diffusion import write as write_by_denoising
-from model import MODERN, GPT, GPTConfig, pick_device
-from sample import write
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, save_checkpoint
+from mvgpt.data import DATA_DIR, load_tokenizer
+from mvgpt.diffusion import diffusion_loss, from_autoregressive, mask_id
+from mvgpt.diffusion import write as write_by_denoising
+from mvgpt.model import MODERN, GPT, GPTConfig, pick_device
+from mvgpt.sample import write
 
 BATCH_SIZE = 48
 LR = 6e-4
@@ -55,7 +55,7 @@ def estimate_loss(model, splits, loss_of=next_token_loss, batches=20):
 
 def param_groups(model):
     # Weight decay pulls the weight matrices towards zero, but not the biases and the norms' gains, nor the small
-    # network that draws Hyena's filters (hyena.py), which its authors leave out too.
+    # network that draws Hyena's filters (mvgpt/hyena.py), which its authors leave out too.
     decay, rest = [], []
     for name, p in model.named_parameters():
         (decay if p.dim() >= 2 and ".filter." not in name else rest).append(p)
@@ -82,7 +82,7 @@ def main(minutes, rope=False, bpe=False, diffusion=False, init=None, modern=Fals
         run_dir = os.path.join(CHECKPOINTS, name)
     torch.manual_seed(1337)
     device = pick_device()
-    # The web pages have merges of their own, 32,768 tokens (python data.py --web N).
+    # The web pages have merges of their own, 32,768 tokens (python mvgpt/data.py --web N).
     tokenizer = load_tokenizer(True, "web-merges.txt") if web else load_tokenizer(bpe)
     mixer = "hyena" if hyena else "linear" if linear else "attention"
     # A diffusion model attends both ways, and has one more token, [MASK]. On the web pages, no dropout, as in episode

@@ -1,16 +1,13 @@
 import argparse
-import sys
-from pathlib import Path
 
 import model_explorer
 import torch
 from model_explorer import node_data_builder as nodes
 from torch.profiler import record_function
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import load_checkpoint
+from mvgpt.checkpoint import load_checkpoint
 from profiler import profiled
 
 

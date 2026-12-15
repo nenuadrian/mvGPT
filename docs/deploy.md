@@ -8,7 +8,7 @@ Docker; and the browser, with Transformers.js, where it runs on the visitor's ma
 ## The Hugging Face format
 
 mvGPT has GPT-2's architecture: learned positions, LayerNorm before each sublayer, GELU, and a head
-tied to the token embeddings. So [`hub.py`](https://github.com/nenuadrian/mvGPT/blob/main/hub.py)
+tied to the token embeddings. So [`mvgpt/hub.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/hub.py)
 saves it as transformers' `GPT2LMHeadModel`, by renaming its weights:
 
 | mvGPT | GPT-2 in transformers |
@@ -30,10 +30,10 @@ The tokenizer becomes a `tokenizer.json`, the format of Hugging Face's tokenizer
 `WordPiece` model with no `##` pieces looks each word up, or gives `[UNK]`, as ours does. Decoding
 is the difference: the tokenizer drops whitespace, so `tokenizer.decode` puts spaces around some
 punctuation (`Sam ' s`), and the app and the browser page join the tokens with `detokenize`, as
-`tokenizer.py` does.
+`mvgpt/tokenizer.py` does.
 
 ```bash
-python hub.py checkpoints/sft/model.pt hf/sft
+python mvgpt/hub.py checkpoints/sft/model.pt hf/sft
 ```
 
 It saves the model as `model.safetensors`, which holds tensors and nothing else, where
@@ -43,7 +43,7 @@ It saves the model as `model.safetensors`, which holds tensors and nothing else,
 
 ## ONNX, and 8 bits for the browser
 
-`hub.py` also exports the model to [ONNX](https://onnx.ai), a format for models that runtimes in
+`mvgpt/hub.py` also exports the model to [ONNX](https://onnx.ai), a format for models that runtimes in
 other languages can run, with optimum, as `onnx/model.onnx`. The export takes the KV cache as inputs
 and returns it as outputs (`text-generation-with-past`). Then ONNX Runtime quantizes its weights to
 8-bit integers, as `onnx/model_quantized.onnx`, for a browser to download:
@@ -58,14 +58,14 @@ and returns it as outputs (`text-generation-with-past`). Then ONNX Runtime quant
 
 ```bash
 hf auth login
-python hub.py checkpoints/pretrain/model.pt hf/pretrain --push nenuadrian/mvGPT \
+python mvgpt/hub.py checkpoints/pretrain/model.pt hf/pretrain --push nenuadrian/mvGPT \
   --tag ep002-pretrain --message "Pretrained on TinyStories for ten minutes, in episode 2"
-python hub.py checkpoints/sft/model.pt hf/sft --push nenuadrian/mvGPT \
+python mvgpt/hub.py checkpoints/sft/model.pt hf/sft --push nenuadrian/mvGPT \
   --tag ep003-sft --message "Fine-tuned on TinyStories-Instruct, in episode 3"
 ```
 
 A model repo on the Hub is a git repo. Each push is a commit, with the folder's files and a model
-card, `model_card.md` filled in as its `README.md`, and a tag names the commit after the episode.
+card, `mvgpt/model_card.md` filled in as its `README.md`, and a tag names the commit after the episode.
 `main` moves on with each push, while a tag stays where it was:
 
 ```python
@@ -77,26 +77,26 @@ model = AutoModelForCausalLM.from_pretrained("nenuadrian/mvGPT", revision="ep002
 
 ## A web app with Gradio
 
-[`app.py`](https://github.com/nenuadrian/mvGPT/blob/main/app.py) is a [Gradio](https://gradio.app)
+[`serve/app.py`](https://github.com/nenuadrian/mvGPT/blob/main/serve/app.py) is a [Gradio](https://gradio.app)
 app: pick the fine-tuned or the pretrained model, features, words and a summary, and it writes the
 story for that instruction a token at a time. It loads each version from the Hub by its tag, the
 first time it's picked, and generates with transformers' GPT-2, passing its KV cache,
 `past_key_values`, from one step to the next.
 
 ```bash
-python app.py    # http://127.0.0.1:7860
+python serve/app.py  # http://127.0.0.1:7860
 ```
 
 ## On a server, with Docker
 
 The [`Dockerfile`](https://github.com/nenuadrian/mvGPT/blob/main/Dockerfile) installs PyTorch's
 CPU build and the app's pinned requirements, and runs the app on all interfaces, on port 7860.
-[`deploy.sh`](https://github.com/nenuadrian/mvGPT/blob/main/deploy.sh) sends the committed files
+[`serve/deploy.sh`](https://github.com/nenuadrian/mvGPT/blob/main/serve/deploy.sh) sends the committed files
 to a server with `git archive` over SSH, builds the image there and swaps the running container for
 a new one:
 
 ```bash
-./deploy.sh debian@208.113.215.123    # http://208.113.215.123:7860
+serve/deploy.sh debian@208.113.215.123    # http://208.113.215.123:7860
 ```
 
 The container restarts with the server, and a volume keeps the models it downloaded from the Hub.

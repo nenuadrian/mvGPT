@@ -4,7 +4,7 @@
 # attention in block 3, and episode 29's Hyena, all with the same seed and as many steps.
 #   side-quests/linear/linear_runs.sh [kinds...]
 set -euo pipefail
-cd "$(dirname "$0")/../.."  # the repo's root, where pretrain.py is and logs/ goes
+cd "$(dirname "$0")/../.."  # the repo's root, where train/pretrain.py is and logs/ goes
 mkdir -p logs
 kinds=("$@")
 [ ${#kinds[@]} -eq 0 ] && kinds=(attention linear fixed token hybrid hyena)
@@ -18,6 +18,6 @@ for kind in "${kinds[@]}"; do
     hyena) flags=(--hyena) ;;
     *) echo "unknown kind: $kind" >&2; exit 1 ;;
   esac
-  python pretrain.py --steps 3000 --web --rope --block 1024 --batch 16 "${flags[@]}" --name race-$kind \
+  python train/pretrain.py --steps 3000 --web --rope --block 1024 --batch 16 "${flags[@]}" --name race-$kind \
     > logs/race-$kind.log 2>&1
 done

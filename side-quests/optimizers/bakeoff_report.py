@@ -4,14 +4,11 @@ import json
 import math
 import os
 import statistics
-import sys
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from bakeoff import NAMES, STEPS
-from hellaswag import RESULTS
+from mvgpt.evaluate.hellaswag import RESULTS
 
 
 def runs():

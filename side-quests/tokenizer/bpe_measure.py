@@ -6,17 +6,15 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-import bpe
-from data import DATA_DIR, load_tokenizer, web_pieces
+from mvgpt import bpe
+from mvgpt.data import DATA_DIR, load_tokenizer, web_pieces
 
-# The BPE tokenizer on FineWeb-Edu's pages, encoded as data.py encodes them: its memory, where its time goes, what
+# The BPE tokenizer on FineWeb-Edu's pages, encoded as mvgpt/data.py encodes them: its memory, where its time goes, what
 # threads do for it, and how its time grows with the length of a chunk.
-PAGES = os.path.join(DATA_DIR, "web", "000_00000.parquet")  # the first file, from data.py --web 1
+PAGES = os.path.join(DATA_DIR, "web", "000_00000.parquet")  # the first file, from mvgpt/data.py --web 1
 
 
 def tokenizer(cache_size=None):
@@ -27,7 +25,7 @@ def tokenizer(cache_size=None):
 
 
 def encode(tok, piece):
-    return tok.encode_bytes(piece)  # as data.py's encode_part does
+    return tok.encode_bytes(piece)  # as mvgpt/data.py's encode_part does
 
 
 def peak_memory():

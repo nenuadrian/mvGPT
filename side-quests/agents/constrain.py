@@ -1,11 +1,8 @@
 import re
-import sys
-from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from graph_data import read_facts
 
@@ -135,8 +132,8 @@ def main():
     import argparse
 
     from agent import prompt
-    from checkpoint import load_checkpoint
-    from model import KVCache, pick_device
+    from mvgpt.checkpoint import load_checkpoint
+    from mvgpt.model import KVCache, pick_device
 
     parser = argparse.ArgumentParser(description="Watch the graph role write a query, a token at a time, with its "
                                                  "names kept to a list.")

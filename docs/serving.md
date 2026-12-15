@@ -3,7 +3,7 @@
 The [Gradio app](deploy.md) writes one story at a time, which is fine for a visitor trying the model.
 A game is a crowd. [nanoMMO](https://nanommo.nenuadrian.com), the MMO of this series' sibling
 series, has a storyteller that players can ask for a story, and many of them can ask at once.
-[`server.py`](https://github.com/nenuadrian/mvGPT/blob/main/server.py) serves the model as an API,
+[`serve/server.py`](https://github.com/nenuadrian/mvGPT/blob/main/serve/server.py) serves the model as an API,
 and writes the requests that arrive together as a batch.
 
 ## A completions API
@@ -13,7 +13,7 @@ The server answers `POST /v1/completions` in the shape of
 clients and model servers speak, [vLLM](https://docs.vllm.ai)'s among them:
 
 ```bash
-python server.py    # http://127.0.0.1:8000
+python serve/server.py  # http://127.0.0.1:8000
 curl http://127.0.0.1:8000/v1/completions -H "Content-Type: application/json" \
   -d '{"prompt": "Words: dragon, castle, brave\nStory:", "max_tokens": 100}'
 ```
@@ -60,13 +60,13 @@ crowd arriving at once gets some of its connections reset.
 
 ## Measured: one at a time
 
-[`load.py`](https://github.com/nenuadrian/mvGPT/blob/main/load.py) plays a crowd. Each client is a
+[`serve/load.py`](https://github.com/nenuadrian/mvGPT/blob/main/serve/load.py) plays a crowd. Each client is a
 player asking the storyteller for a story with three words from nanoMMO's world, ones the model's
 vocabulary knows (sword, gate, skeleton, dragon...): it sends a request for 100 tokens, waits for the
 story, and asks again, four times. It runs 1, 4, 16, then 64 clients at once:
 
 ```bash
-python load.py --out results/load.json
+python serve/load.py --out results/load.json
 ```
 
 On an Apple M4 Pro's CPU, writing one request at a time, the server writes about the same number of
@@ -141,7 +141,7 @@ docker build --target server -t mvgpt-server .
 docker run -p 8000:8000 -v mvgpt-hub:/root/.cache/huggingface mvgpt-server
 ```
 
-`docker build` without a `--target` still makes the app, which `deploy.sh` builds. On the Mac, in
+`docker build` without a `--target` still makes the app, which `serve/deploy.sh` builds. On the Mac, in
 Docker, the server writes 184 tokens a second for one client and about 975 for 16 or 64 with
 batches of 16: PyTorch's Linux build for ARM, in Docker's virtual machine, is slower than its macOS build, and
 batching still writes five times as much.
@@ -155,7 +155,7 @@ leaves at once, and a waiting request takes its place. [vLLM](https://docs.vllm.
 keeps the KV cache in fixed-size blocks, PagedAttention, so that sequences of different lengths
 share memory without padding, which matters most on a GPU.
 
-vLLM is the alternative to `server.py`, and it runs without a GPU too. It serves both kinds of model
+vLLM is the alternative to `serve/server.py`, and it runs without a GPU too. It serves both kinds of model
 on the Hub, `ep003-sft` as a GPT-2 and `ep012-pretrain` as a GPT-NeoX, and it has images for the CPU,
 `vllm/vllm-openai-cpu`, for x86 (AVX-512, or AVX2 with fewer features) and ARM. It speaks the same
 API on the same port, so a client written for one works with the other. It decodes with the

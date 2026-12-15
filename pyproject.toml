@@ -1,0 +1,4 @@
+# What pip needs to build mvGPT, as setup.py describes it: pip install -e .
+[build-system]
+requires = ["setuptools>=69", "pybind11>=3.0"]
+build-backend = "setuptools.build_meta"

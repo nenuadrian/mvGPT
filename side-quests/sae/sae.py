@@ -1,9 +1,7 @@
 import argparse
 import os
-import sys
 import textwrap
 import time
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -11,13 +9,12 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.tensorboard import SummaryWriter
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from checkpoint import CHECKPOINTS, RUNS, load_checkpoint
-from data import DATA_DIR
-from model import pick_device, rotary
-from sample import write
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.model import pick_device, rotary
+from mvgpt.sample import write
 
 # A sparse autoencoder on the residual stream after one block: each token's channels written as a sum of a few
 # directions, out of many thousands, the features, which we can then read one at a time.

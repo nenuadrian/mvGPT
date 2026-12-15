@@ -8,11 +8,11 @@ import torch
 from torch import nn
 from torch.utils.tensorboard import SummaryWriter
 
-from checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
-from data import DATA_DIR
-from model import pick_device
-from sample import write
-from sft import DEMO, EVAL_EVERY, build_examples, estimate_loss, random_batch
+from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
+from mvgpt.data import DATA_DIR
+from mvgpt.model import pick_device
+from mvgpt.sample import write
+from mvgpt.train.sft import DEMO, EVAL_EVERY, build_examples, estimate_loss, random_batch
 
 RUN_DIR = os.path.join(CHECKPOINTS, "lora")
 RANK = 8
@@ -113,7 +113,7 @@ def main(minutes):
     adapters = {name: p.detach().cpu() for name, p in model.named_parameters() if p.requires_grad}
     torch.save({"adapters": adapters, "rank": RANK, "alpha": ALPHA}, os.path.join(RUN_DIR, "adapters.pt"))
     print(f"adapters: {os.path.getsize(os.path.join(RUN_DIR, 'adapters.pt')) / 1e6:.2f} MB", flush=True)
-    # Merged, it's a plain model again, which sample.py and evaluate.py load like any other.
+    # Merged, it's a plain model again, which mvgpt/sample.py and evaluate/evaluate.py load like any other.
     save_checkpoint(os.path.join(RUN_DIR, "model.pt"), merge(model), tokenizer, step=step)
     print(f"done: {step:,} steps, {(time.time() - start) / 60:.1f} minutes")
 

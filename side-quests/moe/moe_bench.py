@@ -1,19 +1,16 @@
 import argparse
 import statistics
-import sys
 import time
-from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-from bench import sync
-from model import GPT, MODERN, GPTConfig, pick_device
-from pretrain import BATCH_SIZE
+from mvgpt.evaluate.bench import sync
+from mvgpt.model import GPT, MODERN, GPTConfig, pick_device
+from mvgpt.train.pretrain import BATCH_SIZE
 
-# A training step's time, the dense model's against a mixture of experts', on pretrain.py's batch. They take turns, a
+# A training step's time, the dense model's against a mixture of experts', on train/pretrain.py's batch. They take turns, a
 # few steps each, so that whatever else the machine is doing slows them both down alike.
 
 

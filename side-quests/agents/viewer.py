@@ -2,11 +2,8 @@ import argparse
 import base64
 import json
 import os
-import sys
-from pathlib import Path
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for model.py, data.py and the rest.
-sys.path.insert(1, str(Path(__file__).resolve().parents[2]))
+# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from interpret import attention, lens
 
@@ -18,8 +15,8 @@ PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "viewer.html")
 
 def main():
     from agent import prompt
-    from checkpoint import load_checkpoint
-    from model import pick_device
+    from mvgpt.checkpoint import load_checkpoint
+    from mvgpt.model import pick_device
 
     parser = argparse.ArgumentParser(description="Write a page to look at the model's attention on a role's prompt.")
     parser.add_argument("checkpoint")

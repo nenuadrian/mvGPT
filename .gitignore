@@ -3,18 +3,19 @@ __pycache__/
 .venv/
 # The docs, built by mkdocs
 site/
-# Downloads and tokenized data: data.py makes them again
+# Downloads and tokenized data: mvgpt/data.py makes them again
 data/
-# Trained weights, and what evaluate.py measures
+# Trained weights, and what evaluate/evaluate.py measures
 checkpoints/
 results/
 # TensorBoard's logs of the training runs
 runs/
-# Models saved in the Hugging Face format, by hub.py
+# Models saved in the Hugging Face format, by mvgpt/hub.py
 hf/
-# The C++ tokenizer, built by setup.py
+# The C++ tokenizer, built by setup.py, and what pip install -e . writes beside it
 build/
 *.so
+*.egg-info/
 # The Mojo kernels, compiled by mojo.importer when Python imports them
 __mojocache__/
 # The agent's files, from python agent.py

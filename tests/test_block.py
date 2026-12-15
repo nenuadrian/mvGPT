@@ -1,7 +1,7 @@
 import torch
 from torch.nn import functional as F
 
-from model import GPT, MLP, MODERN, CausalSelfAttention, GPTConfig, KVCache, RMSNorm
+from mvgpt.model import GPT, MLP, MODERN, CausalSelfAttention, GPTConfig, KVCache, RMSNorm
 
 
 def test_rmsnorm_matches_pytorch_and_brings_each_token_to_a_root_mean_square_of_1():
