@@ -1,8 +1,9 @@
-[![mvGPT: understand language models from the ground up](.github/cover.jpg)](https://mvgpt.nenuadrian.com)
-
 # mvGPT
 
-[![Docs](https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml/badge.svg)](https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml)
+<div align="center">
+  <a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A"><img src="https://img.shields.io/badge/YouTube-watch%20the%20series-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml"><img src="https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
+</div>
 
 A minimum viable GPT: a small decoder-only transformer, written from scratch in PyTorch, that you
 can read from one end to the other. It has 14.6 million parameters and learns to write children's
@@ -55,6 +56,7 @@ A notebook for each episode runs its commands on its code, as the episode left i
 | 31 | [Mixture of experts from scratch in PyTorch](https://youtu.be/TwfM0aXovPo) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep031-moe.ipynb) |
 | 33 | [Sparse autoencoder features inside our GPT](https://youtu.be/34t5PYpZ1W0) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep033-sae.ipynb) |
 | 34 | [Measuring and fixing our C++ BPE tokenizer](https://youtu.be/G525_7elarw) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep034-tokenizer.ipynb) |
+| 36 | [Checking a GPT's math from inside the training loop with pdb](https://youtu.be/XzoNFsjZM3Q) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep036-pdb.ipynb) |
 <!-- /notebooks -->
 
 ## Run it
