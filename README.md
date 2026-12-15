@@ -125,9 +125,10 @@ python train/pretrain.py --steps 3000 --web --rope --block 1024 --batch 16 --lin
 ## Side quests
 
 Some episodes step off the training pipeline to look at one thing, such as the profiler, a longer context, an
-agent, Hyena or Mojo. Their scripts are in `side-quests/`, in a folder for each, and nothing at the root imports
-them. Each one runs from the root by its path, and writes to the same `checkpoints/`, `results/` and `runs/`. An
-episode's video and Colab notebook use the code at the episode's tag, where these files are still at the root.
+agent, Hyena or Mojo. Their scripts are in `side-quests/`, in a folder for each, and nothing in the pipeline imports
+them. Each one runs from the repository's top by its path, and writes to the same `checkpoints/`, `results/` and
+`runs/`. An episode's video and Colab notebook use the code at the episode's tag, where, up to episode 37, the
+pipeline's files are at the root.
 
 | Side quest | Episodes | What it does |
 |---|---|---|

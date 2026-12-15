@@ -66,43 +66,55 @@ extra_javascript:
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
 nav:
-  - Home: index.md
-  - Side quests: side-quests.md
-  - Architecture: architecture.md
-  - Pretraining: pretraining.md
-  - Supervised fine-tuning: sft.md
-  - Watching training: tracking.md
-  - The KV cache: kv-cache.md
-  - Sharing and serving: deploy.md
-  - Profiling: profiling.md
-  - Preferences, with DPO: dpo.md
-  - Reinforcement learning, with PPO: ppo.md
-  - LoRA: lora.md
-  - Rotary position embeddings: rope.md
-  - A BPE tokenizer, in C++: bpe.md
-  - Training on several GPUs: distributed.md
-  - Flash attention: flash-attention.md
-  - Serving many at once: serving.md
-  - Text diffusion: diffusion.md
-  - Reinforcement learning, with GRPO: grpo.md
-  - A modern transformer block: modern-block.md
-  - Grouped-query attention: gqa.md
-  - Pretraining on the web: web.md
-  - Tool use, a calculator: tools.md
-  - An agent, with subagents: agent.md
-  - A longer context: long-context.md
-  - Optimizers: optimizers.md
-  - A graph database, smollerGraph: graph.md
-  - The agent asks the graph: graph-agent.md
-  - Constrained decoding: constrained-decoding.md
-  - Speculative decoding: speculative-decoding.md
-  - Inside the model: attention.md
-  - A GPT without attention: hyena.md
-  - GRPO, with Hugging Face's TRL: trl.md
-  - A mixture of experts: moe.md
-  - Our GPT in MLX: mlx.md
-  - Features, with a sparse autoencoder: sae.md
-  - The tokenizer, measured and fixed: bpe-measured.md
-  - Our GPT's kernels in Mojo: mojo.md
-  - Checking training with pdb: pdb.md
-  - Linear attention, a GPT that writes as an RNN: linear-attention.md
+  # By topic, where the episodes added them in order: episodes.md lists them by episode.
+  - Start here:
+      - Home: index.md
+      - Episodes: episodes.md
+      - Architecture: architecture.md
+      - Pretraining: pretraining.md
+      - Watching training: tracking.md
+      - Checking training with pdb: pdb.md
+      - Side quests: side-quests.md
+  - The model:
+      - Rotary position embeddings: rope.md
+      - A modern transformer block: modern-block.md
+      - Grouped-query attention: gqa.md
+      - The KV cache: kv-cache.md
+      - Flash attention: flash-attention.md
+      - A mixture of experts: moe.md
+      - A longer context: long-context.md
+      - Hyena, without attention: hyena.md
+      - Linear attention: linear-attention.md
+  - Tokenizers:
+      - A BPE tokenizer, in C++: bpe.md
+      - The tokenizer, measured and fixed: bpe-measured.md
+  - Training at scale:
+      - Pretraining on the web: web.md
+      - Training on several GPUs: distributed.md
+      - Optimizers: optimizers.md
+      - Profiling: profiling.md
+  - Fine-tuning and alignment:
+      - Supervised fine-tuning: sft.md
+      - LoRA: lora.md
+      - Preferences, with DPO: dpo.md
+      - Reinforcement learning, with PPO: ppo.md
+      - Reinforcement learning, with GRPO: grpo.md
+      - GRPO, with Hugging Face's TRL: trl.md
+  - Generating text:
+      - Text diffusion: diffusion.md
+      - Speculative decoding: speculative-decoding.md
+      - Constrained decoding: constrained-decoding.md
+  - Agents:
+      - Tool use, a calculator: tools.md
+      - An agent, with subagents: agent.md
+      - A graph database, smollerGraph: graph.md
+      - The agent asks the graph: graph-agent.md
+  - Serving:
+      - Sharing and serving: deploy.md
+      - Serving many at once: serving.md
+  - Inside the model:
+      - Attention heads and the logit lens: attention.md
+      - Features, with a sparse autoencoder: sae.md
+  - On a Mac:
+      - Our GPT in MLX: mlx.md
+      - Our GPT's kernels in Mojo: mojo.md
