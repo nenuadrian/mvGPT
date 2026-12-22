@@ -1,7 +1,7 @@
 # Serving many at once
 
 The [Gradio app](deploy.md) writes one story at a time, which is fine for a visitor trying the model.
-A game is a crowd. [nanoMMO](https://nanommo.nenuadrian.com), the MMO of this series' sibling
+A game is a crowd. [nanoMMO](https://nanommo.github.io), the MMO of this series' sibling
 series, has a storyteller that players can ask for a story, and many of them can ask at once.
 [`serve/server.py`](https://github.com/nenuadrian/mvGPT/blob/main/serve/server.py) serves the model as an API,
 and writes the requests that arrive together as a batch.
