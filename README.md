@@ -122,6 +122,15 @@ python -m pytest tests/test_linear.py        # linear attention as a table, an R
 python train/pretrain.py --steps 3000 --web --rope --block 1024 --batch 16 --linear --decay token --name race-token   # linear attention, with a decay from each token, on the Mac
 ```
 
+Two container images on GitHub's registry run the model without Python or a clone of the repository. One is the web app
+([docs](https://nenuadrian.github.io/mvGPT/deploy/)), and the other the completions API
+([docs](https://nenuadrian.github.io/mvGPT/serving/)).
+
+```bash
+docker run --rm -p 7860:7860 ghcr.io/nenuadrian/mvgpt/app     # write stories, at http://localhost:7860
+docker run --rm -p 8000:8000 ghcr.io/nenuadrian/mvgpt/server  # the API, at http://localhost:8000/v1/completions
+```
+
 ## Side quests
 
 Some episodes step off the training pipeline to look at one thing, such as the profiler, a longer context, an
