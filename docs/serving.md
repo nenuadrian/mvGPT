@@ -141,6 +141,13 @@ docker build --target server -t mvgpt-server .
 docker run -p 8000:8000 -v mvgpt-hub:/root/.cache/huggingface mvgpt-server
 ```
 
+GitHub's registry has the same image already built, for Intel, AMD and Arm processors, as
+`ghcr.io/nenuadrian/mvgpt/server`, published once the server in it has answered a request.
+
+```bash
+docker run --rm -p 8000:8000 -v mvgpt-hub:/root/.cache/huggingface ghcr.io/nenuadrian/mvgpt/server
+```
+
 `docker build` without a `--target` still makes the app, which `serve/deploy.sh` builds. On the Mac, in
 Docker, the server writes 184 tokens a second for one client and about 975 for 16 or 64 with
 batches of 16: PyTorch's Linux build for ARM, in Docker's virtual machine, is slower than its macOS build, and

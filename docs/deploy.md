@@ -104,6 +104,15 @@ Docker publishes the port past a firewall such as ufw, so the app is public as s
 model this small writes a story in a few seconds on the server's two CPU cores, so it needs no GPU. The
 app has no accounts or limits, and Gradio's queue runs one story at a time.
 
+The app is also a container image on GitHub's registry, built for Intel, AMD and Arm processors by
+[`images.yml`](https://github.com/nenuadrian/mvGPT/blob/main/.github/workflows/images.yml), which asks the running app
+for a story before it publishes the image. It needs Docker alone, and downloads the model from the Hub for the first
+story.
+
+```bash
+docker run --rm -p 7860:7860 -v mvgpt-hub:/root/.cache/huggingface ghcr.io/nenuadrian/mvgpt/app    # http://localhost:7860
+```
+
 ## In the browser, with Transformers.js
 
 [`web/index.html`](https://github.com/nenuadrian/mvGPT/blob/main/web/index.html) is a single page.

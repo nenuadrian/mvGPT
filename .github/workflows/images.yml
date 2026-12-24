@@ -1,0 +1,144 @@
+name: Images
+
+# Builds, tests and publishes the Dockerfile's two stages, for amd64 and arm64.
+#
+#   app      ghcr.io/nenuadrian/mvgpt/app      the Gradio app, port 7860
+#   server   ghcr.io/nenuadrian/mvgpt/server   the completions API, port 8000
+#
+# A pull request builds and tests them, and a push to main also publishes them as latest.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - Dockerfile
+      - .dockerignore
+      - serve/app.py
+      - serve/server.py
+      - serve/requirements-app.txt
+      - serve/requirements-server.txt
+      - mvgpt/__init__.py
+      - mvgpt/tokenizer.py
+      - .github/workflows/images.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+# A newer push replaces the run of an older one, whose images would be out of date.
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PUBLISH: ${{ github.ref == 'refs/heads/main' }}
+
+jobs:
+  # Native runners, since QEMU is far slower.
+  build:
+    if: github.repository == 'nenuadrian/mvGPT'
+    strategy:
+      matrix:
+        name: [app, server]
+        platform:
+          - { runner: ubuntu-24.04, arch: amd64 }
+          - { runner: ubuntu-24.04-arm, arch: arm64 }
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/nenuadrian/mvgpt/${{ matrix.name }}:latest-${{ matrix.platform.arch }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: |
+          docker build --target ${{ matrix.name }} \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$IMAGE" .
+
+      # The first request downloads the model from the Hub, 58 MB.
+      - name: Ask the app for a story
+        if: matrix.name == 'app'
+        run: |
+          docker run --detach --name app --publish 7860:7860 "$IMAGE"
+          curl --fail --silent --show-error --output /dev/null --retry 30 --retry-delay 2 \
+            --retry-all-errors http://localhost:7860/
+          docker exec --interactive app python - <<'EOF'
+          from gradio_client import Client
+
+          story = Client("http://127.0.0.1:7860").predict(
+              "Fine-tuned (episode 3)", ["Dialogue"], "dog, ball, happy", "", 0.8, 50, api_name="/write")
+          print(story)
+          assert len(story.split()) > 5
+          EOF
+
+      - name: Ask the server for a completion
+        if: matrix.name == 'server'
+        shell: bash
+        run: |
+          docker run --detach --name server --publish 8000:8000 "$IMAGE"
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors \
+            http://localhost:8000/health
+          curl --fail --silent --show-error http://localhost:8000/v1/completions \
+            --header "Content-Type: application/json" \
+            --data '{"prompt": "Words: dragon, castle, brave\nStory:", "max_tokens": 100}' \
+            | tee completion.json
+          jq --exit-status '.usage.completion_tokens > 5' completion.json
+
+      - name: Show the container's log
+        if: failure()
+        run: docker logs ${{ matrix.name }}
+
+      - name: Push the image
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+
+  # One tag for both processors, with an attestation of the workflow and the commit that built it.
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - { name: app, description: "mvGPT's Gradio app, a small GPT that writes children's stories, on port 7860" }
+          - { name: server, description: "mvGPT behind an OpenAI-style completions API, on port 8000" }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      IMAGE: ghcr.io/nenuadrian/mvgpt/${{ matrix.name }}
+      DESCRIPTION: ${{ matrix.description }}
+    steps:
+      - name: Log in to GitHub's container registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Join the images for amd64 and arm64
+        id: join
+        run: |
+          docker buildx imagetools create --tag "$IMAGE:latest" \
+            --annotation "index:org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --annotation "index:org.opencontainers.image.description=$DESCRIPTION" \
+            "$IMAGE:latest-amd64" "$IMAGE:latest-arm64"
+          docker buildx imagetools inspect "$IMAGE:latest"
+          digest=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest}}' | jq -r .digest)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.join.outputs.digest }}
+          push-to-registry: true
