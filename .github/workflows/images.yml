@@ -108,9 +108,7 @@ jobs:
     needs: build
     strategy:
       matrix:
-        include:
-          - { name: app, description: "mvGPT's Gradio app, a small GPT that writes children's stories, on port 7860" }
-          - { name: server, description: "mvGPT behind an OpenAI-style completions API, on port 8000" }
+        name: [app, server]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -119,7 +117,6 @@ jobs:
       attestations: write
     env:
       IMAGE: ghcr.io/nenuadrian/mvgpt/${{ matrix.name }}
-      DESCRIPTION: ${{ matrix.description }}
     steps:
       - name: Log in to GitHub's container registry
         env:
@@ -130,8 +127,6 @@ jobs:
         id: join
         run: |
           docker buildx imagetools create --tag "$IMAGE:latest" \
-            --annotation "index:org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --annotation "index:org.opencontainers.image.description=$DESCRIPTION" \
             "$IMAGE:latest-amd64" "$IMAGE:latest-arm64"
           docker buildx imagetools inspect "$IMAGE:latest"
           digest=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest}}' | jq -r .digest)
