@@ -9,6 +9,7 @@ laptop.
   <a href="#each-episode-in-colab">Run it in Colab</a> ·
   <a href="#run-it">Run it locally</a> ·
   <a href="#side-quests">Side quests</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a> ·
   <a href="https://huggingface.co/nenuadrian/mvGPT">The model on the Hub</a> ·
   <a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A">Watch the series</a> ·
   <a href="https://mvgpt.nenuadrian.com">Website</a> ·
@@ -246,6 +247,11 @@ python side-quests/linear/linear_bench.py writing   # milliseconds a token and t
 python side-quests/linear/linear_eval.py checkpoints/race-*/model.pt   # loss by position past the window, and copying
 python side-quests/hyena/recall.py --mixers attention linear linear-token linear-hybrid --widths 64 --steps 30000 --lrs 1e-3 3e-3   # recall from a state of fixed size
 ```
+
+## Contributing
+
+Fixes, measurements from other machines and side quests are welcome, and
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to send one.
 
 ## Docs
 
