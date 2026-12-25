@@ -250,8 +250,15 @@ python side-quests/hyena/recall.py --mixers attention linear linear-token linear
 
 ## Contributing
 
-Fixes, measurements from other machines and side quests are welcome, and
-[CONTRIBUTING.md](CONTRIBUTING.md) says how to send one.
+Contributions are welcome, including ideas that have little to do with the YouTube series. I credit them
+here and in a video, whether or not they end up as an episode. [CONTRIBUTING.md](CONTRIBUTING.md) says how to
+set the code up and send a change.
+
+### Contributors
+
+- [nenuadrian](https://github.com/nenuadrian) builds mvGPT and the series.
+
+Your name goes here once your change is in.
 
 ## Docs
 
