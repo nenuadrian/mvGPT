@@ -1,22 +1,32 @@
 # Contributing to mvGPT
 
-Thanks for having a look! mvGPT is the code of a YouTube series in which I (Adrian) build a small GPT
-from scratch, one episode at a time. It is meant to be read from one end to the other, which shapes
-what fits here. A clear fix or a measurement is worth more to it than another feature.
+Thanks for having a look! mvGPT started as the code of a YouTube series in which I (Adrian) build a small
+GPT from scratch, and contributions are welcome well outside what the series covers. If you have an idea
+for it, such as another architecture or a different way to train the model, I'd like to see it in here.
+
+You'll be credited in the README and in a video, whether or not your change ends up as an episode.
 
 ## What helps
 
+- An idea of yours for the model, its training or the way it runs. It doesn't have to suit a video. If it's
+  a large one, open an [issue](https://github.com/nenuadrian/mvGPT/issues) first, where we can work out how it
+  fits with the rest of the code.
+- A side quest, which is an experiment that steps off the training pipeline and has its scripts in a
+  folder of `side-quests/`. [Side quests](docs/side-quests.md) lists the ones that are there.
 - A bug, or a place where the code and a page of the docs disagree.
 - A notebook that no longer runs on Colab. Say which cell stops, and with what error.
 - A result from a machine I don't have. The docs give the numbers of my runs with the command behind
   them, and the same command on another GPU or Mac tells us how far they carry over.
 - An explanation that lost you. If you had to read a paragraph three times, it needs work, and an issue
   that says where you got stuck is a contribution.
-- A side quest, which is an experiment that steps off the training pipeline and has its scripts in a
-  folder of `side-quests/`. [Side quests](docs/side-quests.md) lists the ones that are there. Open an
-  issue about yours before you write it, since the series may have an episode planned on the same topic.
 
 A typo or a small fix can go straight to a pull request.
+
+## Credit
+
+Once your change is in, your name goes on the [list of contributors](README.md#contributors) with what you
+did, and I thank you by name in a video of the series. Say in the pull request which name and link you'd
+like me to use, or that you prefer to stay anonymous.
 
 ## Set it up
 
