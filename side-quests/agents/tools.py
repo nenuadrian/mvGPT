@@ -98,7 +98,7 @@ def main():
     parser = argparse.ArgumentParser(description="Ask a model a question, with the calculator.")
     parser.add_argument("checkpoint")
     parser.add_argument("question")
-    parser.add_argument("--no-tool", action="store_true", help="let the model write the results of its calls itself")
+    parser.add_argument("--no-tool", action="store_true", help="let the model write the results, with the calculator off")
     args = parser.parse_args()
 
     model, tokenizer, _ = load_checkpoint(args.checkpoint, pick_device())

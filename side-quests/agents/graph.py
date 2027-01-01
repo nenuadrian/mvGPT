@@ -105,7 +105,7 @@ def main():
     parser = argparse.ArgumentParser(description="Ask a model a question, with smollerGraph to look facts up in.")
     parser.add_argument("checkpoint")
     parser.add_argument("question")
-    parser.add_argument("--no-tool", action="store_true", help="let the model write the results of its queries itself")
+    parser.add_argument("--no-tool", action="store_true", help="let the model write the results, with sg off")
     parser.add_argument("--server", default=SERVER, help="where sg serve is listening")
     args = parser.parse_args()
 
