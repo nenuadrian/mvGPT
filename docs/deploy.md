@@ -119,14 +119,14 @@ docker run --rm -p 7860:7860 -v mvgpt-hub:/root/.cache/huggingface ghcr.io/nenua
 
 ## In the browser, with Transformers.js
 
-[`web/index.html`](https://github.com/nenuadrian/mvGPT/blob/main/web/index.html) is a single page.
+[`serve/web/index.html`](https://github.com/nenuadrian/mvGPT/blob/main/serve/web/index.html) is a single page.
 On the first story, [Transformers.js](https://huggingface.co/docs/transformers.js) downloads
 `onnx/model_quantized.onnx` and the tokenizer from the Hub, about 15 MB, which the browser then
 caches, and ONNX Runtime runs the model in the tab, with WebAssembly. No server runs the model:
 anything that serves the page will do.
 
 ```bash
-python -m http.server -d web 8000    # http://localhost:8000
+python -m http.server -d serve/web 8000    # http://localhost:8000
 ```
 
 [Try it](try.md) is a chat built this way, with the fine-tuned model and the bigger pretrained one, which downloads the
