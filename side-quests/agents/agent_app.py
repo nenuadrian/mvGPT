@@ -94,7 +94,7 @@ def main():
     with gr.Blocks(title="mvGPT agent") as demo:
         gr.Markdown("# mvGPT, as an agent\nA 110-million-parameter GPT from the series "
                     "[Minimum Viable GPT](https://mvgpt.nenuadrian.com), with a calculator, a folder of files, and "
-                    "subagents it hands work to. Each session has a folder of its own.")
+                    "subagents it hands work to. Each session has a separate folder.")
         # A folder per session, made when the page loads, along with the files table, and deleted when the session
         # ends. Not the state's initial value: Gradio sets that in a separate load event, which runs alongside
         # ours, so the table would read the state before it holds a folder.

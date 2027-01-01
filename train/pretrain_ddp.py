@@ -43,7 +43,7 @@ def main():
     parser.add_argument("--batch", type=int, default=48, help="sequences per GPU per step")
     parser.add_argument("--dropout", type=float, default=0.0)
     parser.add_argument("--full", action="store_true", help="all of TinyStories: python mvgpt/data.py --full")
-    parser.add_argument("--web", action="store_true", help="FineWeb-Edu, with its own merges: python mvgpt/data.py --web N")
+    parser.add_argument("--web", action="store_true", help="FineWeb-Edu, with its merges: python mvgpt/data.py --web N")
     parser.add_argument("--accum", type=int, default=1, help="batches whose gradients add up to each step")
     parser.add_argument("--resume", action="store_true", help="carry on from the run's last checkpoint")
     parser.add_argument("--steps", type=int, help="this many steps instead of minutes, the schedule following them")
