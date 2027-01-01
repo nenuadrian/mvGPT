@@ -26,8 +26,8 @@ Answer: <<ask files: Add up the numbers in jan.txt.>> = 465. <<ask files: Add up
 | files | `read`, `write`, `list`, `calc` |
 
 Calls are plain text, as in `tools.py`. When one closes, `agent.py` checks that the role has the
-tool and runs it. `ask` starts a subagent: the model again, in the role asked for, with a prompt of
-its own and a KV cache of its own. Its final answer alone comes back as the result: the file's
+tool and runs it. `ask` starts a subagent: the model again, in the role asked for, with a separate
+prompt and a separate KV cache. Its final answer alone comes back as the result: the file's
 numbers stay out of the agent's context. This is what [ReAct](https://arxiv.org/abs/2210.03629)
 calls acting, and what Anthropic's
 [multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)

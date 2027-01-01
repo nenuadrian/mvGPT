@@ -5,7 +5,7 @@ import mlx.nn as nn
 
 # Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-# Our GPT in MLX, Apple's array library for its own chips: episode one's blocks, with LayerNorm, GELU and a learned
+# Our GPT in MLX, Apple's array library for Apple silicon: episode one's blocks, with LayerNorm, GELU and a learned
 # embedding per position, under the names mvgpt/model.py gives them, so that a PyTorch checkpoint's weights load by name.
 
 
@@ -96,7 +96,7 @@ def from_torch(path):
     torch_model, tokenizer, ckpt = load_checkpoint(path)
     config = dict(ckpt["config"])
     model = GPT(config)
-    # Each PyTorch tensor through NumPy into an MLX array, under its own name. The head is the embeddings, so its copy
+    # Each PyTorch tensor through NumPy into an MLX array, under the same name. The head is the embeddings, so its copy
     # is left out.
     weights = [(name, mx.array(t.numpy())) for name, t in torch_model.state_dict().items() if name != "lm_head.weight"]
     model.load_weights(weights)

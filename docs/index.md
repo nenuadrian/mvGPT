@@ -55,7 +55,7 @@ saved:
     text: "Once upon a time, a little fox"
     story: " named Hoppy lived in a big forest. Hoppy loved to hop around and play with his friends. One day, while he was hopping, he met a big bear named Benny.\nBenny said, \"Hi, Hoppy! I am envious of your hopping moves. Can you teach me how to hop like you?\" Hoppy smiled and said, \"Yes, Benny! I would love to teach you how to hop like me.\"\nHoppy and Benny spent the day hopping and playing together. They had so much fun and became the best of friends. From that day on, they hopped and played together in the big forest every day."
     tokens: 128
-# Frames of the episodes, in docs/assets/screens, which scripts/screens.py in the series' own repository takes.
+# Frames of the episodes, in docs/assets/screens, which scripts/screens.py in the series' repository takes.
 screens:
   - { image: king-penguin, episode: ep028-attention, caption: "The attention heads as the model copies King Penguin into a query, above the guess of each layer" }
   - { image: agent-graph, episode: ep025-graph-agent, caption: "The agent asks a graph database for two weights and a calculator for the difference" }

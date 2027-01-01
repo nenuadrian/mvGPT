@@ -4,7 +4,7 @@ description: "The model in Apple's array library with the weights from PyTorch, 
 
 # Our GPT in MLX
 
-[MLX](https://ml-explore.github.io/mlx/) is Apple's array library for its own chips, from Apple's machine learning
+[MLX](https://ml-explore.github.io/mlx/) is Apple's array library for Apple silicon, from Apple's machine learning
 research team (December 2023): NumPy-like arrays that live in memory the CPU and the GPU share, computed lazily, with
 `mlx.nn` for layers, `mlx.optimizers`, function transformations for gradients and a compiler, `mx.compile`.
 `mlx_model.py` writes our GPT in it, and `mlx_bench.py` races it against PyTorch on the same Mac.
@@ -62,6 +62,6 @@ with `mx.eval` on them.
 
 1,250 steps (15.4M tokens) in 10.6 minutes, about 36,700 tokens a second after a slow start, on the shared GPU. The
 held-out loss ended at 2.295, against 2.252 for episode two's PyTorch run of as many steps, a little higher at each
-evaluation. MLX's layers and embedding start from their own initialisation, wider than `mvgpt/model.py`'s (0.02, smaller for
+evaluation. MLX's layers and embedding start from their initialisation, wider than `mvgpt/model.py`'s (0.02, smaller for
 the projections into the residual stream), which isn't ported here; that's the likeliest reason, as less dropout should
 help a run this short, and the bias correction matters in the first few dozen steps, inside the warmup.

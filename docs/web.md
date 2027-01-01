@@ -1,5 +1,5 @@
 ---
-description: "FineWeb-Edu with its own merges, a night on one rented GPU with gradient accumulation and resuming, and the model on HellaSwag beside GPT-2 small."
+description: "FineWeb-Edu with separate merges, a night on one rented GPU with gradient accumulation and resuming, and the model on HellaSwag beside GPT-2 small."
 ---
 
 # Pretraining on the web
@@ -19,7 +19,7 @@ of FineWeb.
 `mvgpt/data.py --web N` downloads N of the 14 files of FineWeb-Edu's 10-billion-token sample, about 2 GB
 each, and the last file, whose first 10,000 pages are held out and never trained on.
 
-- **Merges of their own.** 32,510 merges are learned from the first 256 MB of the first file, by
+- **Separate merges.** 32,510 merges are learned from the first 256 MB of the first file, by
   the [C++ trainer](bpe.md), for a vocabulary of 32,768: 256 bytes, the merges, padding and end of
   text. The ids still fit in 16 bits. They're saved as `web-merges.txt`, next to the stories'
   `merges.txt`.

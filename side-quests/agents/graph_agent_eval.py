@@ -56,7 +56,7 @@ def main():
         examples = load(set_name)[: args.limit]
         rows = [attempt(agent_for, e) for e in examples]
         for e, r in zip(examples, rows):
-            # Did the graph subagents bring back what the task needs? Then a wrong answer is the agent's own.
+            # Did the graph subagents bring back what the task needs? Then a wrong answer is the agent's mistake.
             r["facts_right"] = [res for call, res in r["asked"] if call.startswith("ask graph")] == facts(e)
             if set_name != "unknown":
                 by_kind[r["kind"]].append(r["right"])
@@ -71,7 +71,7 @@ def main():
     results["by_kind"] = {k: sum(v) / len(v) for k, v in sorted(by_kind.items(), key=lambda kv: -sum(kv[1]) / len(kv[1]))}
     print("right by kind, seen and phrasing: " + ", ".join(f"{k} {v:.0%}" for k, v in results["by_kind"].items()))
 
-    # The graph role on its own, on the questions episode 24 measured its model on (graph_data.py's held-out sets).
+    # The graph role alone, on the questions episode 24 measured its model on (graph_data.py's held-out sets).
     print(f"\nthe graph role, on episode 24's questions\n{'set':<12}{'right':>8}{'episode 24':>12}")
     for set_name in GRAPH_SETS:
         rows = [attempt(agent_for, as_role(e)) for e in graph_data.load(set_name)[: args.limit]]

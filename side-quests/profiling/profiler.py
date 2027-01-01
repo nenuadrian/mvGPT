@@ -25,7 +25,7 @@ def profiled(device):
 
 def summary(prof, label):
     run = next(e for e in prof.events() if e.name == label)
-    # The operations the run called itself, not the ones they call in turn, such as addmm inside linear.
+    # The operations the run called directly, not the ones they call in turn, such as addmm inside linear.
     calls = [e for e in prof.events() if e.cpu_parent is not None and e.cpu_parent.id == run.id]
     ops = {}
     for e in calls:
@@ -88,7 +88,7 @@ def main():
     model, tokenizer, _ = load_checkpoint(args.checkpoint, args.device)
     model.eval()
 
-    # A full context window: each operation has enough work for its time to be its own.
+    # A full context window: each operation has enough work for its time to be more than overhead.
     x = torch.randint(model.config.vocab_size, (1, model.config.block_size), device=args.device)
     prof = profile_pass(model, x)
     full = summary(prof, "pass")

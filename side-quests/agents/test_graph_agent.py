@@ -73,7 +73,7 @@ def makers(tmp_path, monkeypatch, seed=0):
 
 
 def replay(tmp_path, example, math=()):
-    """Runs a generated example through the agent, with a model that writes the example's own learned text for the
+    """Runs a generated example through the agent, with a model that writes the example's learned text for the
     agent, the graph subagents' examples for the graph role, and math's scripts: the runtime adds every result."""
 
     def learned(e):

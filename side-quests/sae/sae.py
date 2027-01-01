@@ -32,7 +32,7 @@ class SparseAutoencoder(nn.Module):
         self.register_buffer("scale", torch.ones(()))
         with torch.no_grad():
             # Each feature's direction starts random, with a length of 1, and the encoder as the decoder's
-            # transpose, so that a feature first fires on the stream along its own direction.
+            # transpose, so that a feature first fires on the stream along its direction.
             d = torch.randn(d_model, n_features)
             self.decoder.weight.copy_(d / d.norm(dim=0, keepdim=True))
             self.encoder.weight.copy_(self.decoder.weight.t())
@@ -199,7 +199,7 @@ def evaluate(args):
 
 
 def context(tokenizer, ids, at, before=12, after=3):
-    # The text around token `at`, with the token itself in bold yellow.
+    # The text around token `at`, with the token in bold yellow.
     left = tokenizer.decode(ids[max(0, at - before) : at])
     token = tokenizer.decode(ids[at : at + 1])
     right = tokenizer.decode(ids[at + 1 : at + 1 + after])
@@ -270,7 +270,7 @@ def show(args):
 def steer(args):
     device = pick_device()
     sae, model, tokenizer, layer = load_sae(args.sae, device)
-    # The feature's direction, in the stream's own units, times how strongly we push.
+    # The feature's direction, in the stream's units, times how strongly we push.
     push = args.strength * sae.decoder.weight[:, args.feature] / sae.scale
     for strength, label in ((0, "as it is"), (args.strength, f"feature {args.feature} at {args.strength:g}")):
         torch.manual_seed(args.seed)

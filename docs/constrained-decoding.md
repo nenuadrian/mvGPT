@@ -42,7 +42,7 @@ end inside a character: é is two bytes.
 
 The constraint is on inside a query's `{name: '` (or `{name: "`) and off once the quote is closed.
 `Agent(..., constrain=)` takes a function from a context's role and task to a constraint, so a graph
-subagent gets one for its own task, and the agent and the other roles write freely.
+subagent gets one for its task, and the agent and the other roles write freely.
 
 ## Two lists
 

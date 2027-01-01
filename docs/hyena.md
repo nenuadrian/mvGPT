@@ -1,5 +1,5 @@
 ---
-description: "Long convolutions computed with the FFT between two gates, a hybrid with attention, and our own attention models against it on speed, loss, long context and recall."
+description: "Long convolutions computed with the FFT between two gates, a hybrid with attention, and our attention models against it on speed, loss, long context and recall."
 ---
 
 # Hyena: a GPT without attention
@@ -38,7 +38,7 @@ $$
 $D_x$ has $x$ on its diagonal, and $S_h$, the convolution as a matrix, has $h_{t-s}$ at row $t$, column $s$: it's
 constant along each diagonal, a Toeplitz matrix. So in Hyena, the weight token $t$ puts on token $s$ is
 $x^2_t\, h_{t-s}\, x^1_s$: the filter at their distance, scaled by a gate at each end. Each of the $C$ channels has a
-matrix of its own (`Hyena.matrices`), where the 64 channels of an attention head share their weights.
+separate matrix (`Hyena.matrices`), where the 64 channels of an attention head share their weights.
 
 ## The convolution, with the FFT
 

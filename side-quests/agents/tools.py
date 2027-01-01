@@ -53,7 +53,7 @@ def result_text(expression):
 @torch.no_grad()
 def generate_with_tools(model, tokenizer, ids, max_new_tokens=64, use_tool=True, temperature=0.0):
     """Writes after ids, one token at a time; when a call closes, the calculator's result goes in after it.
-    Returns the new ids and the calls, each (expression, result). use_tool=False lets the model write its own."""
+    Returns the new ids and the calls, each (expression, result). use_tool=False lets the model write the results."""
     model.eval()
     device = next(model.parameters()).device
     cache = KVCache(model.config.n_layer)

@@ -39,7 +39,7 @@ NOTEBOOK = re.compile(
     r"\| \[Colab\]\((?P<colab>\S+/(?P<id>[\w-]+)\.ipynb)\) \|$",
     re.M,
 )
-# Parts of a page whose code stays as it is, or a path on its own.
+# Parts of a page whose code stays as it is, or a path alone.
 CODE = re.compile(r"<(a|pre|h[1-6])\b.*?</\1>|<code>([^<\s]+/[^<\s]*)</code>", re.S)
 TO_GITHUB = re.compile(rf'<a (?![^>]*\btarget=)(?=[^>]*\bhref="{re.escape(REPOSITORY)}(?:blob|tree)/)')
 # (page of the diagram, linked page, heading), checked in on_post_build.

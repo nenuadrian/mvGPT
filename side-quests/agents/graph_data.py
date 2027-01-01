@@ -255,7 +255,7 @@ def build(facts, server=SERVER, train_size=TRAIN, seed=1337):
     train = [train_maker.make(kind) for kind in kinds for _ in range(int(train_size * SHARE[kind]))]
     rng.shuffle(train)
     seen = {e["prompt"] for e in train}
-    # The held-out sets draw from a generator of their own, so changing what training asks doesn't change them,
+    # The held-out sets draw from a separate generator, so changing what training asks doesn't change them,
     # and two models trained on different data are measured on the same questions.
     held_rng = random.Random(seed + 1)
 

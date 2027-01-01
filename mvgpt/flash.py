@@ -16,7 +16,7 @@ def _forward(Q, K, V, O, LSE, scale, T, D: tl.constexpr, BLOCK_M: tl.constexpr, 
     head = tl.program_id(1).to(tl.int64)
     rows = start + tl.arange(0, BLOCK_M)
     dims = tl.arange(0, D)
-    # The block of queries, read once from the GPU's memory into the program's own, much faster one.
+    # The block of queries, read once from the GPU's memory into that of the program, which is much faster.
     q = tl.load(Q + (head * T + rows[:, None]) * D + dims[None, :], mask=rows[:, None] < T, other=0.0)
     m = tl.full([BLOCK_M], float("-inf"), tl.float32)  # the largest score so far, per row
     l = tl.zeros([BLOCK_M], tl.float32)  # the sum of 2^(score - m) so far

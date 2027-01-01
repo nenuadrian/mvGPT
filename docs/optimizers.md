@@ -47,14 +47,14 @@ an optimizer, at each peak learning rate given:
 - 1,000 steps of 48 windows of 256 tokens, about 12.3 million tokens, with a warmup of 100 steps and a
   cosine down to a tenth of the peak, as in pretraining, and the gradient clipped at 1.
 - A seed fixes the starting weights and the batches, so with one seed, each optimizer starts from one
-  model and reads the stories in one order. Sophia's labels come from a generator of their own.
+  model and reads the stories in one order. Sophia's labels come from a separate generator.
 - The held-out loss is measured each 100 steps on 40 held-out batches, 491,520 tokens, one set for all
   the runs.
 - Each step is timed, with a sync before and after, and the optimizer's share of it: the optimizers'
   steps, and for Sophia, its estimate of the curvature.
 
 Each run writes `results/bakeoff/NAME-LR-seedS.json`. The learning rate is the knob that matters most,
-and the best rate of one optimizer can be far from another's, so each gets its own sweep: by factors of
+and the best rate of one optimizer can be far from another's, so each gets a separate sweep: by factors of
 two, then at $\sqrt 2$ on either side of its best. Its other settings come from its paper, or for
 Sophia, from its code for GPT-2 small.
 
@@ -102,7 +102,7 @@ rate:
 $$w \leftarrow w - \eta\,\text{clip}\!\left(\frac{m}{\rho B h}, 1\right)$$
 
 where $B$ is a batch's tokens. SophiaG, the version here, estimates $h$ once in 10 steps with the
-Gauss-Newton-Bartlett estimator: labels drawn from the model's own predictions, and the squared gradient
+Gauss-Newton-Bartlett estimator: labels drawn from the model's predictions, and the squared gradient
 of the loss on them, kept in a running average. The settings are those of its code for GPT-2 small: betas of
 0.965 and 0.99, $\rho = 0.05$, and a weight decay of 0.2. `bakeoff.py` prints the share of weights whose step is
 clipped, which Sophia's README tunes $\rho$ to keep between 50 and 90%.
@@ -127,7 +127,7 @@ bfloat16 rounding.
 ## The results
 
 Each optimizer at its best rate, with seeds 0, 1 and 2. AdamW also ran at its best rate for 500,
-750, 1,500 and 2,000 steps, each with its own warmup and cosine: 2.217, 2.042, 1.934 (1,000), 1.811
+750, 1,500 and 2,000 steps, each with a separate warmup and cosine: 2.217, 2.042, 1.934 (1,000), 1.811
 and 1.736. The 2,000-step run reads the stories about 1.2 times. "AdamW's steps" is how many steps
 AdamW needs to reach an optimizer's loss with seed 0, read between the two runs around it, in log
 steps. With seed 0, all the optimizers start from one model and read the batches in one order.
@@ -166,7 +166,7 @@ matrix preconditioners like Muon and Soap, and their speedup over AdamW fell fro
 to 1.1× at 1.2B. The stories model is ten times smaller than their smallest, and its runs are far
 shorter, under one token a weight, so its 1.8× is no guide to larger models.
 [nanochat](https://github.com/karpathy/nanochat) trains its matrices with Muon and its embeddings, head
-and scalars with AdamW, each group with a learning rate of its own.
+and scalars with AdamW, each group with a separate learning rate.
 
 ```bash
 python side-quests/optimizers/bakeoff.py adamw 1.2e-3 2.4e-3 4.8e-3   # a run for each peak learning rate, to results/bakeoff

@@ -22,7 +22,7 @@ def greedy(model, ids, n):
 def test_the_text_is_greedy_decodings():
     model, ids = tiny(0), [1, 2, 3, 4, 1, 2, 3]
     want = greedy(model, ids, 40)
-    # No draft, guesses from the text, a draft that's another model, and the model as its own draft.
+    # No draft, guesses from the text, a draft that's another model, and the model as its draft.
     for draft in (None, Lookup(), Draft(tiny(1)), Draft(model)):
         assert generate(model, ids, draft, max_new_tokens=40)[0] == want
 

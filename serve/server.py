@@ -44,12 +44,12 @@ def write(model, batch, pad_id, eos_id):
     top_k = torch.tensor([[r.top_k] for r in batch])
     past, writing = None, list(batch)
     for _ in range(max(r.max_tokens for r in batch)):
-        # A row's positions count its own tokens, not the padding in front of them.
+        # A row's positions count its tokens, not the padding in front of them.
         positions = (mask.cumsum(1) - 1).clamp(min=0)[:, -x.size(1):]
         out = model(x, attention_mask=mask, position_ids=positions, past_key_values=past, use_cache=True)
         past = out.past_key_values
         logits = out.logits[:, -1] / temperature
-        # Each row keeps its own top k: its k-th largest logit, among the largest k of the batch.
+        # Each row keeps its top k: its k-th largest logit, among the largest k of the batch.
         kth = torch.topk(logits, int(top_k.max())).values.gather(1, top_k - 1)
         logits[logits < kth] = -float("inf")
         x = torch.multinomial(torch.softmax(logits, dim=-1), 1)
@@ -178,7 +178,7 @@ def main():
 
     tokenizer = AutoTokenizer.from_pretrained(REPO, revision=REVISION)
     model = AutoModelForCausalLM.from_pretrained(REPO, revision=REVISION).eval()
-    # Requests wait here for the model, which runs on a thread of its own.
+    # Requests wait here for the model, which runs on a separate thread.
     requests = queue.Queue()
     threading.Thread(target=serve, args=(model, tokenizer, requests, args.batch, args.wait / 1000), daemon=True).start()
     # In Docker, the server has to listen on all interfaces for a published port to reach it.

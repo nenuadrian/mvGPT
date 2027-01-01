@@ -146,7 +146,7 @@ def doubling(args):
 
 
 def lengths(args):
-    # Chunks of one length at a time, cut from a piece's letters, each on a line of its own, and encoded without a
+    # Chunks of one length at a time, cut from a piece's letters, each on a separate line, and encoded without a
     # cache both ways: scanning every pair each time, and off the heap.
     letters = re.sub(rb"[^A-Za-z]", b"", next(web_pieces(PAGES)))[: 2**21]
     merges = tokenizer().merges

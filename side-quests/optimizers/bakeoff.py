@@ -90,10 +90,10 @@ def main(name, lr, seed=0, steps=STEPS, device=None):
     model = GPT(config).to(device)
     optimizers = make_optimizers(name, model, lr, BATCH_SIZE * config.block_size)
     train = batches(split["train"], torch.Generator().manual_seed(seed), config.block_size, device)
-    # The held-out batches come from a seed of their own, so all the runs are measured on one set of tokens.
+    # The held-out batches come from a separate seed, so all the runs are measured on one set of tokens.
     held_out = batches(split["valid"], torch.Generator().manual_seed(1234), config.block_size, device)
     valid = [next(held_out) for _ in range(EVAL_BATCHES)]
-    # Sophia draws labels from the model's predictions, with a generator of its own, so the batches don't change.
+    # Sophia draws labels from the model's predictions, with a separate generator, so the batches don't change.
     sampler = torch.Generator(device=device).manual_seed(seed)
 
     run = f"{name}-{lr:g}-seed{seed}" + (f"-steps{steps}" if steps != STEPS else "")

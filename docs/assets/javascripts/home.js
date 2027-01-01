@@ -3,7 +3,7 @@
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-  // Rows of tokens from the model's own stories (docs/theme/stories.txt) drift behind the hero, and a few light up at a time,
+  // Rows of tokens from the model's stories (docs/theme/stories.txt) drift behind the hero, and a few light up at a time,
   // as if the model had just picked them. They stay quiet behind [data-calm], where the text is.
   const field = (canvas, signal) => {
     const ROW = 30;
