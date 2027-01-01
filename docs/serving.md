@@ -94,6 +94,17 @@ tokens a second whatever the crowd, so a player's wait grows with the queue in f
 | 16 | 686 | 2,323 ms | 2,337 ms |
 | 64 | 671 | 9,370 ms | 9,603 ms |
 
+The wait follows from [Little's law](https://en.wikipedia.org/wiki/Little%27s_law). A client sends its next request when
+its story arrives, which keeps $N$ requests in the server for $N$ clients. The server finishes $X / L$ requests a second,
+where $X$ is the tokens it writes a second and $L$ = 100 is the tokens of a request. The mean wait $W$ is the one divided by
+the other.
+
+$$
+W = \frac{N L}{X}
+$$
+
+For 64 clients that is 64 × 100 / 671 = 9.5 s, against the 9.4 s of the median.
+
 ## Batching
 
 A step of the model reads all its weights, whatever the batch. For a model this small, on a CPU, a
@@ -134,6 +145,10 @@ On the same CPU, with batches of up to 16 and up to 64:
 | 4 | 682 tokens/s, 584 ms | 1,047 tokens/s, 381 ms | 1,053 tokens/s, 381 ms |
 | 16 | 686 tokens/s, 2,323 ms | 2,977 tokens/s, 522 ms | 2,974 tokens/s, 520 ms |
 | 64 | 671 tokens/s, 9,370 ms | 3,085 tokens/s, 2,040 ms | 3,511 tokens/s, 1,942 ms |
+
+The law holds for batches as well, since it leaves open how the server orders its work. 64 clients at 3,085 tokens a second
+wait 64 × 100 / 3,085 = 2.1 s, against 2.0 s measured. Once the batches of 16 are full, $X$ stays about the same,
+which has 64 clients wait four times as long as 16.
 
 The times are median waits. A lone player waits about 13 ms more, the 5 ms wait and a batch's extra
 work, and 16 players wait less than a quarter as long. Without the wait, in batches of 64, 4 clients
