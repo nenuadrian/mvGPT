@@ -91,6 +91,10 @@ and samples from their softmax. Values below 1 sharpen the distribution and valu
 flatten it. A negative temperature raises an error. Generation stops at
 `<|endoftext|>` or after 200 tokens.
 
+With `--top-p 0.9`, keep the most likely tokens whose probabilities add up to at least 90% after
+top k, then sample among them. This can leave just one token when the model is sure and many when
+it isn't. The default of 1 leaves the distribution alone.
+
 ## Evaluation
 
 [`evaluate/evaluate.py`](https://github.com/nenuadrian/mvGPT/blob/main/evaluate/evaluate.py) runs checkpoints over the

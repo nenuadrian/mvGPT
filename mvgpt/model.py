@@ -6,6 +6,7 @@ import torch.nn as nn
 from torch.nn import functional as F
 
 from mvgpt.hyena import Hyena
+from mvgpt.sampling import filter_top_p
 from mvgpt.linear_attention import LinearAttention, state_bytes
 
 
@@ -440,7 +441,9 @@ class GPT(nn.Module):
         return logits, loss
 
     @torch.no_grad()
-    def generate(self, idx, max_new_tokens, temperature=1.0, top_k=None, eos_id=None, use_cache=True):
+    def generate(self, idx, max_new_tokens, temperature=1.0, top_k=None, eos_id=None, use_cache=True, top_p=1.0):
+        if not 0 < top_p <= 1:
+            raise ValueError("top_p must be in (0, 1]")
         if temperature < 0:
             raise ValueError("temperature must be zero or positive")
         cache = None
@@ -467,6 +470,8 @@ class GPT(nn.Module):
                 if top_k is not None:
                     kth = torch.topk(logits, top_k).values[:, [-1]]
                     logits[logits < kth] = -float("inf")
+                if top_p < 1:
+                    logits = filter_top_p(logits, top_p)
                 probs = F.softmax(logits, dim=-1)
                 next_id = torch.multinomial(probs, num_samples=1)
             idx = torch.cat([idx, next_id], dim=1)

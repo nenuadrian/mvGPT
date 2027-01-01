@@ -40,9 +40,13 @@ extra field vLLM takes too. `finish_reason` is `stop` when the model wrote the e
 context window, and `max_tokens` is cut to the room left. At temperature 0, the model takes the
 likeliest token each time.
 
+Each request can also set `top_p` (the **Top p** slider in the app). After top k, a value of 0.9
+keeps just enough of the most likely tokens to account for 90% of the remaining probability.
+Use a number greater than 0 and at most 1. The default of 1 turns off this filter.
+
 | Status | Sent for |
 | --- | --- |
-| 400 | A body that isn't JSON, a prompt that is empty, too long or not a string, a temperature outside 0 to 2, or a `max_tokens` or `top_k` below 1 |
+| 400 | A body that isn't JSON, a prompt that is empty, too long or not a string, a temperature outside 0 to 2, a `top_p` outside (0, 1], or a `max_tokens` or `top_k` below 1 |
 | 413 | A request of more than 64 KB, or one that doesn't give its length |
 | 500 | An error in the model, which goes to the log. The server carries on with the next batch |
 
