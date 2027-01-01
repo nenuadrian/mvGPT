@@ -1,3 +1,7 @@
+---
+description: "Fine-tuning a low-rank update beside frozen weights, with what it saves and what it learns compared with full fine-tuning."
+---
+
 # LoRA
 
 Fine-tuning changes every weight of the model, so each fine-tuned version is a full copy of it, and
@@ -17,7 +21,7 @@ as the pretrained one, and $\alpha / r$ scales the update.
 [`train/lora.py`](https://github.com/nenuadrian/mvGPT/blob/main/train/lora.py) wraps each linear layer of the
 attention and the MLP, in each block, in a `LoRALinear`: the frozen layer, plus $A$ and $B$. It then
 fine-tunes on instructions, as `train/sft.py` does, from the pretrained model, training $A$ and $B$ alone.
-At the end, it saves the adapters on their own, and merges them into the weights, $W + \frac{\alpha}{r} B A$,
+At the end, it saves the adapters separately, and merges them into the weights, $W + \frac{\alpha}{r} B A$,
 so the merged model runs as fast as the original, and loads like any other checkpoint.
 
 ```bash

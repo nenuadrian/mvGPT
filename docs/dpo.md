@@ -1,8 +1,12 @@
+---
+description: "Pairs of stories by the model, scored by the words they use, and direct preference optimization, with what it gains and what it costs."
+---
+
 # Preferences, with DPO
 
 Supervised fine-tuning shows the model the answers we want. Preference optimisation shows it two
 answers to one prompt and says which is better, which is often easier to give than a perfect
-answer. Direct preference optimisation (DPO) learns from those pairs with a loss of its own, with no
+answer. Direct preference optimisation (DPO) learns from those pairs with a dedicated loss, with no
 reward model and no reinforcement learning.
 
 ## Preferences, scored by code

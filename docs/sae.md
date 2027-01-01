@@ -1,3 +1,7 @@
+---
+description: "A TopK autoencoder trained on the web model after block 6, what it costs the model, its features for cities, carbon and the moon, and steering with them."
+---
+
 # Features, with a sparse autoencoder
 
 A sparse autoencoder (SAE) writes each token's residual stream at one point in the model as a sum of a few
@@ -31,13 +35,27 @@ one. Positions 1 and 2 are longer too, and are kept.
 
 `SparseAutoencoder(d_model, n_features, k)`: an encoder from the stream minus a learned bias to a score per feature,
 the `k` largest kept through a ReLU and the rest set to zero (TopK, Gao et al., OpenAI, 2024), and a decoder that adds
-up the kept features' directions and the bias. The directions are kept at a length of 1 after each step, so that how
+up the kept features' directions and the bias. The stream $x$ of a token, scaled as below, becomes the features $f$,
+from which the decoder rebuilds it as $\hat x$.
+
+$$
+f = \text{ReLU}\big(\text{TopK}_k((x - b)\, W_\text{enc} + b_\text{enc})\big) \qquad \hat x = f\, W_\text{dec} + b
+$$
+
+A row of $W_\text{dec}$ is the direction of a feature. The directions are kept at a length of 1 after each step, so that how
 strongly a feature is there is its activation alone; the encoder starts as the decoder's transpose, so that a feature
-first fires along its own direction. The stream is scaled by a fixed `scale`, from a first batch, so that its tokens
+first fires along its direction. The stream is scaled by a fixed `scale`, from a first batch, so that its tokens
 are about `sqrt(d_model)` long. With an expansion of 16 and `k=32`, it has 12,288 features, 32 per token.
 
 `sae.py train` takes the stream of random training windows as it goes, 4,096 tokens a step, and minimises the error
-as a share of the stream's variance with Adam (2e-4). A feature that hasn't fired in 2 million tokens counts as dead.
+as a share of the stream's variance with Adam (2e-4). That share is the loss, where $\bar x$ is the mean of the
+step's tokens.
+
+$$
+\mathcal{L} = \frac{\text{mean}\, \lVert \hat x - x \rVert^2}{\text{mean}\, \lVert x - \bar x \rVert^2}
+$$
+
+It is 0 for a perfect copy and 1 for the mean in place of each token. A feature that hasn't fired in 2 million tokens counts as dead.
 
 Fifteen minutes on a Mac mini with an M4 Pro (shared with another program): 3,709 steps, 15.2M tokens, about 16,900
 tokens a second. The unexplained share falls from about 0.77 at step 100 to about 0.18, so it rebuilds about 82% of the

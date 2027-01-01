@@ -2,7 +2,7 @@
 # imports it as mvgpt: the model and what it needs in mvgpt/, and the scripts of train/, evaluate/ and serve/ as
 # mvgpt.train, mvgpt.evaluate and mvgpt.serve. It builds the C++ BPE tokenizer too, as mvgpt.bpe, which
 #   python setup.py build_ext --inplace
-# builds again on its own, into mvgpt/. SANITIZE=thread (or address) builds it with that sanitizer's checks in it,
+# builds again separately, into mvgpt/. SANITIZE=thread (or address) builds it with that sanitizer's checks in it,
 # to run under the sanitizer.
 import os
 

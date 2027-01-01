@@ -4,5 +4,6 @@
 !serve/server.py
 !mvgpt/__init__.py
 !mvgpt/tokenizer.py
+!mvgpt/sampling.py
 !serve/requirements-app.txt
 !serve/requirements-server.txt

@@ -47,7 +47,7 @@ jobs:
           TRITON_INTERPRET: "1"
         run: python -m pytest tests side-quests -rs
 
-  # docs.yml publishes the docs after the merge, and this finds a broken link before it.
+  # website.yml publishes the docs after the merge, and this finds a broken link before it.
   docs:
     if: github.repository == 'nenuadrian/mvGPT' && github.event_name == 'pull_request'
     runs-on: ubuntu-24.04

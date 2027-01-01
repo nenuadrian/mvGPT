@@ -1,126 +1,172 @@
 site_name: mvGPT
-site_description: >-
-  Minimum Viable GPT: a small decoder-only transformer, written from scratch in PyTorch and readable
-  end to end.
+site_description: A small GPT written from scratch in PyTorch, with the training pipeline of a language model around it
 site_author: Adrian Nenu
-site_url: https://nenuadrian.github.io/mvGPT/
-
+site_url: https://mvgpt.nenuadrian.com/
 repo_url: https://github.com/nenuadrian/mvGPT
 repo_name: nenuadrian/mvGPT
 edit_uri: edit/main/docs/
-copyright: Copyright &copy; 2026 mvGPT maintainers
 
-theme:
-  name: material
-  language: en
-  palette:
-    scheme: slate
-    primary: custom
-    accent: custom
-  font:
-    text: Inter
-    code: JetBrains Mono
-  icon:
-    repo: fontawesome/brands/github
-  features:
-    - navigation.instant
-    - navigation.tracking
-    - navigation.sections
-    - navigation.top
-    - navigation.footer
-    - toc.follow
-    - content.code.copy
-    - search.suggest
-    - search.highlight
-
-extra_css:
-  - stylesheets/extra.css
-
-extra:
-  social:
-    - icon: fontawesome/solid/globe
-      link: https://mvgpt.nenuadrian.com
-    - icon: fontawesome/brands/discord
-      link: https://discord.gg/VYERpfXXru
-    - icon: simple/huggingface
-      link: https://huggingface.co/nenuadrian/mvGPT
-    - icon: fontawesome/brands/github
-      link: https://github.com/nenuadrian/mvGPT
-
-markdown_extensions:
-  - admonition
-  - attr_list
-  - md_in_html
-  - tables
-  - toc:
-      permalink: true
-  - pymdownx.details
-  - pymdownx.highlight:
-      anchor_linenums: true
-  - pymdownx.inlinehilite
-  - pymdownx.superfences:
-      custom_fences:
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
-  - pymdownx.arithmatex:
-      generic: true
-
-extra_javascript:
-  - javascripts/hello.js
-  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
-
+# By topic, where the episodes added the pages in order. notebooks.md lists them by episode.
 nav:
-  # By topic, where the episodes added them in order: episodes.md lists them by episode.
-  - Start here:
-      - Home: index.md
-      - Episodes: episodes.md
+  - Home: index.md
+  - Try it: try.md
+  - About: about.md
+  - Guide:
+      - Getting started: getting-started.md
       - Architecture: architecture.md
+      - Notation: notation.md
       - Pretraining: pretraining.md
       - Watching training: tracking.md
       - Checking training with pdb: pdb.md
+      - Notebooks: notebooks.md
       - Side quests: side-quests.md
-  - The model:
-      - Rotary position embeddings: rope.md
-      - A modern transformer block: modern-block.md
-      - Grouped-query attention: gqa.md
-      - The KV cache: kv-cache.md
-      - Flash attention: flash-attention.md
-      - A mixture of experts: moe.md
-      - A longer context: long-context.md
-      - Hyena, without attention: hyena.md
-      - Linear attention: linear-attention.md
-  - Tokenizers:
-      - A BPE tokenizer, in C++: bpe.md
-      - The tokenizer, measured and fixed: bpe-measured.md
-  - Training at scale:
-      - Pretraining on the web: web.md
-      - Training on several GPUs: distributed.md
-      - Optimizers: optimizers.md
-      - Profiling: profiling.md
-  - Fine-tuning and alignment:
+  - Model:
+      - The transformer:
+          - Rotary position embeddings: rope.md
+          - A modern transformer block: modern-block.md
+          - Grouped-query attention: gqa.md
+          - The KV cache: kv-cache.md
+          - Flash attention: flash-attention.md
+          - A mixture of experts: moe.md
+          - A longer context: long-context.md
+          - Hyena, without attention: hyena.md
+          - Linear attention: linear-attention.md
+      - Inside the model:
+          - Attention heads and the logit lens: attention.md
+          - Features, with a sparse autoencoder: sae.md
+      - On a Mac:
+          - Our GPT in MLX: mlx.md
+          - Our GPT's kernels in Mojo: mojo.md
+  - Training:
+      - Tokenizers:
+          - A BPE tokenizer, in C++: bpe.md
+          - The tokenizer, measured and fixed: bpe-measured.md
+      - At scale:
+          - Pretraining on the web: web.md
+          - Training on several GPUs: distributed.md
+          - Optimizers: optimizers.md
+          - Profiling: profiling.md
+  - Fine-tuning:
       - Supervised fine-tuning: sft.md
       - LoRA: lora.md
       - Preferences, with DPO: dpo.md
       - Reinforcement learning, with PPO: ppo.md
       - Reinforcement learning, with GRPO: grpo.md
       - GRPO, with Hugging Face's TRL: trl.md
-  - Generating text:
-      - Text diffusion: diffusion.md
-      - Speculative decoding: speculative-decoding.md
-      - Constrained decoding: constrained-decoding.md
+  - Inference:
+      - Generating text:
+          - Text diffusion: diffusion.md
+          - Speculative decoding: speculative-decoding.md
+          - Constrained decoding: constrained-decoding.md
+      - Serving:
+          - Sharing and serving: deploy.md
+          - Serving many at once: serving.md
   - Agents:
       - Tool use, a calculator: tools.md
       - An agent, with subagents: agent.md
       - A graph database, smollerGraph: graph.md
       - The agent asks the graph: graph-agent.md
-  - Serving:
-      - Sharing and serving: deploy.md
-      - Serving many at once: serving.md
-      - The models on Hugging Face: https://huggingface.co/nenuadrian/mvGPT
-  - Inside the model:
-      - Attention heads and the logit lens: attention.md
-      - Features, with a sparse autoencoder: sae.md
-  - On a Mac:
-      - Our GPT in MLX: mlx.md
-      - Our GPT's kernels in Mojo: mojo.md
+
+exclude_docs: |
+  /theme/
+
+hooks:
+  - docs/theme/hooks.py
+
+validation:
+  anchors: warn
+
+# The theme is smollerGraph's (docs/theme in github.com/smollerGraph/smollerGraph), in this series' colors.
+theme:
+  name: material
+  custom_dir: docs/theme/overrides
+  language: en
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    search: docs/search
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.sections
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: docs/moon
+        name: Switch to dark
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: docs/sun
+        name: Switch to light
+
+extra:
+  generator: false
+  # Where the pages beside the docs are, such as the episodes.
+  website: https://mvgpt.nenuadrian.com/
+  links:
+    - label: GitHub
+      url: https://github.com/nenuadrian/mvGPT
+    - label: Discord
+      url: https://discord.gg/VYERpfXXru
+    - label: Hugging Face
+      url: https://huggingface.co/nenuadrian/mvGPT
+    - label: The series on YouTube
+      url: https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A
+    - label: nanoMMO
+      url: https://nanommo.github.io
+    - label: smollerGraph
+      url: https://smollergraph.github.io
+
+# hooks.py adds a hash of each file to its address, since a cache in front of the website keeps them for hours.
+extra_css:
+  - assets/stylesheets/theme.css
+  - assets/stylesheets/chat.css
+
+extra_javascript:
+  - assets/javascripts/hello.js
+  - assets/javascripts/search-key.js
+  - assets/javascripts/zoom.js
+  - assets/javascripts/diagrams.js
+  - assets/javascripts/math.js
+  - assets/javascripts/tables.js
+  - assets/javascripts/home.js
+  - assets/javascripts/model.js
+  - assets/javascripts/chat.js
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      title: On this page
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true

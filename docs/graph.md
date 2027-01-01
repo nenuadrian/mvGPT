@@ -1,3 +1,7 @@
+---
+description: "The mammals and birds on Wikidata in the database built in the smollerGraph series, asked in Cypher, with the queries measured with the graph on and off."
+---
+
 # A graph database: smollerGraph
 
 The [agent](agent.md) calls a calculator and reads files, but the facts it knows are the ones
@@ -54,7 +58,7 @@ goes in double quotes: `"Finsch's Francolin"`.
 ```bash
 python -m pytest side-quests/agents/test_graph.py
 python side-quests/agents/graph.py checkpoints/graph/model.pt "What family is the Red fox in?"
-python side-quests/agents/graph.py checkpoints/graph/model.pt "What family is the Red fox in?" --no-tool   # the model writes sg's answer itself
+python side-quests/agents/graph.py checkpoints/graph/model.pt "What family is the Red fox in?" --no-tool   # the model writes the answer in place of sg
 ```
 
 ## Thirty thousand questions, most answered by the graph
@@ -78,7 +82,7 @@ Training asks each kind 7 or 8 ways. About an animal the graph hasn't got, sg fi
 the model learns to say "The graph has no species called Komodo dragon." rather than make an
 answer up.
 
-The held-out sets, 200 examples each, come from a random generator of their own, so a change to
+The held-out sets, 200 examples each, come from a separate random generator, so a change to
 what training asks hardly changes them. They are the training's wordings about the tenth of the
 species, families and orders that training doesn't ask about, chosen by a hash of the name (*seen*); a
 wording of each kind that training never uses, about those species (*phrasing*); animals the graph
@@ -98,8 +102,8 @@ learn. The held-out loss falls from 4.7 to 0.017 by step 250, and ends at 0.018.
 
 ## Results
 
-`graph_eval.py` answers each held-out question through `sg serve`, then with the model writing sg's
-answer itself, greedily. A query is right if sg's answer to it is the right query's, so another
+`graph_eval.py` answers each held-out question through `sg serve`, then with the model writing the
+answer in place of sg, greedily. A query is right if sg's answer to it is the right query's, so another
 query that finds the same thing counts; an answer is right if the model writes the example's
 sentence after sg's answer.
 
@@ -149,7 +153,7 @@ the other slip: the Black degu becomes `'Blackhipu'`.
 
 ## What's real, and what's scaled down
 
-The loop is how assistants query databases: the model writes a query in the database's own
+The loop is how assistants query databases: the model writes a query in the database's
 language, the program runs it and puts the answer in the context, and the answer is left out of the
 loss. The database is real too: smollerGraph keeps the graph on disk in pages, finds a name with a
 B+ tree, and plans each query. What's scaled down: the questions come from templates, in 57

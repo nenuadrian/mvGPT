@@ -1,3 +1,7 @@
+---
+description: "Instructions and stories, a loss on the story alone, and how well the model follows instructions before and after."
+---
+
 # Supervised fine-tuning
 
 A pretrained model continues text. Give it an instruction and it carries on writing whatever looks
@@ -39,7 +43,13 @@ instructions, not to write instructions.
 | Target | -1 | -1 | -1 | ... | -1 | `Once` | `upon` | `a` | ... | `<\|endoftext\|>` | -1 |
 
 The last position of the instruction, the `:` after `Story`, predicts the first word of the story,
-so that's where the targets start, and the story's last token predicts the end of the text.
+so that's where the targets start, and the story's last token predicts the end of the text. With $S$ for the positions
+that have a target, the loss is the mean of [pretraining's](pretraining.md) over them.
+
+$$
+\mathcal{L} = -\frac{1}{|S|} \sum_{t \in S} \log p_\theta(x_{t+1} \mid x_1, \dots, x_t)
+$$
+
 Examples have different lengths, so each batch is padded to its longest example with `[PAD]`, and
 the padding's targets are `-1` too.
 

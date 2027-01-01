@@ -70,11 +70,11 @@ class HyenaFilter(nn.Module):
         # of the window and the slowest is still at about 5% at its end: some channels look close, others far.
         self.register_buffer("t", t / (length - 1))
         self.register_buffer("rates", torch.linspace(math.log(100) / 1.5, math.log(100) / 0.3, channels))
-        # The skip: each channel also passes its own token straight through, times b.
+        # The skip: each channel also passes its token straight through, times b.
         self.bias = nn.Parameter(torch.randn(channels))
 
     def forward(self, T):
-        # The first T taps of every channel's filter, (C, T): tap 0 weighs a token's own value, tap 1 the token before.
+        # The first T taps of every channel's filter, (C, T): tap 0 weighs a token's value, tap 1 the token before.
         h = self.ffn(self.encoding[:T]) * torch.exp(-self.t[:T, None] * self.rates)
         return h.T
 

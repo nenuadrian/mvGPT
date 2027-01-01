@@ -64,7 +64,7 @@ def literal(text):
 @torch.no_grad()
 def generate_with_graph(model, tokenizer, ids, max_new_tokens=192, use_tool=True, server=SERVER):
     """Writes after ids, one token at a time; when a call closes, sg serve's answer goes in after it.
-    Returns the new ids and the calls, each (query, result). use_tool=False lets the model write its own."""
+    Returns the new ids and the calls, each (query, result). use_tool=False lets the model write the results."""
     model.eval()
     device = next(model.parameters()).device
     cache = KVCache(model.config.n_layer)
@@ -105,7 +105,7 @@ def main():
     parser = argparse.ArgumentParser(description="Ask a model a question, with smollerGraph to look facts up in.")
     parser.add_argument("checkpoint")
     parser.add_argument("question")
-    parser.add_argument("--no-tool", action="store_true", help="let the model write the results of its queries itself")
+    parser.add_argument("--no-tool", action="store_true", help="let the model write the results, with sg off")
     parser.add_argument("--server", default=SERVER, help="where sg serve is listening")
     args = parser.parse_args()
 

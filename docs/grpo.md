@@ -1,3 +1,7 @@
+---
+description: "Eight stories per instruction, each scored against its group in place of a critic, as DeepSeekMath and DeepSeek-R1 train, compared with PPO."
+---
+
 # Reinforcement learning, with GRPO
 
 [PPO](ppo.md) needs a critic to say what reward a story is expected to get. Group relative policy

@@ -1,3 +1,7 @@
+---
+description: "The same transformer, attending both ways, trained to fill in hidden tokens and writing a story by unhiding it, compared with next-token prediction and LLaDA."
+---
+
 # Text diffusion
 
 Every model so far writes a token at a time, left to right: next-token prediction, an
@@ -114,7 +118,7 @@ python side-quests/diffusion/diffusion_bench.py checkpoints/pretrain-rope-bpe-di
 Each step runs the model over the whole window, so the time grows with the steps; at about 64, it
 takes about as long as writing a token at a time with the cache. With fewer steps, more tokens are
 guessed at once, without seeing each other, and the judge scores the stories as less likely. The
-judge likes repetition, though, and with more steps, the ten-minute diffusion model repeats itself
+judge likes repetition, though, and with more steps, the ten-minute diffusion model repeats phrases
 more: the share of three-word runs it doesn't repeat falls from 85% to 71%.
 
 ## Starting from a next-token model
@@ -186,7 +190,7 @@ all of these, which next-token prediction doesn't have to learn.
 ### Writing on one RTX 4090
 
 `diffusion_bench.py` with the converted model, eight stories each, one at a time, scored by the
-next-token model (which flatters its own stories, so the held-out stories are the reference):
+next-token model (which flatters its stories, so the held-out stories are the reference):
 
 | | Steps | ms a story | Tokens | Judge's perplexity | Distinct 3-word runs |
 | --- | --- | --- | --- | --- | --- |

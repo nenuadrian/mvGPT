@@ -18,6 +18,7 @@ on:
       - serve/requirements-server.txt
       - mvgpt/__init__.py
       - mvgpt/tokenizer.py
+      - mvgpt/sampling.py
       - .github/workflows/images.yml
   pull_request:
     paths: *paths
@@ -72,7 +73,7 @@ jobs:
           from gradio_client import Client
 
           story = Client("http://127.0.0.1:7860").predict(
-              "Fine-tuned (episode 3)", ["Dialogue"], "dog, ball, happy", "", 0.8, 50, api_name="/write")
+              "Fine-tuned (episode 3)", ["Dialogue"], "dog, ball, happy", "", 0.8, 50, 0.9, api_name="/write")
           print(story)
           assert len(story.split()) > 5
           EOF

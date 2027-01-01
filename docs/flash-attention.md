@@ -1,3 +1,7 @@
+---
+description: "Attention without its table of scores, in PyTorch on a Mac and then as a Triton kernel on an NVIDIA GPU, forwards and backwards, compared with the one in PyTorch."
+---
+
 # Flash attention
 
 Attention, as the paper writes it, scores every query against every key: for a story of $T$ tokens,
@@ -60,7 +64,7 @@ torchrun --standalone --nproc_per_node 1 train/pretrain_ddp.py 5 --block 2048 --
 
 `tests/test_flash.py` compares the kernel's output and gradients with PyTorch's attention in
 float64: in bfloat16 and float16, ours may be off by rounding, but by no more than twice what
-PyTorch's own attention is off by in the same precision, the test FlashAttention's authors use.
+PyTorch's attention is off by in the same precision, the test FlashAttention's authors use.
 Without a GPU, `TRITON_INTERPRET=1` runs the kernels on the CPU, slowly, in Triton's interpreter.
 
 ## Which attention PyTorch runs
@@ -79,7 +83,7 @@ So `train/pretrain_ddp.py`, in bfloat16 on NVIDIA GPUs, has trained with FlashAt
 ## On the Mac
 
 An Apple M4 Pro, one sequence of 12 heads of 64 channels, in float32. The Mac's GPU doesn't say
-how much memory it held at most, so memory is measured on the CPU, in a process of its own:
+how much memory it held at most, so memory is measured on the CPU, in a separate process:
 
 | Tokens | Most memory, by hand | PyTorch's (flash, CPU) | Flash, in PyTorch |
 | --- | --- | --- | --- |

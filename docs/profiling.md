@@ -1,3 +1,7 @@
+---
+description: "The model as a graph in Model Explorer, the PyTorch profiler on the CPU and the GPU, and decisions in the code that were measured with them."
+---
+
 # Profiling
 
 Before deciding how to make the model faster, it's worth measuring where its time goes, as the
@@ -23,7 +27,7 @@ scores the 10,000 tokens of the vocabulary at each position, is the slowest node
 ## The profiler
 
 [`profiler.py`](https://github.com/nenuadrian/mvGPT/blob/main/side-quests/profiling/profiler.py) profiles a pass over a
-full context window, where each operation has enough work for its time to be its own, and writing
+full context window, where each operation has enough work for its time to be more than overhead, and writing
 100 tokens with the KV cache, where the operations are small and many:
 
 ```bash
@@ -64,7 +68,7 @@ a function swapped for another, through `unittest.mock`, and times a pass and a 
 
 GELU as one operation saves about a tenth of a pass on the CPU and a fifth on the GPU, as it's 24
 fewer operations per token, each reading and writing the MLP's channels. `torch.compile` fuses
-operations and helps on the GPU, where each operation has a cost of its own, and not on the CPU.
+operations and helps on the GPU, where each operation has a fixed cost, and not on the CPU.
 Attention written out is slower on both, and more than twice as slow for a token on the GPU.
 
 `mvgpt/model.py` keeps its GELU written out, for reading, and `torch.compile` can fuse it where speed

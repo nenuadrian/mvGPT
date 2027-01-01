@@ -1,3 +1,7 @@
+---
+description: "The episodes that step off the pipeline to look at one thing, with the folders that hold their code."
+---
+
 # Side quests
 
 Most episodes add to one pipeline. Its model, tokenizers, data and sampling are the package in `mvgpt/`, and its
@@ -21,6 +25,7 @@ and nothing in the pipeline imports them.
 | `mlx/` | 32 | [Our GPT in MLX](mlx.md) | `mlx_model.py`, `mlx_bench.py`, `mlx_pretrain.py` |
 | `sae/` | 33 | [Features, with a sparse autoencoder](sae.md) | `sae.py` |
 | `mojo/` | 35 | [Our GPT's kernels in Mojo](mojo.md) | `kernels.mojo`, `mojo_model.py`, `mojo_bench.py`, `launches.mojo` |
+| `linear/` | 37 | [Linear attention](linear-attention.md) | `linear_bench.py`, `linear_eval.py`, `linear_runs.sh` |
 
 A side quest's tests are in its folder, next to what they test.
 

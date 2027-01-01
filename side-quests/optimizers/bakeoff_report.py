@@ -71,7 +71,7 @@ def print_best(found, names):
         # How far apart the seeds land: the highest held-out loss minus the lowest.
         spread = max(r["valid"] for r in done) - min(r["valid"] for r in done)
         # The steps AdamW needs to reach seed 0's loss. With seed 0, all the optimizers start from one model
-        # and read the batches in one order, so AdamW's own row is its 1,000 steps.
+        # and read the batches in one order, so AdamW's row is its 1,000 steps.
         steps = adamw_steps(found, first["valid"])
         # A step's time doesn't depend on the learning rate, so it's the median over all the optimizer's
         # full-length runs, as other work on the machine slows a run down now and then.

@@ -1,3 +1,7 @@
+---
+description: "Positions as rotations of the queries and keys, which let the cache slide past the window, compared with learned positions."
+---
+
 # Rotary position embeddings
 
 mvGPT learned an embedding per position: a table of 256 vectors, added to the tokens' embeddings.

@@ -4,6 +4,7 @@ import gradio as gr
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+from mvgpt.sampling import filter_top_p
 from mvgpt.tokenizer import detokenize
 
 REPO = os.environ.get("MVGPT_REPO", "nenuadrian/mvGPT")
@@ -35,7 +36,7 @@ def instruction(features, words, summary):
 
 
 @torch.no_grad()
-def write(version, features, words, summary, temperature, top_k):
+def write(version, features, words, summary, temperature, top_k, top_p=1.0):
     tokenizer, model = load(MODELS[version])
     x = tokenizer(instruction(features, words, summary), return_tensors="pt").input_ids
     past, story = None, []
@@ -45,6 +46,8 @@ def write(version, features, words, summary, temperature, top_k):
         past = out.past_key_values
         logits = out.logits[0, -1] / temperature
         logits[logits < torch.topk(logits, int(top_k)).values[-1]] = -float("inf")
+        if top_p < 1:
+            logits = filter_top_p(logits, top_p)
         x = torch.multinomial(torch.softmax(logits, dim=-1), 1)[None]
         if x.item() == tokenizer.eos_token_id:
             break
@@ -77,9 +80,10 @@ with gr.Blocks(title="mvGPT") as demo:
             with gr.Row():
                 temperature = gr.Slider(0.1, 1.5, value=0.8, step=0.05, label="Temperature")
                 top_k = gr.Slider(1, 100, value=50, step=1, label="Top k")
+                top_p = gr.Slider(0.01, 1, value=1, step=0.01, label="Top p")
             button = gr.Button("Write a story", variant="primary")
         story = gr.Textbox(label="Story", lines=16)
-    button.click(write, [version, features, words, summary, temperature, top_k], story)
+    button.click(write, [version, features, words, summary, temperature, top_k, top_p], story)
 
 if __name__ == "__main__":
     # In Docker, the app has to listen on all interfaces for a published port to reach it.

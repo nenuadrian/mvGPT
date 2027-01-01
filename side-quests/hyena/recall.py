@@ -23,8 +23,8 @@ VOCAB = 8192  # 0 is the filler, keys are 1 to 4,095 and values 4,096 to 8,191
 
 
 def examples(batch, length, pairs, generator, device):
-    # Each example draws its own keys and values: nothing to remember across examples, only within one. Sorting
-    # random numbers gives each row its own random order, so the first `pairs` of 1 to 4,095 are its keys.
+    # Each example draws separate keys and values: nothing to remember across examples, only within one. Sorting
+    # random numbers gives each row a separate random order, so the first `pairs` of 1 to 4,095 are its keys.
     keys = torch.rand(batch, VOCAB // 2 - 1, generator=generator).argsort(dim=1)[:, :pairs] + 1
     values = torch.randint(VOCAB // 2, VOCAB, (batch, pairs), generator=generator)
     x = torch.zeros(batch, length, dtype=torch.long)

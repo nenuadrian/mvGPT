@@ -1,3 +1,7 @@
+---
+description: "Eight experts and a router in place of the MLP of a block, written as a loop and as one batched multiply, balanced in three ways and measured against the dense model."
+---
+
 # A mixture of experts
 
 Each block's MLP can be a mixture of experts: several smaller MLPs, the experts, and a router, a linear layer that
@@ -26,13 +30,26 @@ modern block (`--modern`).
 ## Routing
 
 The router's scores go through a softmax, `torch.topk` picks each token's two highest, and the two weights are scaled
-to add up to 1, as in Mixtral. The (token, expert) pairs are sorted by expert, so that each expert's tokens are one
-block of rows.
+to add up to 1, as in Mixtral. For the channels $x$ of a token and $E$ experts, the scores are $p$, the experts picked are
+the set $S$, and the output $y$ is the weighted sum of theirs.
+
+$$
+p = \text{softmax}(x W_\text{router}) \qquad S = \text{top-}2_e\,(p_e + b_e)
+$$
+
+$$
+y = \sum_{e \in S} \frac{p_e}{\sum_{j \in S} p_j}\, \text{MLP}_e(x)
+$$
+
+The bias $b_e$ is 0 unless the [balancing](#balancing) uses it, and helps to pick the experts without a part in their
+weights.
+
+The (token, expert) pairs are sorted by expert, so that each expert's tokens are one block of rows.
 
 The first version ran each expert as an `MLP` in a `ModuleList`, one matrix multiply per expert. The experts' weights
 are now stacked, `gate` and `up` as experts x 384 x 512 and `down` as experts x 512 x 384, the rows go into one
 block per expert, padded with zeros to the busiest expert's count, and `torch.bmm` runs all the experts at once.
-`MoE.expert(e, x)` runs one expert on its own, for the tests. `tests/test_moe.py` checks each token's output against
+`MoE.expert(e, x)` runs one expert alone, for the tests. `tests/test_moe.py` checks each token's output against
 the weighted sum of its two experts written out token by token.
 
 ## Balancing
@@ -42,10 +59,23 @@ even more. `train/pretrain.py --balance` picks how that's prevented:
 
 - `loss` (the default): Switch Transformer's balancing loss, `n_expert` times the sum over experts of the share of
   the pairs each got times its average score, which is 1 when the load is even. It's averaged over the blocks and
-  added to the next-token loss at a weight of 0.01. The loss printed and logged is the next-token loss alone.
+  added to the next-token loss at a weight of 0.01. The loss printed and logged is the next-token loss alone. With
+  $n_e$ for the pairs that expert $e$ got in a batch and $\bar p_e$ for its average score over the tokens, this is the loss
+  of a block.
+
+    $$
+    \mathcal{L}_\text{balance} = E \sum_{e=1}^{E} \frac{n_e}{\sum_j n_j}\, \bar p_e
+    $$
+
 - `bias`: DeepSeek-V3's balancing without a loss. Each expert has a bias, a buffer, added to the scores to pick the
   experts and nowhere else, so the weights still come from the scores. After each optimiser step, `update_bias`
-  lowers the bias of each expert that got more than its share of the batch by 0.001, and raises the others'.
+  lowers the bias of each expert that got more than its share of the batch by 0.001, and raises the others'. With
+  $\bar n$ for the mean of the $n_e$, this is the step.
+
+    $$
+    b_e \leftarrow b_e + 0.001\, \text{sign}(\bar n - n_e)
+    $$
+
 - `none`: neither.
 
 Each 50 steps, TensorBoard gets each expert's share of the pairs in each block (`experts/layerL/expertE`), and the

@@ -68,7 +68,7 @@
     const streamer = new TextStreamer(writer.tokenizer, {
       skip_prompt: true,
       callback_function: () => {},
-      // Each new token, decoded on its own, and the story so far joined with detokenize.
+      // Each new token, decoded alone, and the story so far joined with detokenize.
       token_callback_function: (ids) => {
         tokens.push(writer.tokenizer.decode(ids, { skip_special_tokens: true }));
         story.textContent = detokenize(tokens.filter(Boolean));

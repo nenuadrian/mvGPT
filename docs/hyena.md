@@ -1,3 +1,7 @@
+---
+description: "Long convolutions computed with the FFT between two gates, a hybrid with attention, and our attention models against it on speed, loss, long context and recall."
+---
+
 # Hyena: a GPT without attention
 
 [Hyena](https://arxiv.org/abs/2302.10866) (Poli, Massaroli et al., 2023) replaces attention in the block with long
@@ -11,7 +15,7 @@ $O(T^2)$. `mvgpt/hyena.py` writes the paper's operator of order 2 as its authors
 For one head, attention is a matrix set by the input, times the values:
 
 $$
-y = A(u)\, v, \qquad A_{ts} = \frac{\exp(q_t \cdot k_s / 8)}{\sum_{r \le t} \exp(q_t \cdot k_r / 8)} \;\; (s \le t)
+y = A(u)\, v, \qquad A_{ts} = \frac{\exp(q_t \cdot k_s / \sqrt{d_k})}{\sum_{r \le t} \exp(q_t \cdot k_r / \sqrt{d_k})} \;\; (s \le t)
 $$
 
 The weight token $t$ puts on token $s$ comes from comparing them, query against key. The paper's operator of order
@@ -34,7 +38,7 @@ $$
 $D_x$ has $x$ on its diagonal, and $S_h$, the convolution as a matrix, has $h_{t-s}$ at row $t$, column $s$: it's
 constant along each diagonal, a Toeplitz matrix. So in Hyena, the weight token $t$ puts on token $s$ is
 $x^2_t\, h_{t-s}\, x^1_s$: the filter at their distance, scaled by a gate at each end. Each of the $C$ channels has a
-matrix of its own (`Hyena.matrices`), where the 64 channels of an attention head share their weights.
+separate matrix (`Hyena.matrices`), where the 64 channels of an attention head share their weights.
 
 ## The convolution, with the FFT
 

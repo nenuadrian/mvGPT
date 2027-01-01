@@ -1,0 +1,51 @@
+{#- The chat in the home page's hero, which chat.js runs. It opens on a story that the model wrote earlier, from the
+    page's front matter, and downloads nothing until the first message. -#}
+<section class="docs-talk" id="try" aria-labelledby="try-title" data-talk>
+  <div class="docs-talk-head">
+    <h2 id="try-title">Talk to mvGPT</h2>
+    <span class="docs-talk-state" data-state>ep003-sft, 8-bit, in your browser</span>
+    <div class="docs-talk-models" role="radiogroup" aria-label="Model">
+      <label><input type="radio" name="model" value="sft" checked><span>14.6M, fine-tuned</span></label>
+      <label><input type="radio" name="model" value="big"><span>91M, pretrained on 4 GPUs</span></label>
+    </div>
+  </div>
+  <ol class="docs-talk-log" aria-live="polite">
+    {% set sft = page.meta.saved.sft %}
+    {% set big = page.meta.saved.big %}
+    <li data-saved="sft">
+      <div class="docs-talk-sent"><span><b>Summary:</b> {{ sft.text }}</span><span><b>Story:</b></span></div>
+      <p class="docs-story">{{ sft.story }}</p>
+      <p class="docs-talk-meta">{{ sft.tokens }} tokens, written earlier by this model</p>
+    </li>
+    <li data-saved="big" hidden>
+      <p class="docs-story"><span class="docs-given">{{ big.text }}</span><span>{{ big.story }}</span></p>
+      <p class="docs-talk-meta">{{ big.tokens }} tokens, written earlier by this model</p>
+    </li>
+  </ol>
+  <form class="docs-talk-ask">
+    <div class="docs-talk-line docs-talk-features" role="group" aria-label="Features">
+      <span class="docs-talk-key">Features:</span>
+      {% for name in ["Dialogue", "BadEnding", "MoralValue", "Twist", "Foreshadowing", "Conflict"] %}
+        <label><input type="checkbox" value="{{ name }}"><span>{{ name }}</span></label>
+      {% endfor %}
+    </div>
+    <div class="docs-talk-line">
+      <label class="docs-talk-key" for="try-prompt">Summary:</label>
+      <input id="try-prompt" name="prompt" type="text" autocomplete="off" required maxlength="200" placeholder="A dog makes a new friend at the park.">
+      <button type="submit">Write</button>
+    </div>
+  </form>
+  <p class="docs-talk-note" data-model="sft">
+    Give it a summary, or a few words to use (<code>sun, kite, brave</code>), and it writes a children's story. It doesn't
+    answer questions, and each message is a new story. The first one downloads the model, about 15&nbsp;MB, from
+    <a href="https://huggingface.co/nenuadrian/mvGPT">Hugging Face</a>.
+  </p>
+  <p class="docs-talk-note" data-model="big" hidden>
+    Give it the beginning of a story, and it carries on. It's six times the size, trained for 30 minutes on four GPUs on
+    all of TinyStories, and it wasn't fine-tuned to follow instructions. The first story downloads the model, about
+    92&nbsp;MB, from <a href="https://huggingface.co/nenuadrian/mvGPT">Hugging Face</a>.
+  </p>
+  <p class="docs-talk-more">
+    {%- for p in nav.pages if p.file.src_uri == "try.md" %}<a href="{{ p.url | url }}">Open the full chat</a>{% endfor -%}
+  </p>
+</section>

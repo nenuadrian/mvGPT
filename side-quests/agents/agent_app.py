@@ -38,7 +38,7 @@ def files_table(folder):
 
 
 def respond(task, history, folder, model, tokenizer):
-    """Runs the task, and shows each step as it happens: the agent's calls, and each subagent as a step of its own,
+    """Runs the task, and shows each step as it happens: the agent's calls, and each subagent as a separate step,
     with its calls inside it."""
     history = history + [gr.ChatMessage(role="user", content=task)]
     events = queue.Queue()
@@ -66,7 +66,7 @@ def respond(task, history, folder, model, tokenizer):
         elif kind == "call":
             call, result = event[2], event[3]
             if call.startswith("ask"):
-                continue  # the subagent's own step shows it
+                continue  # the subagent's step shows it
             parent = ids.get(id(run))
             metadata = {"title": f"🛠 {call}"}  # the brackets would read as an HTML tag
             if parent:
@@ -94,9 +94,9 @@ def main():
     with gr.Blocks(title="mvGPT agent") as demo:
         gr.Markdown("# mvGPT, as an agent\nA 110-million-parameter GPT from the series "
                     "[Minimum Viable GPT](https://mvgpt.nenuadrian.com), with a calculator, a folder of files, and "
-                    "subagents it hands work to. Each session has a folder of its own.")
+                    "subagents it hands work to. Each session has a separate folder.")
         # A folder per session, made when the page loads, along with the files table, and deleted when the session
-        # ends. Not the state's initial value: Gradio sets that in a load event of its own, which runs alongside
+        # ends. Not the state's initial value: Gradio sets that in a separate load event, which runs alongside
         # ours, so the table would read the state before it holds a folder.
         folder = gr.State(delete_callback=lambda f: f and shutil.rmtree(f, ignore_errors=True))
         with gr.Row():

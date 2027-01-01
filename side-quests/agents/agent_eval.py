@@ -17,12 +17,12 @@ SETS = ["math", "files", "files_new", "agent", "agent_new"]
 
 
 def all_runs(run):
-    # A run and its subagents' runs, each its own context.
+    # A run and its subagents' runs, each a separate context.
     return [run] + [r for _, _, sub in run.calls if sub is not None for r in all_runs(sub)]
 
 
 def attempt(agent_for, example, role=None):
-    """Runs one task in a folder of its own, with the files it starts with, and checks what it left: the files,
+    """Runs one task in a separate folder, with the files it starts with, and checks what it left: the files,
     all of them and nothing more, and the answer in the final sentence."""
     folder = tempfile.mkdtemp()
     try:

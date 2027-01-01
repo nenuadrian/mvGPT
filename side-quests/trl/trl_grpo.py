@@ -86,7 +86,7 @@ def main(rollouts, recipe):
         # where TRL would train in bfloat16 and recompute activations for the backward pass, to save memory.
         choices = dict(beta=0.05, loss_type="grpo", num_iterations=EPOCHS, bf16=False, gradient_checkpointing=False)
     else:
-        # TRL's own: no penalty, all the tokens of the batch averaged together, as DAPO does, and one pass.
+        # TRL's defaults: no penalty, all the tokens of the batch averaged together, as DAPO does, and one pass.
         choices = dict(beta=0.0, loss_type="dapo", num_iterations=1)
     per_rollout = STEPS * choices["num_iterations"]
     run_dir = os.path.join(CHECKPOINTS, "trl", recipe)

@@ -5,7 +5,7 @@ pretraining to reinforcement learning and serving. The code is meant to be read,
 language model works.
 
 This page has the commands, the rules of the codebase and its known pitfalls. The full guides are in
-[docs/](docs/index.md), and [CONTRIBUTING.md](CONTRIBUTING.md) says what helps and how to send a change.
+[docs/](docs/getting-started.md), and [CONTRIBUTING.md](CONTRIBUTING.md) says what helps and how to send a change.
 [skills/mvgpt/SKILL.md](skills/mvgpt/SKILL.md) is for helping a person who is new to try the model, train it or
 contribute.
 
@@ -91,9 +91,16 @@ python mvgpt/sample.py checkpoints/pretrain/model.pt "Once upon a time"
 ## Docs
 
 - The page in `docs/` that describes a behavior changes in the same pull request. A new page goes into the navigation in
-  `mkdocs.yml`, and into the list on `docs/index.md`.
-- The table of notebooks in the README, `docs/episodes.md` and `notebooks/` are written by a script outside of this
+  `mkdocs.yml`, with a `description` in its front matter for the list of pages on `docs/getting-started.md`.
+- The table of notebooks in the README, `docs/notebooks.md` and `notebooks/` are written by a script outside of this
   repository. Open an issue for a mistake in those.
+- The website, https://mvgpt.nenuadrian.com, is these docs with the pages of the episodes beside them. The content of
+  the home page is the front matter of `docs/index.md`, its layout is `docs/theme/overrides/home.html`, and the look is
+  `docs/assets/stylesheets/theme.css`, in a dark and a light palette. Look at a change to them in both, and at the width
+  of a phone.
+- The chat on the home page and on `docs/try.md` runs the model in the reader's browser, with
+  `docs/assets/javascripts/model.js` and the ONNX files on the Hugging Face Hub, and `chat.js` beside it draws it.
+- `docs/theme/diagrams.py` draws the diagrams, and a box that links to a page or heading that is gone fails the build.
 - Numbers in the docs are measured, and stand beside the command and the machine that gave them.
 
 ## Pull requests

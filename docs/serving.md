@@ -1,3 +1,7 @@
+---
+description: "The model behind a completions API in the style of OpenAI, with the waiting requests written together as a batch, measured under a crowd of players, in Docker, and beside vLLM."
+---
+
 # Serving many at once
 
 The [Gradio app](deploy.md) writes one story at a time, which is fine for a visitor trying the model.
@@ -36,14 +40,18 @@ extra field vLLM takes too. `finish_reason` is `stop` when the model wrote the e
 context window, and `max_tokens` is cut to the room left. At temperature 0, the model takes the
 likeliest token each time.
 
+Each request can also set `top_p` (the **Top p** slider in the app). After top k, a value of 0.9
+keeps just enough of the most likely tokens to account for 90% of the remaining probability.
+Use a number greater than 0 and at most 1. The default of 1 turns off this filter.
+
 | Status | Sent for |
 | --- | --- |
-| 400 | A body that isn't JSON, a prompt that is empty, too long or not a string, a temperature outside 0 to 2, or a `max_tokens` or `top_k` below 1 |
+| 400 | A body that isn't JSON, a prompt that is empty, too long or not a string, a temperature outside 0 to 2, a `top_p` outside (0, 1], or a `max_tokens` or `top_k` below 1 |
 | 413 | A request of more than 64 KB, or one that doesn't give its length |
 | 500 | An error in the model, which goes to the log. The server carries on with the next batch |
 
 `parse` checks a request before it joins a batch, since the requests in a batch share the model's step, and a value
-that raises there would fail them all. OpenAI's own Python client works with the server when pointed at it:
+that raises there would fail them all. OpenAI's Python client works with the server when pointed at it:
 
 ```python
 from openai import OpenAI
@@ -60,12 +68,14 @@ punctuation (`Sam ' s`), so the server joins its tokens with `detokenize`, as th
 
 ## How it's built
 
-Python's `ThreadingHTTPServer` gives each connection a thread of its own. The thread reads the
+Python's `ThreadingHTTPServer` gives each connection a separate thread. The thread reads the
 request, puts it on a queue and waits on an event. The model runs on one thread, which takes
 requests from the queue, writes them, and sets their events, and each connection's thread then
 sends its answer. The model never runs on two threads at once, and the connections never wait on
 each other's sockets. The server lets 128 connections wait to be accepted: with the default, 5, a
 crowd arriving at once gets some of its connections reset.
+
+<!-- diagram: serving -->
 
 ## Measured: one at a time
 
@@ -87,6 +97,17 @@ tokens a second whatever the crowd, so a player's wait grows with the queue in f
 | 4 | 682 | 584 ms | 590 ms |
 | 16 | 686 | 2,323 ms | 2,337 ms |
 | 64 | 671 | 9,370 ms | 9,603 ms |
+
+The wait follows from [Little's law](https://en.wikipedia.org/wiki/Little%27s_law). A client sends its next request when
+its story arrives, which keeps $N$ requests in the server for $N$ clients. The server finishes $X / L$ requests a second,
+where $X$ is the tokens it writes a second and $L$ = 100 is the tokens of a request. The mean wait $W$ is the one divided by
+the other.
+
+$$
+W = \frac{N L}{X}
+$$
+
+For 64 clients that is 64 × 100 / 671 = 9.5 s, against the 9.4 s of the median.
 
 ## Batching
 
@@ -110,10 +131,10 @@ column. Two things keep the padding from changing what's written:
 
 - **The attention mask**, a 1 for each token and a 0 for each pad, tells attention to leave the pads
   out, so no token attends to one.
-- **The positions**, `mask.cumsum(1) - 1`, count each row's own tokens, not the pads in front of
+- **The positions**, `mask.cumsum(1) - 1`, count each row's tokens, not the pads in front of
   them, so a prompt's first token is at position 0 however much padding it has.
 
-Each request keeps its own temperature, as a column of them that divides the logits, and its own
+Each request keeps a separate temperature, as a column of them that divides the logits, and a separate
 top k: its k-th largest logit, read from the largest k in the batch. A request that's finished, at
 the end of text or at its `max_tokens`, keeps its row until the whole batch is done, and what the
 row writes is dropped. [`tests/test_server.py`](https://github.com/nenuadrian/mvGPT/blob/main/tests/test_server.py)
@@ -128,6 +149,10 @@ On the same CPU, with batches of up to 16 and up to 64:
 | 4 | 682 tokens/s, 584 ms | 1,047 tokens/s, 381 ms | 1,053 tokens/s, 381 ms |
 | 16 | 686 tokens/s, 2,323 ms | 2,977 tokens/s, 522 ms | 2,974 tokens/s, 520 ms |
 | 64 | 671 tokens/s, 9,370 ms | 3,085 tokens/s, 2,040 ms | 3,511 tokens/s, 1,942 ms |
+
+The law holds for batches as well, since it leaves open how the server orders its work. 64 clients at 3,085 tokens a second
+wait 64 × 100 / 3,085 = 2.1 s, against 2.0 s measured. Once the batches of 16 are full, $X$ stays about the same,
+which has 64 clients wait four times as long as 16.
 
 The times are median waits. A lone player waits about 13 ms more, the 5 ms wait and a batch's extra
 work, and 16 players wait less than a quarter as long. Without the wait, in batches of 64, 4 clients

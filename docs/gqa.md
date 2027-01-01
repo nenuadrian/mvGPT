@@ -1,3 +1,7 @@
+---
+description: "Query heads that share their keys and values in groups, for a smaller KV cache and smaller projections, checked against multi-head attention."
+---
+
 # Grouped-query attention
 
 The [KV cache](kv-cache.md) keeps, for each token written so far, a key and a value in each head of
@@ -22,25 +26,18 @@ with multi-head attention, by averaging the key and value heads of each group an
 another 5% of the original steps: its largest T5 with 8 groups scored close to the multi-head model,
 at close to the multi-query model's speed.
 
-Head $h$ attends with its own queries, and the keys and values of its group's head $j$:
+Head $h$ attends with separate queries, and the keys and values of its group's head $j$:
 
 $$
 \text{head}_h = \text{softmax}\left(\frac{Q_h K_j^\top}{\sqrt{d_k}}\right) V_j,
 \qquad j = \left\lfloor \frac{h}{H / G} \right\rfloor
 $$
 
-As each head keeps its own queries, it scores the shared keys in its own way, and takes its own mix
-of the shared values. With mvGPT's 6 heads and 2 key and value heads, groups of 3:
+As each head keeps its queries, it scores the shared keys differently, and takes a different mix
+of the shared values. The diagram has mvGPT's 6 query heads with 6, 2 and 1 key and value heads, where 2 of them make
+groups of 3.
 
-```mermaid
-flowchart LR
-  q0[query 0] --> kv0[key, value 0]
-  q1[query 1] --> kv0
-  q2[query 2] --> kv0
-  q3[query 3] --> kv1[key, value 1]
-  q4[query 4] --> kv1
-  q5[query 5] --> kv1
-```
+<!-- diagram: heads -->
 
 [Llama 2](https://arxiv.org/abs/2307.09288) uses GQA in its 34B and 70B models. Its appendix compares
 the three at 30B parameters, with the feed-forward layers widened to keep the parameter count: GQA
@@ -78,7 +75,7 @@ repeat inside. Repeating by hand keeps the functions `GPT.attend_with` takes wor
 [flash attention](flash-attention.md)'s Triton kernel and `attention_by_hand`, as they expect as many
 key and value heads as query heads. The repeated keys and values are a full-size copy, made for one
 block's attention, while the cache holds the smaller tensors: in this code, GQA saves memory, and
-attention itself still reads as many keys and values as before.
+attention still reads as many keys and values as before.
 
 `kv_cache_bytes(config, tokens)` in `mvgpt/model.py` works out the cache's size from the config, and
 `evaluate/summary.py` prints it, per token and for a full window:
@@ -119,8 +116,8 @@ With `--modern`, which has no biases, and the cache in float32:
 | 1, multi-query | 384 × 64 = 24,576 | 1,474,560 | 3,072 bytes | 0.79 MB | 13 MB |
 
 A token's cache is 2 (a key and a value) × 6 blocks × the key and value heads × 64 × 4 bytes, and each
-story in a batch has its own. The query and output projections keep their 384 × 384, as there are
-still six query heads, each with its own queries and its own output. The papers above widen the MLP to
+story in a batch has a separate cache. The query and output projections keep their 384 × 384, as there are
+still six query heads, each with separate queries and a separate output. The papers above widen the MLP to
 give the weights back, so that the models they compare have about as many parameters; mvGPT doesn't.
 
 No model here is trained with GQA, so these numbers are sizes, worked out from the config, and say

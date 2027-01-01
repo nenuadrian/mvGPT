@@ -1,3 +1,7 @@
+---
+description: "FineWeb-Edu with separate merges, a night on one rented GPU with gradient accumulation and resuming, and the model on HellaSwag beside GPT-2 small."
+---
+
 # Pretraining on the web
 
 The models so far learned from TinyStories, short stories written with the words a three-year-old
@@ -15,12 +19,13 @@ of FineWeb.
 `mvgpt/data.py --web N` downloads N of the 14 files of FineWeb-Edu's 10-billion-token sample, about 2 GB
 each, and the last file, whose first 10,000 pages are held out and never trained on.
 
-- **Merges of their own.** 32,510 merges are learned from the first 256 MB of the first file, by
+- **Separate merges.** 32,510 merges are learned from the first 256 MB of the first file, by
   the [C++ trainer](bpe.md), for a vocabulary of 32,768: 256 bytes, the merges, padding and end of
   text. The ids still fit in 16 bits. They're saved as `web-merges.txt`, next to the stories'
   `merges.txt`.
-- **Encoded on every core**, a piece of about 32 MB per process, with each page followed by end of
-  text. A process gets a fresh tokenizer after 4 pieces, as the encoder caches each chunk it sees.
+- **Encoded on every core**, in pieces of about 32 MB, one piece per thread, with each page followed
+  by end of text. The threads share one tokenizer, as each call to the C++ encoder has its own cache
+  of at most 65,536 chunks.
 
 On the first two million characters of the held-out pages:
 

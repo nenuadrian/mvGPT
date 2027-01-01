@@ -12,20 +12,20 @@ from mvgpt.model import KVCache
 from tools import calculate
 
 # One model, four roles. A role is a line at the top of the prompt, with the tools it may call: the agent
-# delegates to the other three, each of which works in a context of its own and hands back its answer.
+# delegates to the other three, each of which works in a separate context and hands back its answer.
 ROLES = {
     "agent": ["ask math", "ask files", "ask graph", "write", "list"],
     "math": ["calc"],
     "files": ["read", "write", "list", "calc"],
     "graph": ["cypher"],
 }
-MAX_DEPTH = 1  # a subagent can't ask for subagents of its own
+MAX_DEPTH = 1  # a subagent can't ask for subagents
 MAX_CALLS = 10  # per context: a model that loops gets stopped
 LONGEST_SUM = 1000  # characters in a call to the calculator, for adding up files
 # A file name is a short word with .txt, in the session's folder: no slashes, so no way out of it.
 NAME = re.compile(r"[a-z0-9_-]{1,24}\.txt")
 MAX_FILES, MAX_SIZE = 20, 400
-# A number on its own, not one inside a word or a file name like week1.txt.
+# A number alone, not one inside a word or a file name like week1.txt.
 NUMBER = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?!\w)")
 
 

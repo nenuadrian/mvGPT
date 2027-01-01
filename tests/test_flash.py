@@ -34,7 +34,7 @@ def pytorch(q, k, v):
 @pytest.mark.parametrize("T", LENGTHS)
 def test_matches_pytorch(T, dtype):
     # Against PyTorch's attention in float64, ours may be off by rounding, but by no more than twice as
-    # much as PyTorch's own attention is in the same precision: the test FlashAttention's authors use.
+    # much as PyTorch's attention is in the same precision: the test FlashAttention's authors use.
     q, k, v, grad = qkv(T, dtype)
     exact = attend(pytorch, *(x.detach().double().requires_grad_() for x in (q, k, v)), grad.double())
     theirs = attend(pytorch, q, k, v, grad)

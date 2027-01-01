@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+from mvgpt.sampling import filter_top_p
 from mvgpt.tokenizer import detokenize
 
 REPO = os.environ.get("MVGPT_REPO", "nenuadrian/mvGPT")
@@ -26,6 +27,7 @@ class Request:
     max_tokens: int
     temperature: float
     top_k: int
+    top_p: float = 1.0
     # Filled in by the model's thread, which sets done when they're ready.
     tokens: list = field(default_factory=list)
     finish_reason: str = "length"
@@ -42,16 +44,19 @@ def write(model, batch, pad_id, eos_id):
     mask = torch.tensor([[0] * (width - len(r.ids)) + [1] * len(r.ids) for r in batch])
     temperature = torch.tensor([[r.temperature] for r in batch])
     top_k = torch.tensor([[r.top_k] for r in batch])
+    top_p = torch.tensor([[r.top_p] for r in batch]) if any(r.top_p < 1 for r in batch) else None
     past, writing = None, list(batch)
     for _ in range(max(r.max_tokens for r in batch)):
-        # A row's positions count its own tokens, not the padding in front of them.
+        # A row's positions count its tokens, not the padding in front of them.
         positions = (mask.cumsum(1) - 1).clamp(min=0)[:, -x.size(1):]
         out = model(x, attention_mask=mask, position_ids=positions, past_key_values=past, use_cache=True)
         past = out.past_key_values
         logits = out.logits[:, -1] / temperature
-        # Each row keeps its own top k: its k-th largest logit, among the largest k of the batch.
+        # Each row keeps its top k: its k-th largest logit, among the largest k of the batch.
         kth = torch.topk(logits, int(top_k.max())).values.gather(1, top_k - 1)
         logits[logits < kth] = -float("inf")
+        if top_p is not None:
+            logits = filter_top_p(logits, top_p)
         x = torch.multinomial(torch.softmax(logits, dim=-1), 1)
         mask = torch.cat([mask, torch.ones_like(x)], dim=1)
         for r, token in zip(batch, x[:, 0].tolist()):
@@ -109,6 +114,9 @@ def parse(data, tokenizer, context, vocabulary):
         raise ValueError("temperature has to be a number from 0 to 2")
     if not isinstance(top_k, int) or top_k < 1:
         raise ValueError("top_k has to be a whole number from 1")
+    top_p = body.get("top_p", 1.0)
+    if type(top_p) not in (float, int) or not 0 < top_p <= 1:
+        raise ValueError("top_p has to be greater than 0 and at most 1")
     if temperature < 0.01:
         # We can't divide by 0. The likeliest token alone is what the temperature comes down to there.
         temperature, top_k = 1.0, 1
@@ -117,7 +125,7 @@ def parse(data, tokenizer, context, vocabulary):
     room = context - len(ids)
     if not ids or room < 1:
         raise ValueError(f"the prompt is {len(ids)} tokens, and has to be from 1 to {context - 1}")
-    return Request(ids, min(max_tokens, room), temperature, min(top_k, vocabulary))
+    return Request(ids, min(max_tokens, room), temperature, min(top_k, vocabulary), top_p=top_p)
 
 
 class Server(ThreadingHTTPServer):
@@ -178,7 +186,7 @@ def main():
 
     tokenizer = AutoTokenizer.from_pretrained(REPO, revision=REVISION)
     model = AutoModelForCausalLM.from_pretrained(REPO, revision=REVISION).eval()
-    # Requests wait here for the model, which runs on a thread of its own.
+    # Requests wait here for the model, which runs on a separate thread.
     requests = queue.Queue()
     threading.Thread(target=serve, args=(model, tokenizer, requests, args.batch, args.wait / 1000), daemon=True).start()
     # In Docker, the server has to listen on all interfaces for a published port to reach it.

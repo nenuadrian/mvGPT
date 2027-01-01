@@ -1,3 +1,7 @@
+---
+description: "Byte-pair encoding from the 256 bytes up, with its chunks, merges and encoder in C++ as a Python module, checked and timed against the same algorithm in plain Python."
+---
+
 # A BPE tokenizer, in C++
 
 mvGPT's first tokenizer splits text into words and runs of punctuation, and keeps the 10,000 most

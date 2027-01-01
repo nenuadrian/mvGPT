@@ -201,11 +201,11 @@ def describe(model, tokenizer):
                         "tied to the token embeddings.")
     if isinstance(tokenizer, BPETokenizer):
         vocabulary = (f"Its vocabulary is {len(tokenizer):,} tokens: the 256 bytes, {len(tokenizer.merges):,} merges "
-                      "learned by its own byte-level BPE tokenizer, written in C++, then padding and end of text, "
+                      "learned by its byte-level BPE tokenizer, written in C++, then padding and end of text, "
                       "saved here as a `tokenizer.json`.")
         limitations = "- Any text can be encoded, and decoding gives it back as it was."
     else:
-        vocabulary = ("Its vocabulary is 10,000 words and runs of punctuation, from its own word-level tokenizer, "
+        vocabulary = ("Its vocabulary is 10,000 words and runs of punctuation, from its word-level tokenizer, "
                       "written here as a `tokenizer.json`.")
         limitations = ("- A word outside its vocabulary becomes `[UNK]`.\n"
                        "- The tokenizer drops whitespace, so `tokenizer.decode` puts spaces around some punctuation, "

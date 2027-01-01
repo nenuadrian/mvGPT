@@ -1,3 +1,7 @@
+---
+description: "The memory, time, threads and long chunks of the C++ tokenizer measured on web pages, then fixed with an LRU cache, bytes to NumPy, the GIL let go and a heap, with a data race found on the way."
+---
+
 # The tokenizer, measured and fixed
 
 [Episode 11](bpe.md)'s C++ BPE tokenizer, as [episode 19](web.md) runs it over FineWeb-Edu, measured with
@@ -23,7 +27,7 @@ python -m pytest tests/test_bpe.py
 
 **Memory.** The process's peak (`ru_maxrss`) climbs with each piece, with one tokenizer or a new one for each piece,
 and even when the pieces are decoded and nothing else. What malloc holds (`bpe.allocated()`: `malloc_zone_statistics`
-on macOS, `mallinfo2` on Linux) shows the cache's own growth, which is much smaller:
+on macOS, `mallinfo2` on Linux) shows the cache's growth, which is much smaller:
 
 | After 6 pieces | Process peak | Malloc holds |
 | --- | --- | --- |
@@ -73,7 +77,7 @@ sharing one tokenizer then crashed it, and `tsan.sh`, which builds the module wi
 ThreadSanitizer's runtime into Python, reported the race: `LruCache::Find` reading the cache's map while
 `LruCache::Add` grew it on another thread.
 
-**A cache per call.** `Encode` makes its own `LruCache` and is `const`, so threads share the encoder and nothing they
+**A cache per call.** `Encode` makes a separate `LruCache` and is `const`, so threads share the encoder and nothing they
 write. `mvgpt/data.py` encodes on a `ThreadPoolExecutor` of a thread per core sharing one tokenizer, with `in_order` keeping
 two pieces per thread read ahead, instead of processes replaced every four pieces.
 

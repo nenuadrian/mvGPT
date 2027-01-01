@@ -43,7 +43,7 @@ def main():
     parser.add_argument("--batch", type=int, default=48, help="sequences per GPU per step")
     parser.add_argument("--dropout", type=float, default=0.0)
     parser.add_argument("--full", action="store_true", help="all of TinyStories: python mvgpt/data.py --full")
-    parser.add_argument("--web", action="store_true", help="FineWeb-Edu, with its own merges: python mvgpt/data.py --web N")
+    parser.add_argument("--web", action="store_true", help="FineWeb-Edu, with its merges: python mvgpt/data.py --web N")
     parser.add_argument("--accum", type=int, default=1, help="batches whose gradients add up to each step")
     parser.add_argument("--resume", action="store_true", help="carry on from the run's last checkpoint")
     parser.add_argument("--steps", type=int, help="this many steps instead of minutes, the schedule following them")
@@ -96,7 +96,7 @@ def main():
     model = DDP(torch.compile(raw) if args.compile else raw,
                 device_ids=[int(device.split(":")[1])] if device.startswith("cuda") else None)
     train = "train-web.bin" if args.web else "train-full-bpe.bin" if args.full else "train-bpe.bin"
-    # The held-out stories are the ones the laptop's models were measured on; the web has pages of its own.
+    # The held-out stories are the ones the laptop's models were measured on; the web has separate pages.
     valid = "valid-web.bin" if args.web else "valid-bpe.bin"
     splits = {"train": np.memmap(os.path.join(DATA_DIR, train), dtype=np.uint16, mode="r"),
               "valid": np.memmap(os.path.join(DATA_DIR, valid), dtype=np.uint16, mode="r")}

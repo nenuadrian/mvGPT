@@ -1,0 +1,16 @@
+{#- The page for an address that isn't there. -#}
+{% extends "main.html" %}
+
+{% block htmltitle %}<title>Page not found | {{ config.site_name }}</title>{% endblock %}
+
+{% block site_nav %}{% endblock %}
+
+{% block content %}
+  <div class="docs-essay">
+    <h1>There's no page here</h1>
+    <p>
+      It may have moved. The search in the bar looks through the docs, <a href="{{ config.extra.website }}episodes/">the
+      episodes</a> are on a page by topic, and <a href="{{ "getting-started/" | url }}">Getting started</a> lists the docs.
+    </p>
+  </div>
+{% endblock %}

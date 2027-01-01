@@ -1,3 +1,7 @@
+---
+description: "Attention written out to keep its weights, the logit lens, a page to look at the 144 heads with, and heads turned off to test what they do."
+---
+
 # Inside the model
 
 The [agent's graph role](graph-agent.md) copies a name from its task into a Cypher query, and
@@ -14,8 +18,9 @@ python side-quests/agents/interpret.py checkpoints/graph-agent/model.pt heads   
 
 ## Attention, written out
 
-A head's weights are $A = \text{softmax}(QK^\top / \sqrt{64} + M)$, a row per token, each row's
-weights zero or more and adding up to one over the tokens before it and its own place.
+A head's weights are $A = \text{softmax}(QK^\top / \sqrt{d_k} + M)$, with $d_k = 64$ and a mask $M$ that is $-\infty$ for
+later tokens and 0 for the rest. $A$ has a row per token, each row's weights zero or more and adding up to one over the
+tokens before it and its place.
 `F.scaled_dot_product_attention` doesn't hand them back, so with `CausalSelfAttention.keep` on,
 attention is written out as [episode 13](flash-attention.md)'s `attention_by_hand` does, and the
 weights are kept. `interpret.attention` returns them for each layer and head: layers, heads, tokens,

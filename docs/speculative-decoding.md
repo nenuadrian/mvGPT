@@ -1,3 +1,7 @@
+---
+description: "What a pass costs by its tokens, the guesses of a draft checked in the pass that writes a token, prompt lookup and a small draft model, timed on the tasks of the agent."
+---
+
 # Speculative decoding
 
 The [agent](graph-agent.md) writes a token per forward pass. At batch 1 on a GPU, a pass costs about
@@ -5,7 +9,7 @@ the same for a few tokens as for one, as with a model this small, most of its ti
 operations. Speculative
 decoding ([Leviathan, Kalman and Matias, 2023](https://arxiv.org/abs/2211.17192); [Chen et al.,
 2023](https://arxiv.org/abs/2302.01318)) uses that: a cheap draft guesses the next few tokens, and the
-model checks them all in the pass that writes its own. With greedy decoding, the text is the one the
+model checks them all in the pass that writes its next one. With greedy decoding, the text is the one the
 model writes a token at a time, in fewer passes.
 
 ```bash
@@ -34,12 +38,21 @@ python side-quests/agents/speculative_bench.py checkpoints/graph-agent/model.pt
 
 ## Guesses, checked in one pass
 
-`speculative.passes` decodes a pass at a time, greedily unless it's given a temperature. Each pass takes the model's own next token,
-from the logits of the pass before, and the draft's guesses at the tokens after it, through the model
+`speculative.passes` decodes a pass at a time, greedily unless it's given a temperature. Each pass takes
+the model's next token, from the logits of the pass before, and the draft's guesses at the tokens after it, through the model
 together. The argmax at each position is the token the model writes after it, so a guess is kept
-while it's that token: the first if it's what the model writes after its own, the second if it's what
+while it's that token: the first if it's what the model writes after its token, the second if it's what
 it writes after the first, and so on. The guesses it didn't keep come off the KV cache
 (`KVCache.trim`), and the logits after the last one kept give the next pass its token.
+
+In a formula, $c$ is the text up to the model's token, $g_1, \dots, g_k$ are the guesses after it and $n$ is the number
+kept.
+
+$$
+n = \max \big\{ m \le k : g_i = \arg\max_x\, p(x \mid c, g_1, \dots, g_{i-1}) \text{ for all } i \le m \big\}
+$$
+
+The pass writes $1 + n$ tokens, its token and the guesses kept.
 
 Two drafts:
 
@@ -49,8 +62,8 @@ Two drafts:
   and a name in quotes starts without its space, so it's a different token from the task's.
 - **A draft model** (`draft_sft.py`): a GPT of 4 layers of 384 channels (19.7M parameters, against the
   agent's 110M), with the agent's tokenizer, trained from scratch for 30 minutes on episode 25's
-  training set, the prompts and the tools' results masked out of the loss. It keeps a KV cache of its
-  own, and drops what the model turned down.
+  training set, the prompts and the tools' results masked out of the loss. It keeps a separate KV
+  cache, and drops what the model turned down.
 
 ```bash
 python side-quests/agents/draft_sft.py 30   # needs data/graph-agent/train.jsonl, from graph_agent_data.py
@@ -79,8 +92,8 @@ the template.
 
 ## With a temperature
 
-With `--temperature`, the model draws its tokens, and the rule of the two papers keeps the text's distribution the
-model's own. Take a position where the model draws from p and the draft from q. A guess x is kept with probability
+With `--temperature`, the model draws its tokens, and the rule of the two papers gives the text the same
+distribution as the model's samples. Take a position where the model draws from p and the draft from q. A guess x is kept with probability
 min(1, p(x) / q(x)): always, if the model writes it at least as often as the draft does, and in that proportion if not.
 At the first guess turned down, the next token is drawn from max(0, p - q), scaled to add up to 1, which is the part
 of p that the kept guesses don't cover. The two add up to p:

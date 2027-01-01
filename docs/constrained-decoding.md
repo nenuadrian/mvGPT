@@ -1,3 +1,7 @@
+---
+description: "The names in a query kept to a list by a mask on the logits, with two tries walked a byte at a time, and both ways of choosing the list measured."
+---
+
 # Constrained decoding
 
 [The agent's graph role](graph-agent.md) copies names from its task into a Cypher query, and some
@@ -38,7 +42,7 @@ end inside a character: é is two bytes.
 
 The constraint is on inside a query's `{name: '` (or `{name: "`) and off once the quote is closed.
 `Agent(..., constrain=)` takes a function from a context's role and task to a constraint, so a graph
-subagent gets one for its own task, and the agent and the other roles write freely.
+subagent gets one for its task, and the agent and the other roles write freely.
 
 ## Two lists
 

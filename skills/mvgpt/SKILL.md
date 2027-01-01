@@ -1,6 +1,6 @@
 ---
 name: mvgpt
-description: Try mvGPT, train a small GPT on your own machine, or change the code and send a pull request. Use when someone wants to run, train, fine-tune, learn from or contribute to mvGPT, the minimum viable GPT in PyTorch at github.com/nenuadrian/mvGPT.
+description: Try mvGPT, train a small GPT on your machine, or change the code and send a pull request. Use when someone wants to run, train, fine-tune, learn from or contribute to mvGPT, the minimum viable GPT in PyTorch at github.com/nenuadrian/mvGPT.
 ---
 
 # mvGPT
@@ -54,13 +54,13 @@ The table in the [README](../../README.md#each-episode-in-colab) opens them.
    [AGENTS.md](../../AGENTS.md#set-up-test-and-check). It takes Python 3.12, 3.13 or 3.14, since ONNX Runtime has no
    build for 3.15 yet.
 3. Run `python evaluate/summary.py` and the tests, to know that the setup works before the download.
-4. Follow [Run it](../../docs/index.md#run-it) from `python mvgpt/data.py` on. It prepares the data, pretrains for ten
+4. Follow [Run it](../../docs/getting-started.md#run-it) from `python mvgpt/data.py` on. It prepares the data, pretrains for ten
    minutes, writes a story, and then fine-tunes the model on instructions. Keep the names of the folders as they are,
    because the fine-tuning loads the model from `checkpoints/pretrain/`.
 5. Show the person the samples and the loss during the run, with [TensorBoard](../../docs/tracking.md) or from the
    output. It worked if the validation loss fell and `mvgpt/sample.py` writes a story in English.
 
-To explain a part, read its page in [the docs](../../docs/index.md) and its code with the person, in place of an
+To explain a part, read its page in [the docs](../../docs/getting-started.md#pages-by-topic) and its code with the person, in place of an
 answer from memory. The code differs from other GPTs in places.
 
 ## Contribute

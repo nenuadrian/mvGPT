@@ -1,192 +1,133 @@
-# mvGPT
+---
+template: home.html
+title: mvGPT, a small GPT built from scratch in PyTorch
+description: Learn how a language model works, from the ground up, in a small GPT written from scratch in PyTorch and taken from pretraining to reinforcement learning and serving.
+hide:
+  - navigation
+  - toc
+# The words in the middle take the colors of the name.
+pitch: ["Understand language models", "from the ground up", ", without skipping on debugging, profiling and deployment."]
+badges:
+  - label: Tests
+    image: https://img.shields.io/github/actions/workflow/status/nenuadrian/mvGPT/tests.yml?branch=main&label=tests&labelColor=15181c&style=flat-square
+    url: https://github.com/nenuadrian/mvGPT/actions/workflows/tests.yml
+  - label: Discord
+    image: https://img.shields.io/badge/join%20the%20chat-5865F2?logo=discord&logoColor=white&label=Discord&labelColor=15181c&style=flat-square
+    url: https://discord.gg/VYERpfXXru
+  - label: The trained models on Hugging Face
+    image: https://img.shields.io/badge/trained%20models-FFD21E?logo=huggingface&label=Hugging%20Face&labelColor=15181c&style=flat-square
+    url: https://huggingface.co/nenuadrian/mvGPT
+  - label: GitHub stars
+    image: https://img.shields.io/github/stars/nenuadrian/mvGPT?logo=github&label=stars&labelColor=15181c&color=a8e6ed&style=flat-square
+    url: https://github.com/nenuadrian/mvGPT
+actions:
+  - label: Try it in your browser
+    page: try.md
+  - label: Get started
+    page: getting-started.md
+  - label: Watch the series
+    url: https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A
+# The panel under the buttons, a tab for each way to start, with a line to copy or an address to open.
+start:
+  - name: Agent
+    copy: Set up mvGPT with me from https://github.com/nenuadrian/mvGPT and read skills/mvgpt/SKILL.md first.
+    note: A coding agent that gets this helps you try the model, train one or contribute.
+    more: { label: What it follows, page: getting-started.md, anchor: with-a-coding-agent }
+  - name: Browser
+    open: https://mvgpt.nenuadrian.com/try/
+    note: The model writes children's stories on your machine, after a download of about 15 MB.
+    more: { label: How it runs there, page: deploy.md, anchor: in-the-browser-with-transformersjs }
+  - name: Source
+    copy: git clone https://github.com/nenuadrian/mvGPT
+    note: It trains in minutes on a Mac with Apple silicon or an NVIDIA GPU.
+    more: { label: Run it, page: getting-started.md, anchor: run-it }
+  - name: Docker
+    copy: docker run --rm -p 7860:7860 ghcr.io/nenuadrian/mvgpt/app
+    note: The web app, on port 7860 of your machine.
+    more: { label: "On a server, with Docker", page: deploy.md, anchor: on-a-server-with-docker }
+# The stories the chat opens on, which the two models wrote, unedited.
+saved:
+  sft:
+    text: "A dog makes a new friend at the park."
+    story: "Once there was a dog who lived in the park. The dog loved to play on the swings and slide. One day, the dog went to the park. The dog saw a new friend on the slide. The dog wanted to play with the dog. The dog went to the dog and said, \"Hi, dog! Hello! My name is Max.\" The dog was happy to be. They played together and had lots of fun. The dog used his own paws to swing the slide. The dog was happy to talk to the dog. They played on the slide and had a lot of fun together."
+    tokens: 123
+  big:
+    text: "Once upon a time, a little fox"
+    story: " named Hoppy lived in a big forest. Hoppy loved to hop around and play with his friends. One day, while he was hopping, he met a big bear named Benny.\nBenny said, \"Hi, Hoppy! I am envious of your hopping moves. Can you teach me how to hop like you?\" Hoppy smiled and said, \"Yes, Benny! I would love to teach you how to hop like me.\"\nHoppy and Benny spent the day hopping and playing together. They had so much fun and became the best of friends. From that day on, they hopped and played together in the big forest every day."
+    tokens: 128
+# Frames of the episodes, in docs/assets/screens, which scripts/screens.py in the series' repository takes.
+screens:
+  - { image: king-penguin, episode: ep028-attention, caption: "The attention heads as the model copies King Penguin into a query, above the guess of each layer" }
+  - { image: agent-graph, episode: ep025-graph-agent, caption: "The agent asks a graph database for two weights and a calculator for the difference" }
+  - { image: model-explorer, episode: ep006-profiling, caption: "The operations of the MLP in Model Explorer, with the erf of GELU picked out" }
+  - { image: red-fox, episode: ep024-knowledge-graph, caption: "The path from the red fox up to the mammals, in the graph that the model asks in Cypher" }
+  - { image: in-the-browser, episode: ep005-deploy, caption: "A story that the model wrote in a browser tab, 127 tokens in 0.4 seconds" }
+  - { image: okapi, episode: ep028-attention, caption: "The same heads on the okapi, whose name the model copies wrong" }
+  - { image: samples, episode: ep003-sft, caption: "The stories that a fine-tuning run wrote along the way, in TensorBoard" }
+  - { image: subagents, episode: ep021-agent, caption: "The agent hands three files to subagents, and their sum to another" }
+  - { image: milliseconds, episode: ep006-profiling, caption: "The time that the operations of the model take, drawn on its graph" }
+  - { image: pangolins, episode: ep024-knowledge-graph, caption: "The critically endangered pangolins, found with a Cypher query" }
+  - { image: web-app, episode: ep005-deploy, caption: "The web app made with Gradio, with a story about a rabbit, a carrot and sharing" }
+  - { image: loss, episode: ep003-sft, caption: "The loss of a fine-tuning run, on the training batches and in validation" }
+paths:
+  - title: I want to try it
+    summary: Ask the model for a story, in your browser or on your machine.
+    links:
+      - label: Talk to it in your browser
+        page: try.md
+      - label: Open a notebook in Colab
+        page: notebooks.md
+      - label: Load it from Hugging Face
+        page: deploy.md
+        anchor: the-hugging-face-format
+      - label: Run the web app
+        page: deploy.md
+        anchor: a-web-app-with-gradio
+  - title: I want to understand it
+    summary: Follow a prompt through the layers, and see what they learn.
+    links:
+      - label: Read the architecture
+        page: architecture.md
+      - label: Look inside its attention heads
+        page: attention.md
+      - label: Check a training step by hand
+        page: pdb.md
+      - label: See how a tokenizer works
+        page: bpe.md
+  - title: I want to train one
+    summary: Take a model from random weights to stories in ten minutes.
+    links:
+      - label: Get started
+        page: getting-started.md
+        anchor: run-it
+      - label: Pretrain it
+        page: pretraining.md
+      - label: Teach it to follow instructions
+        page: sft.md
+      - label: Train on several GPUs
+        page: distributed.md
+  - title: I want to contribute
+    summary: Pick a task, change the code and run the tests that CI runs.
+    links:
+      - label: How to contribute
+        url: https://github.com/nenuadrian/mvGPT/blob/main/CONTRIBUTING.md
+      - label: Tasks for a start
+        url: https://github.com/nenuadrian/mvGPT/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
+      - label: Add a side quest
+        page: side-quests.md
+      - label: Ask on Discord
+        url: https://discord.gg/VYERpfXXru
+diagram: pipeline
+# The website puts its newest three in their place (compose.py in nenuadrian/mvgpt-site).
+episodes:
+  - id: ep036-pdb
+    title: Checking a GPT's math from inside the training loop with pdb
+  - id: ep035-mojo
+    title: Our GPT's own GPU kernels in Mojo on a Mac
+  - id: ep034-tokenizer
+    title: Measuring and fixing our C++ BPE tokenizer
+---
 
-**Minimum Viable GPT** is a small decoder-only transformer, written from scratch in PyTorch, that you
-can read from one end to the other. It has about 14.6 million parameters, and it's trained on
-[TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories), a dataset of short children's
-stories, so it learns to write believable English in minutes on a laptop.
-
-It's the code of the YouTube series [Minimum Viable GPT](https://mvgpt.nenuadrian.com), which builds
-it one tagged step at a time and then takes it through the training pipeline of a language model.
-Each episode adds a page here. The episodes that step off the pipeline keep their code in `side-quests/`, and
-[Side quests](side-quests.md) lists them.
-
-Questions and ideas are welcome on [Discord](https://discord.gg/VYERpfXXru).
-
-## The model at a glance
-
-| Property | Value |
-| --- | --- |
-| Parameters | 14,585,856 |
-| Vocabulary | 10,000 tokens |
-| Context window | 256 tokens |
-| Transformer blocks | 6 |
-| Attention heads | 6 per block, 64 dimensions each |
-| Embedding size | 384 |
-| MLP hidden size | 1,536 (4 x 384) |
-| Activation | GELU |
-| Normalisation | LayerNorm before each sublayer (pre-norm) |
-| Positions | Learned embeddings |
-| Output head | Tied to the token embeddings |
-
-All of these come from one dataclass, `GPTConfig`, in
-[`mvgpt/model.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/model.py). A trained model only loads
-into a GPT built with the config it was trained with, since the config fixes every tensor's shape.
-
-## On the Hugging Face Hub
-
-| Model | What it has |
-| --- | --- |
-| [mvGPT](https://huggingface.co/nenuadrian/mvGPT) | The model in the format of transformers and for the browser, with a tag per episode that changed it ([Sharing and serving](deploy.md)) |
-| [mvGPT-checkpoints](https://huggingface.co/nenuadrian/mvGPT-checkpoints) | The checkpoints of the episodes, which the notebooks load |
-| [nanoMMO-storyteller](https://huggingface.co/nenuadrian/nanoMMO-storyteller) | mvGPT's 110M model of web text, trained further to write tales for the MMORPG [nanoMMO](https://nanommo.github.io) |
-
-## With a coding agent
-
-An agent such as Claude Code or Codex can take you through the setup. Give it the prompt below, and it asks if you want
-to try the model, train it or contribute, then follows
-[`skills/mvgpt/SKILL.md`](https://github.com/nenuadrian/mvGPT/blob/main/skills/mvgpt/SKILL.md).
-
-```text
-Set up mvGPT with me from https://github.com/nenuadrian/mvGPT
-and read skills/mvgpt/SKILL.md first.
-```
-
-## Run it
-
-```bash
-git clone https://github.com/nenuadrian/mvGPT
-cd mvGPT
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-pip install -e .  # mvgpt as a package, for the scripts and tests, with the C++ tokenizer
-
-python evaluate/summary.py
-python mvgpt/data.py
-python train/pretrain.py 10
-python mvgpt/sample.py checkpoints/pretrain/model.pt "Once upon a time"
-python train/sft.py 10
-python mvgpt/sample.py checkpoints/sft/model.pt "Words: dog, ball, happy. Story:"
-tensorboard --logdir runs
-```
-
-`evaluate/summary.py` builds the model and prints it the way PyTorch sees it: the modules, the parameters
-by layer, the shape of the data after each layer, and a few tokens generated before any training.
-`mvgpt/data.py` downloads TinyStories and tokenizes it, `train/pretrain.py` trains the model for ten minutes, and
-`mvgpt/sample.py` writes stories with it. `train/sft.py` then fine-tunes it to write the story an instruction asks for.
-Both training runs log to TensorBoard, under `runs/`.
-
-## Pages, by topic
-
-The sidebar has the same groups. [Episodes](episodes.md) lists the pages in the order the episodes added them,
-with each video and notebook.
-
-### Start here
-
-- [Architecture](architecture.md): the transformer, layer by layer, with the data flow and where
-  the parameters are.
-- [Pretraining](pretraining.md): the tokenizer, the data, next-token prediction and the training
-  loop, sampling, and how we measure a model.
-- [Watching training](tracking.md): the runs in TensorBoard, and reading their logs in Python to
-  plot them with matplotlib.
-- [Checking training with pdb](pdb.md): pretraining stopped in Python's debugger, and a training step checked by
-  hand from its prompt, from the batch, attention and the loss to the clip, the learning rate, AdamW and autograd,
-  with the aliases in `.pdbrc` and the traps of pdb at a training loop.
-
-### The model
-
-- [Rotary position embeddings](rope.md): positions as rotations of the queries and keys, a cache
-  that slides past the window, and RoPE next to learned positions.
-- [A modern transformer block](modern-block.md): RMSNorm, SwiGLU, QK-norm and no biases, as options,
-  from the papers that introduced them, with the parameters counted and tests against PyTorch's.
-- [Grouped-query attention](gqa.md): query heads that share their keys and values in groups, for a
-  smaller KV cache and smaller key and value projections, checked against multi-head attention.
-- [The KV cache](kv-cache.md): keeping the keys and values of earlier tokens, so each new token runs
-  through the model on its own, and how much faster it writes on a CPU and a GPU.
-- [Flash attention](flash-attention.md): attention without its table of scores, in PyTorch on the
-  Mac, then as a Triton kernel on an NVIDIA GPU, forwards and backwards, next to PyTorch's own.
-- [A mixture of experts](moe.md): eight experts and a router in place of each block's MLP, as a loop and as one
-  batched multiply, balanced by Switch Transformer's loss, by DeepSeek-V3's bias or not at all, against the dense
-  model, and the words each expert gets.
-- [A longer context](long-context.md): the web model's rotary embeddings stretched to four times its
-  window, four ways, measured by position and with a pass key, then fifteen minutes of fine-tuning.
-- [A GPT without attention](hyena.md): Hyena's long convolutions with the FFT, between two gates, its matrices and
-  filters, a hybrid, and our own attention models against it on speed, loss, long context and recall.
-- [Linear attention, a GPT that writes as an RNN](linear-attention.md): attention's exponential swapped for a feature
-  map, which regroups the sums into a state of fixed size, written as a table, as an RNN and in chunks, with a decay
-  fixed for each head or computed from each token, and six small models raced and measured on a Mac.
-
-### Tokenizers
-
-- [A BPE tokenizer, in C++](bpe.md): byte-pair encoding from the 256 bytes up, its chunks, merges and encoder in C++
-  as a Python module, checked against the same algorithm in plain Python and timed against it, and the tokenizers
-  compared.
-- [The tokenizer, measured and fixed](bpe-measured.md): the C++ BPE tokenizer measured on web pages, its memory, its
-  time, its threads and its long chunks, then an LRU cache, bytes to NumPy, the GIL let go, a data race that
-  ThreadSanitizer finds, a cache per call, and a heap for long chunks.
-
-### Training at scale
-
-- [Pretraining on the web](web.md): FineWeb-Edu with merges of its own, a night on one rented GPU
-  with gradient accumulation and resuming, and the model on HellaSwag next to GPT-2 small.
-- [Training on several GPUs](distributed.md): data parallelism with `torchrun` and DDP, a model of GPT-2 small's shape
-  on four rented GPUs, how its speed grows with the GPUs and the batch, and thirty minutes on all of TinyStories.
-- [Optimizers](optimizers.md): AdamW from scratch, then a fair race against Lion, Sophia and Muon on the
-  stories model, each with its own sweep of the learning rate, with seeds, AdamW's steps, time and memory.
-- [Profiling](profiling.md): the model as a graph in Model Explorer, PyTorch's profiler on the CPU
-  and the GPU, and decisions in the code, measured.
-
-### Fine-tuning and alignment
-
-- [Supervised fine-tuning](sft.md): instructions and stories, a loss on the story alone, and how
-  well the model follows instructions before and after.
-- [LoRA](lora.md): fine-tuning a low-rank update beside frozen weights, with what it saves and what
-  it learns, next to full fine-tuning.
-- [Preferences, with DPO](dpo.md): pairs of the model's stories, scored by the words they use, and
-  direct preference optimisation, with what it gains and what it costs.
-- [Reinforcement learning, with PPO](ppo.md): the model writes, a reward scores it, and PPO's
-  clipped objective, with a critic and a KL penalty, improves it, next to DPO.
-- [Reinforcement learning, with GRPO](grpo.md): eight stories per instruction, each scored against
-  its group in place of PPO's critic, as DeepSeekMath and DeepSeek-R1 train, next to PPO.
-- [GRPO, with Hugging Face's TRL](trl.md): our model saved as a GPT-2 for TRL's GRPO trainer, our settings in its
-  config, a folder for its reference, and TRL's defaults, measured next to our own GRPO.
-
-### Generating text
-
-- [Text diffusion](diffusion.md): the same transformer, attending both ways, trained to fill in
-  hidden tokens and writing a story by unhiding it, next to next-token prediction and LLaDA.
-- [Speculative decoding](speculative-decoding.md): what a pass costs by its tokens, a draft's guesses checked in the
-  pass that writes each token, prompt lookup and a small draft model, and the agent's tasks timed with each.
-- [Constrained decoding](constrained-decoding.md): the graph role's names kept to a list by a mask on the
-  logits, with two tries walked a byte at a time, the graph's names against the task's words, and both measured.
-
-### Agents
-
-- [Tool use, a calculator](tools.md): calls as plain text, a calculator that takes arithmetic alone,
-  generated questions, fine-tuning with the results masked out, and the calls measured, the calculator on and off.
-- [An agent, with subagents](agent.md): one model in three roles, files in a sandbox, subagents in fresh
-  contexts, and the agent against one context on a long task, then in a chat.
-- [A graph database, smollerGraph](graph.md): the mammals and birds on Wikidata, in the database built in
-  smollerGraph's series, asked in Cypher, questions answered by the graph, and the queries measured, the graph on and off.
-- [The agent asks the graph](graph-agent.md): the graph as a fourth role of the agent, which hands back its
-  sentence, tasks that combine facts from the graph with the calculator, and what the new role cost the old ones.
-
-### Serving
-
-- [Sharing and serving](deploy.md): the model on the Hugging Face Hub as a GPT-2, a version per
-  episode, a Gradio app in Docker on a server, and the model in the browser with Transformers.js.
-- [Serving many at once](serving.md): the model as an OpenAI-style completions API, the requests
-  waiting written together as a batch, measured under a crowd of players, in Docker, and vLLM.
-
-### Inside the model
-
-- [Inside the model](attention.md): attention written out to keep its weights, the logit lens, a page to look at
-  the 144 heads with, the heads that look at the name a query copies, and heads turned off to test them.
-- [Features, with a sparse autoencoder](sae.md): the attention sink in the stream, a TopK autoencoder trained on the
-  web model's stream after block 6, what it costs the model, features for cities, carbon and the moon, and steering.
-
-### On a Mac
-
-- [Our GPT in MLX](mlx.md): the model in Apple's array library with PyTorch's weights, the same logits and story, a
-  race at writing and training on a Mac, and a run trained in MLX and brought back to PyTorch.
-- [Our GPT's kernels in Mojo](mojo.md): the path a token takes as Mojo GPU kernels called from Python, PyTorch's
-  logits and story, three versions raced against PyTorch and MLX on a Mac, and what a kernel launch costs.
+mvGPT is a GPT being built [from scratch in PyTorch](architecture.md), then taken through the training pipeline of a
+language model, from [pretraining](pretraining.md) to [reinforcement learning](grpo.md), with the [evaluation and
+metrics](tracking.md) that show what it learned. It's deployed for [you to talk to](try.md).

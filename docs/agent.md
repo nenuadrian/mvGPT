@@ -1,3 +1,7 @@
+---
+description: "One model in three roles, files in a sandbox and subagents in fresh contexts, compared with a single context on a long task, then used in a chat."
+---
+
 # An agent, with subagents
 
 The model [pretrained on the web](web.md) learned to [call a calculator](tools.md). Here it becomes
@@ -22,12 +26,16 @@ Answer: <<ask files: Add up the numbers in jan.txt.>> = 465. <<ask files: Add up
 | files | `read`, `write`, `list`, `calc` |
 
 Calls are plain text, as in `tools.py`. When one closes, `agent.py` checks that the role has the
-tool and runs it. `ask` starts a subagent: the model again, in the role asked for, with a prompt of
-its own and a KV cache of its own. Its final answer alone comes back as the result: the file's
+tool and runs it. `ask` starts a subagent: the model again, in the role asked for, with a separate
+prompt and a separate KV cache. Its final answer alone comes back as the result: the file's
 numbers stay out of the agent's context. This is what [ReAct](https://arxiv.org/abs/2210.03629)
 calls acting, and what Anthropic's
 [multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)
 does with subagents, at a far smaller scale.
+
+The first half of that answer goes back and forth as below, and the second does the same with `feb.txt`.
+
+<!-- diagram: agent -->
 
 ## Limits, in the program
 

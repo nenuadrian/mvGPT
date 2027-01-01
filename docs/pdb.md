@@ -1,3 +1,7 @@
+---
+description: "Pretraining stopped in Python's debugger, where a training step is checked by hand from the batch and the loss to the clip, AdamW and autograd, with the aliases in .pdbrc and the traps of pdb at a training loop."
+---
+
 # Checking training with pdb
 
 [pdb](https://docs.python.org/3/library/pdb.html) is the debugger that comes with Python. `python -m pdb` runs a
@@ -19,7 +23,7 @@ traps below).
 ## .pdbrc
 
 pdb reads `.pdbrc` from your home folder, then from the folder it starts in, and runs its lines as if typed at the
-prompt. mvGPT's, at the root of the repo, defines an alias for each check. An alias is a command of our own, and
+prompt. mvGPT's, at the root of the repo, defines an alias for each check. An alias is a custom command, and
 `;;` joins several commands on one line, as pdb has no multi-line definitions. A line that starts with `!` runs as
 Python, which an assignment needs when its name is also a pdb command.
 

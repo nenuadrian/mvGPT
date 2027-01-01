@@ -1,10 +1,14 @@
+---
+description: "Our model saved as a GPT-2 for the GRPO trainer of TRL, with our settings in its config and its defaults, measured beside our GRPO."
+---
+
 # GRPO, with Hugging Face's TRL
 
 [GRPO](grpo.md) was written by hand in `train/grpo.py`. [TRL](https://huggingface.co/docs/trl), Hugging
-Face's library for training language models after pretraining, has a GRPO trainer of its own, used on
+Face's library for training language models after pretraining, has a GRPO trainer, used on
 models with billions of parameters. [`trl_grpo.py`](https://github.com/nenuadrian/mvGPT/blob/main/side-quests/trl/trl_grpo.py)
 gives it our fine-tuned model and our reward, first with `train/grpo.py`'s settings and then with TRL's
-defaults, and measures what it trained with our own scripts.
+defaults, and measures what it trained with our scripts.
 
 ## Installing it
 
@@ -16,7 +20,7 @@ uv pip install -r requirements.txt
 
 With our requirements, uv adds TRL and Hugging Face's `datasets`, with the packages `datasets` needs to
 download and cache files, and leaves transformers and PyTorch as they were. TRL 1.17 has no PPO
-trainer: its trainers are GRPO and RLOO, which have the model write its own answers as it trains, SFT,
+trainer: its trainers are GRPO and RLOO, which have the model write its answers as it trains, SFT,
 DPO and KTO, which learn from text written beforehand, a reward model's and distillation's.
 
 ## Our model, as a GPT-2, and back

@@ -6,6 +6,7 @@ import torch.nn as nn
 from torch.nn import functional as F
 
 from mvgpt.hyena import Hyena
+from mvgpt.sampling import filter_top_p
 from mvgpt.linear_attention import LinearAttention, state_bytes
 
 
@@ -43,7 +44,7 @@ class GPTConfig:
 
 
 # A modern block: RMSNorm, SwiGLU and no biases, as in LLaMA, and QK-norm, as in OLMo 2 and Qwen3. RoPE,
-# which they use too, has a flag of its own.
+# which they use too, has a separate flag.
 MODERN = dict(rmsnorm=True, swiglu=True, qk_norm=True, bias=False)
 
 
@@ -213,7 +214,7 @@ class CausalSelfAttention(nn.Module):
             k = k.repeat_interleave(self.n_head // self.n_kv_head, dim=1)
             v = v.repeat_interleave(self.n_head // self.n_kv_head, dim=1)
         S = k.size(2)  # the tokens attended to: the cached ones and these T
-        # Query i is token S - T + i, which sees the keys up to its own. A single new token sees all S.
+        # Query i is token S - T + i, which sees the keys up to its position. A single new token sees all S.
         mask = None if T in (1, S) else torch.ones(T, S, dtype=torch.bool, device=x.device).tril(S - T)
         dropout_p = self.dropout_p if self.training else 0.0
         if self.keep:
@@ -228,7 +229,7 @@ class CausalSelfAttention(nn.Module):
         elif self.attend is not None and self.causal and S == T and dropout_p == 0.0:
             y = self.attend(q, k, v)
         else:
-            # softmax(q k^T / sqrt(64)) v, where each token sees itself and the tokens before it, or, when
+            # softmax(q k^T / sqrt(64)) v, where each token sees the tokens up to and including it, or, when
             # the model isn't causal, every token in the sequence, before it and after.
             y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, dropout_p=dropout_p,
                                                is_causal=self.causal and S == T)
@@ -279,7 +280,7 @@ class MoE(nn.Module):
             raise ValueError("the experts are SwiGLU MLPs, as in the modern block: set swiglu")
         self.n_expert = config.n_expert
         self.top_k = config.expert_top_k
-        # Each expert is an MLP of its own, and a token goes through top_k of them. At the MLP's width divided by
+        # Each expert is a separate MLP, and a token goes through top_k of them. At the MLP's width divided by
         # top_k, a token costs what it cost with one MLP, while the block holds n_expert / top_k times the weights.
         hidden = config.expert_hidden or mlp_hidden(config) // config.expert_top_k
         # The experts' weights, stacked: expert e's three projections are gate[e], up[e] and down[e], so that one
@@ -300,7 +301,7 @@ class MoE(nn.Module):
         self.chosen = None  # and each token's experts, the first choice first
 
     def expert(self, e, x):
-        # Expert e on its own, as an MLP runs: for the tests, and to read.
+        # Expert e alone, as an MLP runs: for the tests, and to read.
         return (silu(x @ self.gate[e]) * (x @ self.up[e])) @ self.down[e]
 
     def forward(self, x):
@@ -440,7 +441,9 @@ class GPT(nn.Module):
         return logits, loss
 
     @torch.no_grad()
-    def generate(self, idx, max_new_tokens, temperature=1.0, top_k=None, eos_id=None, use_cache=True):
+    def generate(self, idx, max_new_tokens, temperature=1.0, top_k=None, eos_id=None, use_cache=True, top_p=1.0):
+        if not 0 < top_p <= 1:
+            raise ValueError("top_p must be in (0, 1]")
         if temperature < 0:
             raise ValueError("temperature must be zero or positive")
         cache = None
@@ -467,6 +470,8 @@ class GPT(nn.Module):
                 if top_k is not None:
                     kth = torch.topk(logits, top_k).values[:, [-1]]
                     logits[logits < kth] = -float("inf")
+                if top_p < 1:
+                    logits = filter_top_p(logits, top_p)
                 probs = F.softmax(logits, dim=-1)
                 next_id = torch.multinomial(probs, num_samples=1)
             idx = torch.cat([idx, next_id], dim=1)

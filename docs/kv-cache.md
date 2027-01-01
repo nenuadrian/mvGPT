@@ -1,3 +1,7 @@
+---
+description: "Keeping the keys and values of earlier tokens, which lets a new token run through the model alone, and how much faster it writes on a CPU and a GPU."
+---
+
 # The KV cache
 
 `generate` writes a token at a time. Without a cache, each step runs the whole story so far through
@@ -20,8 +24,8 @@ $$
 The keys and values of tokens $1$ to $t - 1$ are the ones the step before computed, so the cache
 keeps them, a set per block, and each step computes the query, key and value of the new token alone
 and adds its key and value. The earlier tokens' queries aren't kept, as a query is used to predict
-the token after its own, and those have been predicted already: it's a KV cache, not a QKV cache.
-The MLP, the norms and the head work on each token on its own, so they run on the new token alone
+the token after it, and those have been predicted already: it's a KV cache, not a QKV cache.
+The MLP, the norms and the head work on each token separately, so they run on the new token alone
 too.
 
 ## In the code
@@ -32,7 +36,7 @@ tokens it holds, and `cache.update(layer, k, v)` joins the new tokens' keys and 
 slot's, with `torch.cat` along the tokens, and returns all of them. Each `CausalSelfAttention` knows
 its block's number, `layer`, to find its slot.
 
-With a cache, attention's $T$ new queries attend over $S$ keys: the cached tokens' and their own.
+With a cache, attention's $T$ new queries attend over $S$ keys: those of the cached tokens and of the new ones.
 The mask depends on the case:
 
 | Case | Sizes | Mask |
@@ -42,7 +46,9 @@ The mask depends on the case:
 | Several new tokens after cached ones | $1 < T < S$ | `torch.ones(T, S).tril(S - T)`: query $i$ is token $S - T + i$ |
 
 The positions move too: the new tokens come after the cached ones, so `forward` starts their
-positions at `len(cache)` instead of 0.
+positions at `cache.position` instead of 0. `cache.position` is the position of the next token; once
+the cache slides along the window, it stays past the tokens the cache keeps, which is why it is not
+always `len(cache)`.
 
 ```python
 logits, _ = model(prompt, cache=cache)       # the prompt fills the cache

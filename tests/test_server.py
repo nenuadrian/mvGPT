@@ -73,6 +73,7 @@ def ask():
     "not JSON", "[" * 50_000, [], {}, {"prompt": ["ab"]}, {"prompt": ""}, {"prompt": "a" * CONTEXT},
     {"prompt": "ab", "temperature": -1}, {"prompt": "ab", "temperature": "hot"},
     {"prompt": "ab", "temperature": float("nan")}, {"prompt": "ab", "top_k": 0}, {"prompt": "ab", "top_k": None},
+    {"prompt": "ab", "top_p": 0}, {"prompt": "ab", "top_p": 1.1}, {"prompt": "ab", "top_p": True},
     {"prompt": "ab", "max_tokens": 0}, {"prompt": "ab", "max_tokens": 1.5},
 ])
 def test_answers_400_and_carries_on(ask, body):
@@ -106,3 +107,22 @@ def test_the_thread_outlives_an_error_in_the_model():
         waiting.put(r)
         assert r.done.wait(10)
     assert bad.failed and not good.failed
+
+
+def test_each_request_keeps_its_own_top_p(monkeypatch):
+    model = tiny()
+    draws = []
+
+    def choose(probs, n):
+        draws.append(probs)
+        return probs.argmax(dim=-1, keepdim=True)
+
+    monkeypatch.setattr(torch, "multinomial", choose)
+    batch = [Request([2, 3], 1, 1.0, 30, top_p=p) for p in (0.1, 0.9, 1.0)]
+    for request in batch:
+        write(model, [request], PAD, EOS)
+        request.tokens.clear()
+    write(model, batch, PAD, EOS)
+    torch.testing.assert_close(draws[-1], torch.cat(draws[:-1]))
+    a, b, c = (row.count_nonzero() for row in draws[-1])
+    assert a < b < c

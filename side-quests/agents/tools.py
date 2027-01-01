@@ -53,7 +53,7 @@ def result_text(expression):
 @torch.no_grad()
 def generate_with_tools(model, tokenizer, ids, max_new_tokens=64, use_tool=True, temperature=0.0):
     """Writes after ids, one token at a time; when a call closes, the calculator's result goes in after it.
-    Returns the new ids and the calls, each (expression, result). use_tool=False lets the model write its own."""
+    Returns the new ids and the calls, each (expression, result). use_tool=False lets the model write the results."""
     model.eval()
     device = next(model.parameters()).device
     cache = KVCache(model.config.n_layer)
@@ -98,7 +98,7 @@ def main():
     parser = argparse.ArgumentParser(description="Ask a model a question, with the calculator.")
     parser.add_argument("checkpoint")
     parser.add_argument("question")
-    parser.add_argument("--no-tool", action="store_true", help="let the model write the results of its calls itself")
+    parser.add_argument("--no-tool", action="store_true", help="let the model write the results, with the calculator off")
     args = parser.parse_args()
 
     model, tokenizer, _ = load_checkpoint(args.checkpoint, pick_device())

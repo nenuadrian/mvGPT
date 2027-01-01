@@ -12,8 +12,8 @@ laptop.
   <a href="CONTRIBUTING.md">Contribute</a> ·
   <a href="https://huggingface.co/nenuadrian/mvGPT">The model on the Hub</a> ·
   <a href="https://www.youtube.com/playlist?list=PLR-9Y4UPbi8n5DURn9WMeMu3V_EJ7GD-A">Watch the series</a> ·
-  <a href="https://mvgpt.nenuadrian.com">Website</a> ·
-  <a href="https://nenuadrian.github.io/mvGPT/">Documentation</a>
+  <a href="https://mvgpt.nenuadrian.com/try/">Talk to it in your browser</a> ·
+  <a href="https://mvgpt.nenuadrian.com/getting-started/">Documentation</a>
 </p>
 
 <div align="center">
@@ -21,7 +21,7 @@ laptop.
   <a href="https://discord.gg/VYERpfXXru"><img src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?logo=discord&amp;logoColor=white" alt="Join the chat on Discord"></a>
   <a href="https://huggingface.co/nenuadrian/mvGPT"><img src="https://img.shields.io/badge/Hugging%20Face-trained%20models-FFD21E?logo=huggingface&amp;logoColor=black" alt="The trained models on Hugging Face"></a>
   <a href="https://github.com/nenuadrian/mvGPT/actions/workflows/tests.yml"><img src="https://github.com/nenuadrian/mvGPT/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml"><img src="https://github.com/nenuadrian/mvGPT/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
+  <a href="https://github.com/nenuadrian/mvGPT/actions/workflows/website.yml"><img src="https://github.com/nenuadrian/mvGPT/actions/workflows/website.yml/badge.svg" alt="Website"></a>
 </div>
 
 <!-- notebooks -->
@@ -67,6 +67,7 @@ A notebook for each episode runs its commands on its code, as the episode left i
 | 33 | [Sparse autoencoder features inside our GPT](https://youtu.be/34t5PYpZ1W0) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep033-sae.ipynb) |
 | 34 | [Measuring and fixing our C++ BPE tokenizer](https://youtu.be/G525_7elarw) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep034-tokenizer.ipynb) |
 | 36 | [Checking a GPT's math from inside the training loop with pdb](https://youtu.be/XzoNFsjZM3Q) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep036-pdb.ipynb) |
+| 37 | [Linear attention, a GPT that writes as an RNN](https://youtu.be/fAJqednGyHs) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep037-linear-attention.ipynb) |
 <!-- /notebooks -->
 
 ## Run it
@@ -133,8 +134,8 @@ python train/pretrain.py --steps 3000 --web --rope --block 1024 --batch 16 --lin
 ```
 
 Two container images on GitHub's registry run the model without Python or a clone of the repository. One is the web app
-([docs](https://nenuadrian.github.io/mvGPT/deploy/)), and the other the completions API
-([docs](https://nenuadrian.github.io/mvGPT/serving/)).
+([docs](https://mvgpt.nenuadrian.com/deploy/)), and the other the completions API
+([docs](https://mvgpt.nenuadrian.com/serving/)).
 
 ```bash
 docker run --rm -p 7860:7860 ghcr.io/nenuadrian/mvgpt/app     # write stories, at http://localhost:7860
@@ -159,7 +160,7 @@ pipeline's files are at the root.
 | [`agents`](side-quests/agents) | 20, 21, 24–28 | A calculator, an agent with subagents, a graph database, constrained and speculative decoding, and attention heads looked at and turned off |
 | [`optimizers`](side-quests/optimizers) | 23 | AdamW, Lion, Sophia and Muon from scratch, raced at their best learning rates |
 | [`hyena`](side-quests/hyena) | 29, 37 | Hyena timed against attention, and measured on loss by position, copying and recall, which episode 37 runs for linear attention too |
-| [`trl`](side-quests/trl) | 30 | GRPO with Hugging Face's TRL, next to our own |
+| [`trl`](side-quests/trl) | 30 | GRPO with Hugging Face's TRL, next to ours |
 | [`moe`](side-quests/moe) | 31 | Which words each expert gets |
 | [`mlx`](side-quests/mlx) | 32 | Our GPT in Apple's MLX, raced against PyTorch, and pretrained in it |
 | [`sae`](side-quests/sae) | 33 | A sparse autoencoder on the web model's stream, its features, and steering |
@@ -202,7 +203,7 @@ python side-quests/agents/graph.py checkpoints/graph/model.pt "What family is th
 python -m pytest side-quests/agents/test_graph.py   # the answers as text, the quotes, the loop, and the questions
 python side-quests/agents/graph_agent_data.py ../smollerGraph/data/wikidata.txt   # the agent's tasks that ask the graph, with episode 21's (run side-quests/agents/agent_data.py first)
 python side-quests/agents/graph_agent_sft.py 30   # fine-tune episode 24's model into the agent with a graph role, for 30 minutes
-python side-quests/agents/graph_agent_eval.py checkpoints/graph-agent/model.pt   # the new tasks, the graph role on its own, and episode 21's tasks
+python side-quests/agents/graph_agent_eval.py checkpoints/graph-agent/model.pt   # the new tasks, the graph role alone, and episode 21's tasks
 python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "How much heavier is the Okapi than the Baikal Seal?"
 python -m pytest side-quests/agents/test_agent.py side-quests/agents/test_graph_agent.py   # the graph role, and each task replayed through the agent
 python side-quests/agents/constrain.py checkpoints/graph-agent/model.pt "How much does the Okapi weigh?"   # the query's name a step at a time, copied from the task
@@ -265,6 +266,7 @@ set the code up and send a change.
 
 ### Contributors
 
+- [Beehtrix](https://github.com/Beehtrix), [pull requests](https://github.com/nenuadrian/mvGPT/pulls?q=is%3Apr+author%3ABeehtrix)
 - [Divya Bharti](https://github.com/divya234-hue), [pull requests](https://github.com/nenuadrian/mvGPT/pulls?q=is%3Apr+author%3Adivya234-hue)
 - [moaedsamer](https://github.com/moaedsamer), [pull requests](https://github.com/nenuadrian/mvGPT/pulls?q=is%3Apr+author%3Amoaedsamer)
 - [nenuadrian](https://github.com/nenuadrian), [pull requests](https://github.com/nenuadrian/mvGPT/pulls?q=is%3Apr+author%3Anenuadrian)

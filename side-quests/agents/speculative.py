@@ -8,9 +8,9 @@ from mvgpt.model import KVCache
 
 # Speculative decoding: a cheap draft guesses the next few tokens, and the model checks them all in one forward pass.
 # At batch 1 on a GPU, a pass costs about the same for a few tokens as for one, as with a model this small, most of its
-# time goes into launching its operations. The model keeps the guesses up to the first it disagrees with, and its own
+# time goes into launching its operations. The model keeps the guesses up to the first it disagrees with, and its
 # token there, so the text is the one greedy decoding writes, in fewer passes. With a temperature, it keeps a guess by
-# chance, and the text has the distribution of the model's own samples.
+# chance, and the text has the distribution of the model's samples.
 
 
 def probabilities(logits, temperature):
@@ -54,7 +54,7 @@ class Lookup:
 
 
 class Draft:
-    """Guesses with a small model of the same tokenizer, with a KV cache of its own."""
+    """Guesses with a small model of the same tokenizer, with a separate KV cache."""
 
     def __init__(self, model, k=4):
         self.model, self.k = model, k
@@ -87,14 +87,14 @@ class Draft:
 
 @torch.no_grad()
 def passes(model, ids, draft=None, temperature=0.0):
-    """Decoding after ids, a pass at a time. Each pass yields the tokens it wrote, the model's own and the guesses it
-    kept, and how many guesses it was given. The caller stops when it has what it needs."""
+    """Decoding after ids, a pass at a time. Each pass yields the tokens it wrote, the model's token and the
+    guesses it kept, and how many guesses it was given. The caller stops when it has what it needs."""
     device = next(model.parameters()).device
     cache = KVCache(model.config.n_layer)
     logits, _ = model(torch.tensor([ids], device=device), cache=cache)
     after, out = probabilities(logits[0, -1], temperature), []
     while len(ids) + len(out) < model.config.block_size:
-        # The model's own next token, from the pass before, and the draft's guesses at the tokens after it.
+        # The model's next token, from the pass before, and the draft's guesses at the tokens after it.
         token = torch.multinomial(after, 1).item()
         room = model.config.block_size - len(ids) - len(out) - 1
         guesses, q = draft.draw(ids + out + [token], temperature) if draft else ([], None)
@@ -154,7 +154,7 @@ def main():
     ids = tokenizer.encode(prompt(args.role, args.task))
     print(f"{prompt(args.role, args.task)}")
     out, guessed, kept = [], 0, 0
-    # Each pass on a line: the model's own token in brackets, then the guesses it kept, up to the end of the call.
+    # Each pass on a line: the model's token in brackets, then the guesses it kept, up to the end of the call.
     for count, (wrote, offered) in enumerate(passes(model, ids, draft, args.temperature), start=1):
         guessed, kept = guessed + offered, kept + len(wrote) - 1
         shown = []

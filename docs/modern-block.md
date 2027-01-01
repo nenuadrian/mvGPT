@@ -1,3 +1,7 @@
+---
+description: "RMSNorm, SwiGLU, QK-norm and a block without biases, as options taken from the papers that introduced them, with the parameters counted and tests against PyTorch."
+---
+
 # A modern transformer block
 
 mvGPT's block follows GPT-2's: a LayerNorm before attention and another before the MLP, GELU in the
@@ -58,10 +62,10 @@ $$
 $$
 
 The SiLU side works as a gate: for each channel of each token, it scales the up projection by an
-amount computed from the input, with weights of its own. With three matrices instead of two, the
+amount computed from the input, with separate weights. With three matrices instead of two, the
 hidden layer is two thirds as wide, $\frac{8}{3}d$ in place of $4d$, rounded up to a multiple of 64:
 1,024 for mvGPT's 384, so
-$3 \times 384 \times 1{,}024 = 2 \times 384 \times 1{,}536 = 1{,}179{,}648$ weights either way. In the
+$3 \times 384 \times 1{,}024$ and $2 \times 384 \times 1{,}536$ are both 1,179,648 weights. In the
 paper's Table 1, after 524,288 steps, SwiGLU's held-out log-perplexity is 1.636, against 1.679 for
 GELU and 1.677 for ReLU, and GEGLU, with GELU as the gate, is a little lower, at 1.633. The paper
 offers no explanation for why, and attributes their success "to divine benevolence".
@@ -118,7 +122,7 @@ block:
 | `rope` | `False` | [rotary position embeddings](rope.md) |
 
 `--modern` on `train/pretrain.py`, `train/pretrain_ddp.py` and `evaluate/summary.py` turns on `rmsnorm`, `swiglu` and
-`qk_norm`, and turns off `bias`; rotary embeddings stay their own flag, `--rope`.
+`qk_norm`, and turns off `bias`; rotary embeddings stay a separate flag, `--rope`.
 
 ```bash
 python evaluate/summary.py --rope --modern   # the modern block's modules and parameters
@@ -165,7 +169,7 @@ That's 24,960 fewer, about 0.17% of the model.
 
 ## What's left out
 
-The papers' reasons were measured on their own models: RMSNorm's speed on their GPUs, SwiGLU's
+The papers' reasons were measured on their models: RMSNorm's speed on their GPUs, SwiGLU's
 loss in Shazeer's T5 setup, QK-norm against the divergence of an 8-billion-parameter model.
 Whether each change helps a model of mvGPT's size is a question for a training run. Recent models
 also change more than this: Qwen3 has grouped query attention, PaLM runs attention and the MLP in

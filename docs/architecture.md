@@ -1,3 +1,7 @@
+---
+description: "The transformer layer by layer, with the way data flows through it and where the parameters are."
+---
+
 # Architecture
 
 mvGPT is a decoder-only transformer, the family GPT-2 belongs to, scaled down to 14.6 million
@@ -13,74 +17,39 @@ goes through six transformer blocks. A last LayerNorm and the output head turn e
 into a score for each of the 10,000 tokens in the vocabulary, and a softmax turns the scores at the
 last position into the probabilities the next token is sampled from.
 
-```mermaid
-flowchart TD
-    P["Prompt: Once upon a time"] --> TOK["Tokenizer<br/>ids: T tokens, T ≤ 256"]
-    TOK --> WTE["embed_tokens<br/>T → T × 384"]
-    TOK --> WPE["embed_positions<br/>T → T × 384"]
-    WTE --> ADD0(("+"))
-    WPE --> ADD0
-    subgraph BLOCK["Transformer block, × 6"]
-        direction TB
-        AN["attn_norm<br/>T × 384"] --> QKV["q_proj, k_proj, v_proj<br/>6 heads × T × 64 each"]
-        QKV --> ATT["softmax(QKᵀ / √64) V<br/>per head, causal"]
-        ATT --> O["merge heads, o_proj<br/>T × 384"]
-        O --> R1(("+"))
-        R1 --> MN["mlp_norm<br/>T × 384"]
-        MN --> UP["up_proj + GELU<br/>T × 1536"]
-        UP --> DN["down_proj<br/>T × 384"]
-        DN --> R2(("+"))
-        R1 -.-> R2
-    end
-    ADD0 --> AN
-    ADD0 -.-> R1
-    R2 --> FN["norm<br/>T × 384"]
-    FN --> LM["lm_head, tied to embed_tokens<br/>T × 10,000"]
-    LM --> S["softmax over the vocabulary<br/>sample the next token"]
-
-    classDef io fill:#15181c,stroke:#9fb4ff,color:#e8ecf2;
-    classDef blk fill:#1b1f24,stroke:#a8e6ed,color:#e8ecf2;
-    class P,TOK,WTE,WPE,FN,LM,S io;
-    class AN,QKV,ATT,O,MN,UP,DN blk;
-```
+<!-- diagram: model -->
 
 1. **Tokens.** The tokenizer turns the prompt into a sequence of `T` ids, at most 256 of them.
 2. **Embeddings.** `embed_tokens` looks each id up in a table of 10,000 rows, and `embed_positions`
    looks each position up in a table of 256 rows. Both give 384 numbers per token, and they're added
    together: that sum is the only way the model knows where a token is.
 3. **Six blocks.** Each block reads a `T × 384` tensor and writes one of the same shape, so they can
-   be stacked. The blocks are built alike, but each has its own weights and learns its own job.
+   be stacked. The blocks are built alike, but each has separate weights and learns a different job.
 4. **The output.** A last LayerNorm, then `lm_head` scores all 10,000 tokens at each position. In
    training, every position predicts the token after it; in generation, the last position's scores
    are what we sample from.
 
 ## Where the parameters are
 
-```mermaid
-flowchart TD
-    subgraph EMB["Embeddings: 3,938,304"]
-        WTE["embed_tokens<br/>10,000 × 384 = 3,840,000"]
-        WPE["embed_positions<br/>256 × 384 = 98,304"]
-    end
-    subgraph BLK["Each block: 1,774,464, × 6 = 10,646,784"]
-        AN["attn_norm: 2 × 384 = 768"]
-        QKV["q_proj, k_proj, v_proj<br/>3 × (384 × 384 + 384) = 443,520"]
-        O["o_proj: 384 × 384 + 384 = 147,840"]
-        MN["mlp_norm: 768"]
-        UP["up_proj: 384 × 1536 + 1536 = 591,360"]
-        DN["down_proj: 1536 × 384 + 384 = 590,208"]
-    end
-    subgraph OUT["Output: 768"]
-        FN["norm: 768"]
-        LM["lm_head: shares embed_tokens, + 0"]
-    end
-    EMB --> BLK --> OUT --> TOTAL["Total: 14,585,856"]
+| Part | Weights and biases | Parameters | Share |
+| --- | --- | ---: | ---: |
+| `embed_tokens` | 10,000 × 384 | 3,840,000 | 26.3% |
+| `embed_positions` | 256 × 384 | 98,304 | 0.7% |
+| Six blocks | 6 × 1,774,464 | 10,646,784 | 73.0% |
+| `norm` | 2 × 384 | 768 | 0.0% |
+| `lm_head` | shares `embed_tokens` | 0 | 0.0% |
+| **Total** | | **14,585,856** | **100%** |
 
-    classDef io fill:#15181c,stroke:#9fb4ff,color:#e8ecf2;
-    classDef blk fill:#1b1f24,stroke:#a8e6ed,color:#e8ecf2;
-    class WTE,WPE,FN,LM,TOTAL io;
-    class AN,QKV,O,MN,UP,DN blk;
-```
+A block has 1,774,464 of them.
+
+| Layer | Weights and biases | Parameters | Share of the block |
+| --- | --- | ---: | ---: |
+| `attn_norm` | 2 × 384 | 768 | 0.0% |
+| `q_proj`, `k_proj`, `v_proj` | 3 × (384 × 384 + 384) | 443,520 | 25.0% |
+| `o_proj` | 384 × 384 + 384 | 147,840 | 8.3% |
+| `mlp_norm` | 2 × 384 | 768 | 0.0% |
+| `up_proj` | 384 × 1,536 + 1,536 | 591,360 | 33.3% |
+| `down_proj` | 1,536 × 384 + 384 | 590,208 | 33.3% |
 
 About 73% of the parameters are in the six blocks, and two thirds of each block is its MLP. The
 token embedding table is the other big piece, and it's counted once, as the output head uses the
@@ -113,14 +82,14 @@ $$
 $$
 
 The 384 channels are split into 6 heads of 64, which attend independently and are merged back with
-`o_proj`. The attention is causal: a token sees itself and the tokens before it, never the ones after,
+`o_proj`. The attention is causal: a token sees the tokens up to and including it, never the ones after,
 which is what lets the model generate from left to right. PyTorch's
-`F.scaled_dot_product_attention` computes it, with `is_causal=True` for the mask, or a mask of its
-own when a [KV cache](kv-cache.md) holds the keys and values of earlier tokens.
+`F.scaled_dot_product_attention` computes it, with `is_causal=True` for the mask, or a separate
+mask when a [KV cache](kv-cache.md) holds the keys and values of earlier tokens.
 
 ### MLP and GELU
 
-The MLP works on each token on its own: it projects 384 channels up to 1,536, applies GELU, and
+The MLP works on each token separately: it projects 384 channels up to 1,536, applies GELU, and
 projects back down. GELU is a smooth version of ReLU: large positive inputs pass almost unchanged,
 large negative ones go to about zero, and small negative ones keep a little of their value.
 
@@ -151,5 +120,5 @@ projections that add into the residual stream, `o_proj` and `down_proj`, start s
 `generate` runs the model on the tokens so far, divides the last position's scores by a temperature,
 optionally keeps the top k of them, samples a token from their softmax and appends it. It stops after
 `max_new_tokens`, or when it samples the end-of-text token. It runs the prompt through the model
-once, and then each new token on its own, with a [KV cache](kv-cache.md) of the keys and values of
+once, and then each new token alone, with a [KV cache](kv-cache.md) of the keys and values of
 the tokens before it.

@@ -1,0 +1,102 @@
+{#- /try/, a chat that fills the window under the header, with the model to pick at the top, the messages in a column and
+    the box to type in at the bottom. chat.js runs it. A message is a new story, since the models don't see the ones
+    before it. -#}
+{% extends "main.html" %}
+
+{% set models = [
+  {"value": "sft", "name": "mvGPT 14.6M", "about": "Fine-tuned to write the story you ask for", "episode": "ep003-sft", "label": "episode 3"},
+  {"value": "big", "name": "mvGPT 91M", "about": "Pretrained on 4 GPUs, it carries on the story you begin", "episode": "ep012-distributed", "label": "episode 12"},
+] %}
+{#- The features the fine-tuned model was trained with, as it reads them and as the page says them. -#}
+{% set story_features = [
+  ["Dialogue", "Dialogue"], ["Twist", "Twist"], ["MoralValue", "Moral"], ["Conflict", "Conflict"],
+  ["Foreshadowing", "Foreshadowing"], ["BadEnding", "Bad ending"],
+] %}
+{% set ideas = {
+  "sft": [
+    {"title": "A dog makes a new friend", "sub": "at the park", "prompt": "A dog makes a new friend at the park.", "features": ""},
+    {"title": "sun, kite, brave", "sub": "three words to use", "prompt": "sun, kite, brave", "features": ""},
+    {"title": "A kitten lost in the rain", "sub": "with a twist", "prompt": "A little kitten gets lost in the rain.", "features": "Twist"},
+    {"title": "Two friends and one cake", "sub": "with dialogue and a moral", "prompt": "Two friends want the same piece of cake.", "features": "Dialogue,MoralValue"},
+  ],
+  "big": [
+    {"title": "Once upon a time,", "sub": "a little fox", "prompt": "Once upon a time, a little fox", "features": ""},
+    {"title": "Tom had a red ball.", "sub": "One day,", "prompt": "Tom had a red ball. One day,", "features": ""},
+    {"title": "The sun was hot,", "sub": "and Lily wanted", "prompt": "The sun was hot, and Lily wanted", "features": ""},
+    {"title": "In a small town,", "sub": "there was a", "prompt": "In a small town, there was a", "features": ""},
+  ],
+} %}
+
+{% block content %}
+  <div class="docs-chat" data-chat>
+    <div class="docs-chat-top">
+      <div class="docs-chat-picker">
+        <button type="button" class="docs-chat-picked" aria-haspopup="true" aria-expanded="false" aria-controls="chat-models">
+          <span data-picked>{{ models[0].name }}</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
+        <div class="docs-chat-menu" id="chat-models" role="radiogroup" aria-label="Model" hidden>
+          {% for model in models %}
+            <label>
+              <input type="radio" name="model" value="{{ model.value }}" data-name="{{ model.name }}"{% if loop.first %} checked{% endif %}>
+              <span><b>{{ model.name }}</b>{{ model.about }}, from <a href="{{ config.extra.website }}{{ model.episode }}/">{{ model.label }}</a></span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+      <span class="docs-chat-where">8-bit, in your browser</span>
+      <button type="button" class="docs-chat-fresh" aria-label="New chat" title="New chat">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3H4v13h13V9M8 12l1-3 7-7 2 2-7 7z"/></svg>
+      </button>
+    </div>
+
+    <div class="docs-chat-scroller">
+      <div class="docs-chat-column">
+        <section class="docs-chat-empty" aria-label="Ideas">
+          <h1>
+            <span data-model="sft">What story should I write?</span>
+            <span data-model="big" hidden>Begin a story, and I'll carry on</span>
+          </h1>
+          {% for model, list in ideas.items() %}
+            <div class="docs-chat-ideas" data-model="{{ model }}"{% if model != "sft" %} hidden{% endif %}>
+              {% for idea in list %}
+                <button type="button" data-prompt="{{ idea.prompt }}" data-features="{{ idea.features }}"><b>{{ idea.title }}</b><span>{{ idea.sub }}</span></button>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </section>
+        <ol class="docs-chat-log" aria-live="polite"></ol>
+      </div>
+    </div>
+
+    <form class="docs-chat-ask">
+      <div class="docs-chat-box">
+        <textarea name="prompt" rows="1" maxlength="200" autocomplete="off" aria-label="Message mvGPT" placeholder="Ask for a story"></textarea>
+        <div class="docs-chat-tools">
+          <div class="docs-chat-features" role="group" aria-label="Features">
+            {% for value, label in story_features %}
+              <label><input type="checkbox" value="{{ value }}"><span>{{ label }}</span></label>
+            {% endfor %}
+          </div>
+          <button type="submit" class="docs-chat-send" aria-label="Send" disabled>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>
+          </button>
+          <button type="button" class="docs-chat-stop" aria-label="Stop" hidden>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10"/></svg>
+          </button>
+        </div>
+      </div>
+      <p data-model="sft">
+        It has 14.6M parameters, trained on children's stories. A message is a new story, since it doesn't remember the
+        chat. The first downloads the model, about 15&nbsp;MB, from
+        <a href="https://huggingface.co/nenuadrian/mvGPT">Hugging Face</a>.
+      </p>
+      <p data-model="big" hidden>
+        It has 91M parameters, pretrained on TinyStories and not fine-tuned, which means it carries on what it's given. The
+        first story downloads the model, about 92&nbsp;MB, from
+        <a href="https://huggingface.co/nenuadrian/mvGPT">Hugging Face</a>.
+      </p>
+    </form>
+  </div>
+{% endblock %}

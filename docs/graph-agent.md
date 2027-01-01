@@ -1,7 +1,11 @@
+---
+description: "The graph as a fourth role of the agent, tasks that combine facts from it with the calculator, and what the new role cost the old ones."
+---
+
 # The agent asks the graph
 
 The [agent](agent.md) hands work to subagents: math, with the calculator, and files, in a sandbox.
-[Last episode](graph.md)'s model learned to write Cypher queries for smollerGraph, but on its own,
+[Last episode](graph.md)'s model learned to write Cypher queries for smollerGraph, but alone,
 one question at a time. Here the query becomes a fourth role of the agent, so it can take facts from
 the graph and do something with them: asked how much heavier the King Penguin is than the Great White
 Pelican, it asks the graph for each weight, and math for the difference.
@@ -13,7 +17,7 @@ Task: How much heavier is the King Penguin than the Great White Pelican?
 Answer: <<ask graph: How much does the King Penguin weigh?>> = The King Penguin weighs about 12150 grams. <<ask graph: How much does the Great White Pelican weigh?>> = The Great White Pelican weighs about 9520 grams. <<ask math: What is 12150 - 9520?>> = 2630. The King Penguin is about 2630 grams heavier than the Great White Pelican.
 ```
 
-Each `ask graph` is a subagent in a context of its own, which writes last episode's query:
+Each `ask graph` is a subagent in a separate context, which writes last episode's query:
 
 ```
 Role: graph
@@ -56,7 +60,7 @@ python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "How much do
 comes from a graph subagent's run, built from `sg serve`'s answer by `graph_data.py`'s maker, and
 each sum from the calculator, so the examples can't disagree with the database. Each example keeps
 its graph subagents' runs under `subagents`, which the tests replay through `agent.py`; training reads
-the agent's own trace, and the graph role learns from its 25% share.
+the agent's trace, and the graph role learns from its 25% share.
 
 | Kind | Training examples | What |
 | --- | --- | --- |
@@ -83,7 +87,7 @@ data took 20,424 distinct queries to `sg serve`, 1,312 of them finding nothing, 
 and comes to 2.47 million tokens to learn.
 
 The held-out sets, 200 tasks each, are about species and families that training doesn't ask about,
-from a random generator of their own: the training's wordings (*seen*), a held-out wording for each
+from a separate random generator: the training's wordings (*seen*), a held-out wording for each
 task, with file names training doesn't use (*phrasing*), and a weight or a species missing
 (*unknown*).
 
@@ -98,7 +102,7 @@ python side-quests/agents/graph_agent_data.py ../smollerGraph/data/wikidata.txt 
 python side-quests/agents/graph_agent_sft.py 30   # with sg serve running, for the demo
 ```
 
-Before it, asked as the agent, last episode's model writes a `<<cypher ...>>` call of its own, which
+Before it, asked as the agent, last episode's model writes a `<<cypher ...>>` call, which
 the agent's role doesn't have: `error: no such tool`. Thirty minutes on an Apple M-series laptop:
 1,675 steps, 52,552 examples, 1.17 passes over the training set. The held-out loss falls from 3.0 to
 0.015 by step 250, and ends at 0.020.
@@ -112,7 +116,7 @@ the agent says the graph has no Okapi. See below.
 `graph_agent_eval.py` runs each held-out task through `agent.py` and `sg serve`, greedily, and checks
 the final sentence and the files, as `agent_eval.py` does: a number has to be in the final sentence,
 and any other answer the sentence has to contain. *Facts right* is whether the graph
-subagents handed back what the task needs, so a wrong answer with the facts right is the agent's own
+subagents handed back what the task needs, so a wrong answer with the facts right is the agent's
 slip.
 
 ```bash
@@ -152,8 +156,8 @@ others, the agent maps a new wording onto a task it knows, and does that task:
 In the wordings training repeats, the agent is back near where episode 21 left it; in the ones
 episode 21 held out, the files role reads a `numbers.txt` that isn't there, and the agent leaves out
 the `write` that "store" asks for. Between episode 21's agent and this one there are two fine-tunes,
-last episode's and this one, and at step 0 last episode's model, asked as the agent, wrote a query of
-its own. Starting from episode 21's agent instead, with last episode's queries as one more role, is
+last episode's and this one, and at step 0 last episode's model, asked as the agent, wrote a query
+directly. Starting from episode 21's agent instead, with last episode's queries as one more role, is
 the run that would tell which of the two cost the held-out wordings.
 
 ## The Okapi, and other slips
