@@ -79,8 +79,8 @@ python mvgpt/sample.py checkpoints/pretrain/model.pt "Once upon a time"
   and a test compares with a tolerance.
 - `python mvgpt/data.py --web N` downloads N + 1 files of about 2 GB each, where the last one is for validation.
   Training on them takes a night on a rented GPU.
-- The container images copy `mvgpt/__init__.py` and `mvgpt/tokenizer.py` from the package. An import of another module
-  in `serve/app.py` or `serve/server.py` breaks them.
+- The container images copy `mvgpt/__init__.py`, `mvgpt/tokenizer.py` and `mvgpt/sampling.py` from the package. An import
+  of another module in `serve/app.py` or `serve/server.py` breaks them.
 - The line numbers in `.pdbrc` and `docs/pdb.md` are those of the tag of their episode, and the code has moved since.
   Look up the line that the comment describes, and give pdb the number alone (`b 154`) for the script it runs.
 - `side-quests/mojo` doesn't compile with Mojo 1.3, which stops `python -m pytest tests side-quests` on a Mac. Run the
