@@ -46,7 +46,9 @@ The mask depends on the case:
 | Several new tokens after cached ones | $1 < T < S$ | `torch.ones(T, S).tril(S - T)`: query $i$ is token $S - T + i$ |
 
 The positions move too: the new tokens come after the cached ones, so `forward` starts their
-positions at `len(cache)` instead of 0.
+positions at `cache.position` instead of 0. `cache.position` is the position of the next token; once
+the cache slides along the window, it stays past the tokens the cache keeps, which is why it is not
+always `len(cache)`.
 
 ```python
 logits, _ = model(prompt, cache=cache)       # the prompt fills the cache
