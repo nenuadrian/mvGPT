@@ -266,6 +266,7 @@ set the code up and send a change.
 
 ### Contributors
 
+- [Beehtrix](https://github.com/Beehtrix), [pull requests](https://github.com/nenuadrian/mvGPT/pulls?q=is%3Apr+author%3ABeehtrix)
 - [Divya Bharti](https://github.com/divya234-hue), [pull requests](https://github.com/nenuadrian/mvGPT/pulls?q=is%3Apr+author%3Adivya234-hue)
 - [moaedsamer](https://github.com/moaedsamer), [pull requests](https://github.com/nenuadrian/mvGPT/pulls?q=is%3Apr+author%3Amoaedsamer)
 - [nenuadrian](https://github.com/nenuadrian), [pull requests](https://github.com/nenuadrian/mvGPT/pulls?q=is%3Apr+author%3Anenuadrian)
