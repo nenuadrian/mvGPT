@@ -71,7 +71,7 @@ def peak_memory(name, T, args):
         torch.cuda.synchronize()
         return torch.cuda.max_memory_allocated() - before
     if args.device == "cpu":
-        # On the CPU, from a process of its own: the most memory it ever held, less what it held before.
+        # On the CPU, from a separate process: the most memory it ever held, less what it held before.
         flags = ["--batch", str(args.batch), "--heads", str(args.heads), "--dtype", args.dtype] + (["--backward"] if args.backward else [])
         out = subprocess.run([sys.executable, __file__, "--device", "cpu", "--peak", name, str(T)] + flags,
                              capture_output=True, text=True, check=True)
@@ -119,7 +119,7 @@ def main():
     parser.add_argument("--peak", nargs=2, metavar=("METHOD", "LENGTH"), help=argparse.SUPPRESS)
     args = parser.parse_args()
 
-    if args.peak:  # in a process of its own, for peak_memory
+    if args.peak:  # in a separate process, for peak_memory
         q, k, v, grad = inputs(args, int(args.peak[1]))
         before = max_rss()
         run_once(METHODS[args.peak[0]], q, k, v, grad, args.backward)

@@ -55,7 +55,7 @@ def main(minutes):
     model = GPT(config).to(device)
     print(f"the draft: {sum(p.numel() for p in model.parameters()) / 1e6:.1f}M parameters, "
           f"the agent: {sum(p.numel() for p in agent.parameters()) / 1e6:.1f}M", flush=True)
-    # Episode 25's training set: the agent's own tasks and its subagents', which the agent was trained to write.
+    # Episode 25's training set: the agent's tasks and its subagents', which the agent was trained to write.
     train = [encode(e, tokenizer, config.block_size) for e in load("train")]
     valid = [encode(e, tokenizer, config.block_size) for e in load("seen")]
     print(f"{len(train):,} training examples, {sum(sum(learn) for _, learn in train):,} tokens to learn, "

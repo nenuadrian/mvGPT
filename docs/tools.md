@@ -19,8 +19,8 @@ Answer: <<calc 37 * 24>> = 888. There are 888 pencils in 37 boxes.
 The model writes `<<calc 37 * 24>>`. `generate_with_tools` in `tools.py` watches each new token, and
 when the text ends with `>>`, gives the arithmetic to the calculator. It appends ` = 888` to the
 text and to the tokens the model reads next, then lets the model carry on. The markers are plain
-text, so the vocabulary, and the export to Hugging Face, don't change. Bigger models use tokens of
-their own for this (Llama 3.1's `<|python_tag|>`).
+text, so the vocabulary, and the export to Hugging Face, don't change. Bigger models use dedicated
+tokens for this (Llama 3.1's `<|python_tag|>`).
 
 The calculator reads the call with Python's `ast` and takes numbers, `+ - * /`, brackets and minus
 signs. A power, a function, a name, an import, a division by zero or a syntax error gives back
@@ -29,7 +29,7 @@ signs. A power, a function, a name, an import, a division by zero or a syntax er
 ```bash
 python -m pytest side-quests/agents/test_tools.py
 python side-quests/agents/tools.py checkpoints/tools/model.pt "What is 48213 * 907?"
-python side-quests/agents/tools.py checkpoints/tools/model.pt "What is 48213 * 907?" --no-tool   # the model writes the result itself
+python side-quests/agents/tools.py checkpoints/tools/model.pt "What is 48213 * 907?" --no-tool   # the model writes the result in place of the calculator
 ```
 
 ## Fifty thousand questions
@@ -53,7 +53,7 @@ questions with numbers that need no call (*numbers*), and the start of web pages
 `tool_sft.py` fine-tunes `pretrain-web` the way `train/sft.py` does, with a mask per token. The loss
 counts the call and the sentence after the result. It skips the question, which the model is
 given, and the calculator's result: a model trained to predict that would be learning arithmetic,
-the job we hand to the calculator. Each segment of an example is encoded on its own, which gives
+the job we hand to the calculator. Each segment of an example is encoded separately, which gives
 the tokens of the whole text, as each starts at a space or punctuation.
 
 Ten minutes on an Apple M-series laptop, batches of 32 at a learning rate of 1e-4: 500 steps, 16,000
@@ -94,4 +94,4 @@ question.
 The loop is how assistants call tools: the model writes a call, the program runs it and puts the
 result in the context, and the tool's output is left out of the loss. The scale is not: one tool
 and about fifty wordings, where assistants choose between many tools described in the prompt,
-with JSON arguments and tokens of their own, fine-tuned on a far wider range of requests.
+with JSON arguments and dedicated tokens, fine-tuned on a far wider range of requests.

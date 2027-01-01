@@ -28,7 +28,7 @@ def main(minutes):
     torch.manual_seed(1337)
     rng = random.Random(1337)
     device = pick_device()
-    # Episode 24's model: the agent, fine-tuned to write Cypher, which it has to learn to do as a role of its own.
+    # Episode 24's model: the agent, fine-tuned to write Cypher, which it has to learn to do as a separate role.
     model, tokenizer, _ = load_checkpoint(os.path.join(CHECKPOINTS, "graph", "model.pt"), device)
     block_size = model.config.block_size
     train = [encode(e, tokenizer, block_size) for e in load("train")]

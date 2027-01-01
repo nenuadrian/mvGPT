@@ -89,7 +89,7 @@ class Names:
             return None  # the name is closed
         node = self.names.find(name)
         # Off the list already, say a name started before the constraint was on, or with no token to carry it on: then
-        # the model writes it on its own.
+        # the model writes it freely.
         tokens = allowed(self.vocab, node, quote) if node is not None else None
         return tokens or None
 

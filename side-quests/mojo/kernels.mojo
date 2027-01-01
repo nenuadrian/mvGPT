@@ -40,7 +40,7 @@ def linear[
     var n = Int(cols)
     if r < Int(rows):
         # With norm, x goes through a LayerNorm first, with its gain and shift. Each warp works out x's mean and
-        # standard deviation for itself, two more reads of a few hundred numbers, which saves a kernel.
+        # standard deviation separately, two more reads of a few hundred numbers, which saves a kernel.
         var mean: Float32 = 0
         var std: Float32 = 1
         comptime if norm:
@@ -59,7 +59,7 @@ def linear[
                 xs = (xs - mean) / std * gain.unsafe_load[width=4](c) + shift.unsafe_load[width=4](c)
             part += (w.unsafe_load[width=4](r * n + c) * xs).reduce_add()
         var acc = warp.sum(part) + b[unsafe_offset=r]
-        # norm, gelu and add are parameters, known when the kernel compiles: each mix of them is its own kernel.
+        # norm, gelu and add are parameters, known when the kernel compiles: each mix of them is a separate kernel.
         comptime if gelu:
             acc = 0.5 * acc * (1 + erf(acc / sqrt(Float32(2))))
         if lane == 0:

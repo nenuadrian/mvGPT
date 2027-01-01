@@ -25,7 +25,7 @@ imports it (into `__mojocache__/`); `max` is Modular's library, which holds Mojo
 
 `kernels.mojo` has episode one's blocks: learned positions, LayerNorm, GELU, biases, and a head tied to the token
 embeddings. Its kernels are `embed`, `linear` (with `norm`, `gelu` and `add` as compile-time parameters, so each mix of
-them compiles to its own kernel) and `attention` over the KV cache. `GPT` is a Mojo struct that Python makes and calls,
+them compiles to a separate kernel) and `attention` over the KV cache. `GPT` is a Mojo struct that Python makes and calls,
 through `PythonModuleBuilder`: its init copies the weights to the GPU once, from one NumPy array of float32 in the
 order `mojo_model.py`'s `flatten` lays them out, and its `step(token, pos, logits)` runs one token through the model
 and writes the next token's logits into a NumPy array. `forward` queues the kernels on the GPU, then the copy of the
@@ -55,7 +55,7 @@ for them.
 
 `mojo_bench.py` writes 200 tokens greedily with PyTorch (MPS), MLX and our kernels, from one checkpoint, taking turns
 with `mlx_bench.py`'s race, and checks that they write the same story. On episode three's fine-tuned model, in tokens a second, each version's
-race recorded on its own:
+race recorded separately:
 
 | | PyTorch (MPS) | MLX | Our kernels |
 |---|---|---|---|

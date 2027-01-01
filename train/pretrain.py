@@ -72,7 +72,7 @@ def learning_rate(step, progress):
 def main(minutes, rope=False, bpe=False, diffusion=False, init=None, modern=False, kv_heads=None, hyena=False,
          experts=0, top_k=2, balance="loss", steps=None, web=False, block=256, batch=BATCH_SIZE, linear=False,
          decay="none", attention_layers=(), name=None):
-    # Each kind of model gets a run folder of its own: pretrain, pretrain-rope, pretrain-rope-bpe, ...
+    # Each kind of model gets a separate run folder: pretrain, pretrain-rope, pretrain-rope-bpe, ...
     moe = f"-moe{experts}" + (f"-top{top_k}" if top_k != 2 else "") + (f"-{balance}" if balance != "loss" else "")
     run_dir = os.path.join(CHECKPOINTS, "pretrain" + ("-rope" if rope else "") + ("-bpe" if bpe else "")
                            + ("-modern" if modern else "") + (f"-kv{kv_heads}" if kv_heads else "")
@@ -82,7 +82,7 @@ def main(minutes, rope=False, bpe=False, diffusion=False, init=None, modern=Fals
         run_dir = os.path.join(CHECKPOINTS, name)
     torch.manual_seed(1337)
     device = pick_device()
-    # The web pages have merges of their own, 32,768 tokens (python mvgpt/data.py --web N).
+    # The web pages have separate merges, 32,768 tokens (python mvgpt/data.py --web N).
     tokenizer = load_tokenizer(True, "web-merges.txt") if web else load_tokenizer(bpe)
     mixer = "hyena" if hyena else "linear" if linear else "attention"
     # A diffusion model attends both ways, and has one more token, [MASK]. On the web pages, no dropout, as in episode

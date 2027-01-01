@@ -43,7 +43,7 @@ from a third one, which [the agent here asks for facts](graph-agent.md).
 ## How the series is made
 
 The voice you hear is often generated with AI, and it's designed to sound like me. The wording follows how I speak and I
-moderate all of it, with many hours going into the curriculum, which is informed by my own experience and research.
+moderate all of it, with many hours going into the curriculum, which is informed by my experience and research.
 
 The videos are built from code as well. The editor and the terminal you see are drawn from the history of the repository
 and from recorded terminal sessions, while the browser pages are real captures.

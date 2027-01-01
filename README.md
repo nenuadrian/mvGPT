@@ -160,7 +160,7 @@ pipeline's files are at the root.
 | [`agents`](side-quests/agents) | 20, 21, 24–28 | A calculator, an agent with subagents, a graph database, constrained and speculative decoding, and attention heads looked at and turned off |
 | [`optimizers`](side-quests/optimizers) | 23 | AdamW, Lion, Sophia and Muon from scratch, raced at their best learning rates |
 | [`hyena`](side-quests/hyena) | 29, 37 | Hyena timed against attention, and measured on loss by position, copying and recall, which episode 37 runs for linear attention too |
-| [`trl`](side-quests/trl) | 30 | GRPO with Hugging Face's TRL, next to our own |
+| [`trl`](side-quests/trl) | 30 | GRPO with Hugging Face's TRL, next to ours |
 | [`moe`](side-quests/moe) | 31 | Which words each expert gets |
 | [`mlx`](side-quests/mlx) | 32 | Our GPT in Apple's MLX, raced against PyTorch, and pretrained in it |
 | [`sae`](side-quests/sae) | 33 | A sparse autoencoder on the web model's stream, its features, and steering |
@@ -203,7 +203,7 @@ python side-quests/agents/graph.py checkpoints/graph/model.pt "What family is th
 python -m pytest side-quests/agents/test_graph.py   # the answers as text, the quotes, the loop, and the questions
 python side-quests/agents/graph_agent_data.py ../smollerGraph/data/wikidata.txt   # the agent's tasks that ask the graph, with episode 21's (run side-quests/agents/agent_data.py first)
 python side-quests/agents/graph_agent_sft.py 30   # fine-tune episode 24's model into the agent with a graph role, for 30 minutes
-python side-quests/agents/graph_agent_eval.py checkpoints/graph-agent/model.pt   # the new tasks, the graph role on its own, and episode 21's tasks
+python side-quests/agents/graph_agent_eval.py checkpoints/graph-agent/model.pt   # the new tasks, the graph role alone, and episode 21's tasks
 python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "How much heavier is the Okapi than the Baikal Seal?"
 python -m pytest side-quests/agents/test_agent.py side-quests/agents/test_graph_agent.py   # the graph role, and each task replayed through the agent
 python side-quests/agents/constrain.py checkpoints/graph-agent/model.pt "How much does the Okapi weigh?"   # the query's name a step at a time, copied from the task

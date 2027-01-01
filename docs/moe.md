@@ -49,7 +49,7 @@ The (token, expert) pairs are sorted by expert, so that each expert's tokens are
 The first version ran each expert as an `MLP` in a `ModuleList`, one matrix multiply per expert. The experts' weights
 are now stacked, `gate` and `up` as experts x 384 x 512 and `down` as experts x 512 x 384, the rows go into one
 block per expert, padded with zeros to the busiest expert's count, and `torch.bmm` runs all the experts at once.
-`MoE.expert(e, x)` runs one expert on its own, for the tests. `tests/test_moe.py` checks each token's output against
+`MoE.expert(e, x)` runs one expert alone, for the tests. `tests/test_moe.py` checks each token's output against
 the weighted sum of its two experts written out token by token.
 
 ## Balancing

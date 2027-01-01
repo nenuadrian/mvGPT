@@ -18,7 +18,7 @@ CALL_SETS = ["seen", "phrasing", "word"]
 
 def after_call(text):
     """The answer the model writes in words, after its call and the result: "There are 888 pencils." With no
-    call, all of it. The result itself doesn't count, whether the calculator wrote it or the model."""
+    call, all of it. The result doesn't count, whether the calculator wrote it or the model."""
     if CLOSE not in text:
         return text
     rest = text.split(CLOSE, 1)[1]

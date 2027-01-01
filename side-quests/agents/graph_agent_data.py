@@ -111,7 +111,7 @@ class Maker:
 
     def fact(self, kind, name):
         """A graph subagent's run for one fact, asked one way every time: the agent's call, what comes back, sg's
-        own answer ("157000", "unknown", "nothing") and the subagent's example."""
+        answer ("157000", "unknown", "nothing") and the subagent's example."""
         if kind == "weight":
             sub = self.graph.property("weight", name, ASK_WEIGHT)
         else:
@@ -159,7 +159,7 @@ class Maker:
         return self.example(task, steps, final, r, kind, subagents, case)
 
     def same_family(self, case=None):
-        """Two families from the graph, and the agent compares them itself: no calculator."""
+        """Two families from the graph, and the agent compares them without the calculator."""
         rng = self.rng
         if case is None:
             case = "missing" if rng.random() < MISSING else "known"
@@ -234,7 +234,7 @@ def build(facts, server=SERVER, train_size=TRAIN, seed=1337):
         train += [maker.make(kind) for _ in range(int(train_size * SHARE[kind]))]
     rng.shuffle(train)
     seen = {(e["role"], e["task"]) for e in train}
-    # The held-out sets draw from a generator of their own, about species, families and file names training never
+    # The held-out sets draw from a separate generator, about species, families and file names training never
     # names, so changing what training asks doesn't change them.
     held_rng = random.Random(seed + 1)
 

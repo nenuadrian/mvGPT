@@ -115,7 +115,7 @@ def test_the_graph_role_keeps_to_cypher(tmp_path, monkeypatch):
                "graph": [" <<calc 1 + 1>>. <<cypher MATCH (s) RETURN s.weight_g>>. The Lion weighs about 157000 grams."]}
     a, _ = agent(tmp_path, scripts)
     run = a.run("agent", "How heavy is the Lion?")
-    assert run.calls[0][1] == "error: no such tool"  # the agent asks the graph; it doesn't query it itself
+    assert run.calls[0][1] == "error: no such tool"  # the agent asks the graph; it doesn't query it directly
     sub = run.calls[1][2]
     assert [r for _, r, _ in sub.calls] == ["error: no such tool", "157000"]  # and the graph has no calculator
     assert run.calls[1][1] == "The Lion weighs about 157000 grams"

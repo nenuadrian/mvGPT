@@ -91,7 +91,7 @@ def masked_mean(x, mask):
 
 
 def main(minutes, kl):
-    # kl weighs the penalty for drifting from the reference; each value gets a folder of its own.
+    # kl weighs the penalty for drifting from the reference; each value gets a separate folder.
     run_dir = os.path.join(CHECKPOINTS, "ppo", f"kl-{kl}")
     torch.manual_seed(1337)
     rng = np.random.default_rng(1337)

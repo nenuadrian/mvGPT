@@ -53,9 +53,9 @@ whole sequence gives.
 ## A decay on the state
 
 RetNet multiplies the state by a number $g$ just under 1 before each token goes in, $S_t = g\, S_{t-1} + \phi(k_t)\,
-v_t^\top$, and token $s$ counts $g^{\,t-s}$ at token $t$. `decay="fixed"` gives the heads a $g$ of their own, from
+v_t^\top$, and token $s$ counts $g^{\,t-s}$ at token $t$. `decay="fixed"` gives each head a different $g$, from
 RetNet's equation 8, $g_h = 1 - 2^{-5-h}$, from $1 - 1/32$ to $1 - 1/1024$ for our six heads. A token's weight halves
-after 22 tokens in the first head and after 710 in the sixth. RetNet's own experiments used a different spread, from $1
+after 22 tokens in the first head and after 710 in the sixth. RetNet's experiments used a different spread, from $1
 - 1/32$ to $1 - 1/512$.
 
 `decay="token"` computes $g$ for each head from the token, the form Mamba-2 has, a number between 0 and 1 for a head

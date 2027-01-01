@@ -153,7 +153,7 @@ class Maker:
             names = []
             while len(names) < rng.randint(2, 4):
                 names.append(self.name(names))
-            contents = {n: self.numbers() for n in names}  # as long as a file added up on its own can be
+            contents = {n: self.numbers() for n in names}  # as long as a file added up alone can be
             everything = [x for n in names for x in contents[n]]
             total = calculate(" + ".join(everything), longest=10_000)
             fs = ", ".join(names[:-1]) + " and " + names[-1]
@@ -182,7 +182,7 @@ class Maker:
         return trace("files", task, steps + [(f"write {g}: {total}", "ok")], f"The total is {total}, saved in {g}.",
                      files, {**files, g: total}, total, kind)
 
-    # The agent: it delegates to the other two roles, and writes and lists files itself.
+    # The agent: it delegates to the other two roles, and writes and lists files directly.
     def agent(self, kind):
         rng = self.rng
         wording = self.wording(AGENT_TASKS, kind)
@@ -211,7 +211,7 @@ class Maker:
             return trace("agent", wording.format(p=problem["task"], g=g),
                          [(f"ask math: {problem['task']}", r), (f"write {g}: {r}", "ok")],
                          f"The answer is {r}, saved in {g}.", {}, {g: r}, r, kind)
-        # Files, delegated: a files subagent adds up each one in a context of its own.
+        # Files, delegated: a files subagent adds up each one in a separate context.
         names = []
         count = rng.randint(1, 4) if kind == "sum_many" else rng.randint(2, 3)
         while len(names) < count:

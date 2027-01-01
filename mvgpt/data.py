@@ -136,7 +136,7 @@ def web_pieces(path, pages=None, size=32 * 2**20):
     # A file's pages, as pieces of text of about 32 MB, in bytes, each page followed by end of text.
     import pyarrow.parquet as pq
 
-    # Each page becomes bytes on its own, and the bytes are joined: joining the pages as one str of 32 MB first
+    # Each page becomes bytes separately, and the bytes are joined: joining the pages as one str of 32 MB first
     # leaves memory behind on macOS each time, as bpe_measure.py memory showed.
     end_of_text = EOT.encode()
     piece, length, seen = [], 0, 0
@@ -156,7 +156,7 @@ def web_pieces(path, pages=None, size=32 * 2**20):
 
 def build_web(shards):
     # FineWeb-Edu: pages from the web that a classifier, trained on a big model's ratings, scored as
-    # educational. Its own merges, as web pages are a different text from the stories.
+    # educational. Separate merges, as web pages are a different text from the stories.
     with ThreadPoolExecutor(4) as downloads:
         paths = list(downloads.map(download_shard, [*range(shards), WEB_SHARDS - 1]))
     merges_path = os.path.join(DATA_DIR, "web-merges.txt")
@@ -183,7 +183,7 @@ def build_web(shards):
     encode(tokenizer, valid, os.path.join(DATA_DIR, "valid-web.bin"))
 
     # Each file in pieces, a piece per thread, appended to one file of tokens. The threads share the tokenizer, as
-    # each call to the C++ encoder has its own cache, of at most 65,536 chunks.
+    # each call to the C++ encoder has a separate cache, of at most 65,536 chunks.
     sizes = []
 
     def measured(pieces):

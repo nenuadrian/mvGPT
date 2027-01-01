@@ -76,7 +76,7 @@ class Sophia(torch.optim.Optimizer):
 
     @torch.no_grad()
     def update_curvature(self):
-        # After a backward pass on labels the model drew from its own predictions (see curvature, below).
+        # After a backward pass on labels the model drew from its predictions (see curvature, below).
         for group in self.param_groups:
             beta2 = group["betas"][1]
             for p in group["params"]:
@@ -112,7 +112,7 @@ class Sophia(torch.optim.Optimizer):
 
 
 def curvature(model, x, optimizer, generator):
-    # SophiaG's estimate, Gauss-Newton-Bartlett: labels drawn from the model's own predictions, and the
+    # SophiaG's estimate, Gauss-Newton-Bartlett: labels drawn from the model's predictions, and the
     # gradient of the loss on them, squared, averages to the curvature.
     logits, _ = model(x)
     logits = logits.view(-1, logits.size(-1))

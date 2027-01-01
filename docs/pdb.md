@@ -23,7 +23,7 @@ traps below).
 ## .pdbrc
 
 pdb reads `.pdbrc` from your home folder, then from the folder it starts in, and runs its lines as if typed at the
-prompt. mvGPT's, at the root of the repo, defines an alias for each check. An alias is a command of our own, and
+prompt. mvGPT's, at the root of the repo, defines an alias for each check. An alias is a custom command, and
 `;;` joins several commands on one line, as pdb has no multi-line definitions. A line that starts with `!` runs as
 Python, which an assignment needs when its name is also a pdb command.
 

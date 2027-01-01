@@ -1,6 +1,6 @@
 name: Website
 
-# Builds the docs and pushes them to the docs branch of nenuadrian/mvgpt-site, whose own workflow joins them with the
+# Builds the docs and pushes them to the docs branch of nenuadrian/mvgpt-site, whose workflow joins them with the
 # pages of the episodes and deploys the website, https://mvgpt.nenuadrian.com. The branch has a single commit, since
 # the docs can be built again from here.
 on:

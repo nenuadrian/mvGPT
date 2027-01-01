@@ -153,7 +153,7 @@ class LruCache {
       entries_.pop_back();
     }
     entries_.emplace_front(std::string(chunk), std::move(ids));
-    // The map's key views the list's own copy of the chunk, which stays put as the list's entries move.
+    // The map's key views the list's copy of the chunk, which stays put as the list's entries move.
     places_[entries_.front().first] = entries_.begin();
   }
 
@@ -172,8 +172,8 @@ class Encoder {
     for (size_t r = 0; r < merges.size(); ++r) ranks_[Key(merges[r])] = static_cast<int>(r);
   }
 
-  // Each special token's text, such as end of text, becomes its id, and the text between them is encoded on its
-  // own, so that no chunk crosses a special token. The cache is the call's own: Encode only reads the encoder, so
+  // Each special token's text, such as end of text, becomes its id, and the text between them is encoded
+  // separately, so that no chunk crosses a special token. The cache belongs to the call: Encode only reads the encoder, so
   // threads can share one.
   std::vector<int> Encode(std::string_view text) const {
     LruCache cache(cache_size_);

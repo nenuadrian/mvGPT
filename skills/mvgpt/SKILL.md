@@ -1,6 +1,6 @@
 ---
 name: mvgpt
-description: Try mvGPT, train a small GPT on your own machine, or change the code and send a pull request. Use when someone wants to run, train, fine-tune, learn from or contribute to mvGPT, the minimum viable GPT in PyTorch at github.com/nenuadrian/mvGPT.
+description: Try mvGPT, train a small GPT on your machine, or change the code and send a pull request. Use when someone wants to run, train, fine-tune, learn from or contribute to mvGPT, the minimum viable GPT in PyTorch at github.com/nenuadrian/mvGPT.
 ---
 
 # mvGPT

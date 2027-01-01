@@ -44,7 +44,7 @@ $$
 
 A row of $W_\text{dec}$ is the direction of a feature. The directions are kept at a length of 1 after each step, so that how
 strongly a feature is there is its activation alone; the encoder starts as the decoder's transpose, so that a feature
-first fires along its own direction. The stream is scaled by a fixed `scale`, from a first batch, so that its tokens
+first fires along its direction. The stream is scaled by a fixed `scale`, from a first batch, so that its tokens
 are about `sqrt(d_model)` long. With an expansion of 16 and `k=32`, it has 12,288 features, 32 per token.
 
 `sae.py train` takes the stream of random training windows as it goes, 4,096 tokens a step, and minimises the error

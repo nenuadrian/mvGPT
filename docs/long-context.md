@@ -12,7 +12,7 @@ what the longer window costs.
 
 ## Past the window
 
-Each of a head's 32 pairs of channels turns at its own speed, $\theta_i = 10000^{-2i/64}$ radians per
+Each of a head's 32 pairs of channels turns at a different speed, $\theta_i = 10000^{-2i/64}$ radians per
 position, and a query's score against a key depends on $(n - m)\,\theta_i$, the distance between the
 two tokens times each pair's speed. In a window of 1,024 tokens, pair 0 turns about 163 times, while
 pair 31 turns about 7.8°. At 4,096 tokens apart, pair 31 is at about 31°, a difference no query and key
@@ -123,9 +123,9 @@ for Llama 2). Each run
 is fifteen minutes on an Apple M4 Pro, 127 steps and about 2.1 million tokens, at about 2,300 tokens a second, against the 3.6 billion the model was
 pretrained on.
 
-On the 64 pages of `long.py`, each fine-tuned model against a sliding window of its own weights:
+On the 64 pages of `long.py`, each fine-tuned model against a sliding window of its weights:
 
-| Model | In the window | Past it | Past it, with its own sliding window |
+| Model | In the window | Past it | Past it, with a sliding window |
 | --- | --- | --- | --- |
 | The web model, a sliding window | 3.104 | 3.138 | |
 | Position interpolation, no training | 4.410 | 4.612 | |
@@ -137,7 +137,7 @@ On the 8 held-out pages each run evaluates, position interpolation's loss past t
 4.70 to 3.30, still falling at the end, and YaRN's from 3.26 to 3.19 in the first 20 steps, where it
 stays: YaRN needs less training to read the longer window, as its paper says. Fine-tuned, YaRN's loss
 past the window is below the sliding window of the model it started from, so it uses the tokens far
-back on ordinary web pages. Position interpolation uses them too, below its own sliding window, from
+back on ordinary web pages. Position interpolation uses them too, below its sliding window, from
 higher up. The pass key didn't improve with YaRN's fine-tuning: nothing in web pages asks for a number
 from 4,000 tokens back.
 
@@ -164,6 +164,6 @@ window of 4K.
 python side-quests/long-context/long.py checkpoints/pretrain-web/model.pt      # loss by position: a sliding window, and each method with no training
 python side-quests/long-context/passkey.py checkpoints/pretrain-web/model.pt   # the pass key, by length, for each method
 python side-quests/long-context/long_train.py yarn 15                          # fine-tune, stretched with yarn (or pi, ntk, parts), to checkpoints/long-yarn
-python side-quests/long-context/long.py checkpoints/long-yarn/model.pt         # a stretched model, as it is, against its own sliding window
+python side-quests/long-context/long.py checkpoints/long-yarn/model.pt         # a stretched model, as it is, against its sliding window
 python -m pytest tests/test_long.py
 ```

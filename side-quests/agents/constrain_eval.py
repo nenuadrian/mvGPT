@@ -64,7 +64,7 @@ def main():
         off = " / ".join(f"{row[m]['off_graph']:.0%}" for m in modes)
         print(f"{set_name:<12}" + "".join(f"{row[m]['right']:>9.1%}" for m in modes) + f"    {off}", flush=True)
 
-    # The agent's own tasks, with its graph subagents writing freely, then copying their names from their tasks.
+    # The agent's tasks, with its graph subagents writing freely, then copying their names from their tasks.
     agent_modes = ["free", "task"]
     print(f"\nthe agent, on episode 25's tasks\n{'set':<12}" + "".join(f"{m:>9}" for m in agent_modes)
           + "    facts right")

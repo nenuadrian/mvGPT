@@ -96,7 +96,7 @@ def main():
     model = DDP(torch.compile(raw) if args.compile else raw,
                 device_ids=[int(device.split(":")[1])] if device.startswith("cuda") else None)
     train = "train-web.bin" if args.web else "train-full-bpe.bin" if args.full else "train-bpe.bin"
-    # The held-out stories are the ones the laptop's models were measured on; the web has pages of its own.
+    # The held-out stories are the ones the laptop's models were measured on; the web has separate pages.
     valid = "valid-web.bin" if args.web else "valid-bpe.bin"
     splits = {"train": np.memmap(os.path.join(DATA_DIR, train), dtype=np.uint16, mode="r"),
               "valid": np.memmap(os.path.join(DATA_DIR, valid), dtype=np.uint16, mode="r")}

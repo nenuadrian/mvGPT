@@ -64,7 +64,7 @@ def literal(text):
 @torch.no_grad()
 def generate_with_graph(model, tokenizer, ids, max_new_tokens=192, use_tool=True, server=SERVER):
     """Writes after ids, one token at a time; when a call closes, sg serve's answer goes in after it.
-    Returns the new ids and the calls, each (query, result). use_tool=False lets the model write its own."""
+    Returns the new ids and the calls, each (query, result). use_tool=False lets the model write the results."""
     model.eval()
     device = next(model.parameters()).device
     cache = KVCache(model.config.n_layer)

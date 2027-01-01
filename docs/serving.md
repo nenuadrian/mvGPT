@@ -47,7 +47,7 @@ likeliest token each time.
 | 500 | An error in the model, which goes to the log. The server carries on with the next batch |
 
 `parse` checks a request before it joins a batch, since the requests in a batch share the model's step, and a value
-that raises there would fail them all. OpenAI's own Python client works with the server when pointed at it:
+that raises there would fail them all. OpenAI's Python client works with the server when pointed at it:
 
 ```python
 from openai import OpenAI
@@ -64,7 +64,7 @@ punctuation (`Sam ' s`), so the server joins its tokens with `detokenize`, as th
 
 ## How it's built
 
-Python's `ThreadingHTTPServer` gives each connection a thread of its own. The thread reads the
+Python's `ThreadingHTTPServer` gives each connection a separate thread. The thread reads the
 request, puts it on a queue and waits on an event. The model runs on one thread, which takes
 requests from the queue, writes them, and sets their events, and each connection's thread then
 sends its answer. The model never runs on two threads at once, and the connections never wait on
@@ -127,10 +127,10 @@ column. Two things keep the padding from changing what's written:
 
 - **The attention mask**, a 1 for each token and a 0 for each pad, tells attention to leave the pads
   out, so no token attends to one.
-- **The positions**, `mask.cumsum(1) - 1`, count each row's own tokens, not the pads in front of
+- **The positions**, `mask.cumsum(1) - 1`, count each row's tokens, not the pads in front of
   them, so a prompt's first token is at position 0 however much padding it has.
 
-Each request keeps its own temperature, as a column of them that divides the logits, and its own
+Each request keeps a separate temperature, as a column of them that divides the logits, and a separate
 top k: its k-th largest logit, read from the largest k in the batch. A request that's finished, at
 the end of text or at its `max_tokens`, keeps its row until the whole batch is done, and what the
 row writes is dropped. [`tests/test_server.py`](https://github.com/nenuadrian/mvGPT/blob/main/tests/test_server.py)

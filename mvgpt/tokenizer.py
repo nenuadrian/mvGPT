@@ -78,7 +78,7 @@ class BPETokenizer:
         # Any text is bytes, and each byte is a token, so there's no unknown token.
         self.unk_id = None
         self.id_to_token = [t.decode("utf-8", errors="replace") for t in self.token_bytes] + [PAD, EOT]
-        # The C++ finds padding's and end of text's own text, and gives them their ids.
+        # The C++ finds padding's and end of text's text, and gives them their ids.
         self.encoder = bpe.Encoder(self.merges, {PAD.encode(): self.pad_id, EOT.encode(): self.eot_id})
 
     def __len__(self):

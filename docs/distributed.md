@@ -6,7 +6,7 @@ description: "Data parallelism with torchrun and DDP, a model the shape of GPT-2
 
 Every model so far trained for ten minutes on a laptop. `train/pretrain_ddp.py` trains one about six times
 bigger, GPT-2 small's shape, on four GPUs rented by the hour, with data parallelism: each GPU holds a
-whole copy of the model and trains on batches of its own, and after each backward pass, the GPUs
+whole copy of the model and trains on separate batches, and after each backward pass, the GPUs
 average their gradients, so all the copies take the same step and stay the same.
 
 ## In the code

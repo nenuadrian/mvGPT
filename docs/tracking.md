@@ -5,7 +5,7 @@ description: "Following the runs in TensorBoard, and reading their logs in Pytho
 # Watching training
 
 `train/pretrain.py` and `train/sft.py` log each run to [TensorBoard](https://www.tensorflow.org/tensorboard),
-through PyTorch's `SummaryWriter`. Each run gets a folder of its own under `runs/`, named after the
+through PyTorch's `SummaryWriter`. Each run gets a separate folder under `runs/`, named after the
 run and when it started, such as `runs/sft-20261015-101500`. A new run doesn't overwrite the last
 one, so runs can be compared side by side.
 
@@ -26,7 +26,7 @@ Scalars tab has a chart per tag, and its Text tab has the samples, by step.
 
 ## Reading the logs in Python
 
-The logs are TensorBoard's event files, and TensorBoard's own reader, `EventAccumulator`, loads them
+The logs are TensorBoard's event files, and TensorBoard's reader, `EventAccumulator`, loads them
 in Python. [`mvgpt/plot.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/plot.py) uses it to print each
 tag and the samples, and plots the loss and the learning rate with matplotlib:
 

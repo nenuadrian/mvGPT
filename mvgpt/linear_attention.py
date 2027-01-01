@@ -128,7 +128,7 @@ class LinearAttention(nn.Module):
         self.resid_dropout = nn.Dropout(config.dropout)
 
     def reset_gate(self):
-        # Called after the model's own initialisation, which zeroes every Linear's bias.
+        # Called after the model's initialisation, which zeroes every Linear's bias.
         if self.decay == "token":
             with torch.no_grad():
                 self.gate.bias.copy_(self.gate_bias)

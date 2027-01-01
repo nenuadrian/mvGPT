@@ -52,7 +52,7 @@ python -m pytest tests
 python evaluate/summary.py
 ```
 
-The tests compare our code with a reference, such as PyTorch's own attention or the same model without
+The tests compare our code with a reference, such as PyTorch's attention or the same model without
 its cache, and skip what your machine can't run.
 
 | Folder | What is in it |

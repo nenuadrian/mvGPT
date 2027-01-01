@@ -69,7 +69,7 @@ since $r_t$ is a reward, and $\beta$ is the KL weight on the command line. The m
 without the instructions and the padding.
 
 Putting the KL penalty in the reward instead, as InstructGPT did, made its noise larger than the
-reward's own spread at this scale, and the policy learned little. A critic that shared its gradients
+reward's spread at this scale, and the policy learned little. A critic that shared its gradients
 with the policy's channels collapsed it.
 
 ```bash
@@ -90,11 +90,11 @@ Ten minutes of each, from the fine-tuned model, on an Apple M4 Pro, measured by 
 | Loss on instructions' stories | 2.13 | 2.58 | 2.23 | 2.15 |
 
 With a KL weight of 0.05, PPO takes the share of words used from 27% to 45% while it trains,
-evaluation by evaluation, and its stories still end on their own, for a quarter of DPO's cost on
+evaluation by evaluation, and its stories still end without being cut off, for a quarter of DPO's cost on
 plain stories. With ten times the weight, the penalty holds the policy at the reference, and it
 learns next to nothing: the weight sets how far the policy moves from the reference to raise the reward.
 
-PPO writes its own stories as it trains, so it sees what the policy does now, where DPO learns from
+PPO writes its stories as it trains, so it sees what the policy does now, where DPO learns from
 pairs written once, by the fine-tuned model. It's also slower per update and has more to tune: the
 KL weight, the clip, the learning rate, the critic. A reward written in code can be gamed:
 with the KL penalty in the reward and a small weight, an earlier version learned to write
