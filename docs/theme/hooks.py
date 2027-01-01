@@ -4,7 +4,8 @@
 - Replace <!-- diagram: name --> with the SVG from diagrams.py, and draw the one that a page's front matter names.
 - Replace <!-- pages --> with the pages of the navigation and the descriptions in their front matter.
 - Give the home page the rows of notebooks.md and the words that drift behind its hero.
-- Point links that leave docs/ at GitHub, and link the paths in the text to their files there."""
+- Point links that leave docs/ at GitHub, and link the paths in the text to their files there.
+- Mark the tables with the shape they take on a phone (tables.py)."""
 
 import hashlib
 import logging
@@ -20,6 +21,7 @@ from mkdocs.utils import meta
 
 sys.path.insert(0, str(Path(__file__).parent))
 import diagrams as drawings  # noqa: E402
+import tables  # noqa: E402
 
 REPOSITORY = "https://github.com/nenuadrian/mvGPT/"
 GITHUB = REPOSITORY + "blob/main/"
@@ -151,7 +153,7 @@ def on_page_content(html, page, config, files):
             return match.group(0)
         return drawings.html(name, link)
 
-    return DIAGRAM.sub(draw, link_code(html))
+    return DIAGRAM.sub(draw, tables.mark(link_code(html)))
 
 
 def on_post_build(config):

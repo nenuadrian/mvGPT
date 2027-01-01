@@ -65,7 +65,7 @@ The SiLU side works as a gate: for each channel of each token, it scales the up 
 amount computed from the input, with weights of its own. With three matrices instead of two, the
 hidden layer is two thirds as wide, $\frac{8}{3}d$ in place of $4d$, rounded up to a multiple of 64:
 1,024 for mvGPT's 384, so
-$3 \times 384 \times 1{,}024 = 2 \times 384 \times 1{,}536 = 1{,}179{,}648$ weights either way. In the
+$3 \times 384 \times 1{,}024$ and $2 \times 384 \times 1{,}536$ are both 1,179,648 weights. In the
 paper's Table 1, after 524,288 steps, SwiGLU's held-out log-perplexity is 1.636, against 1.679 for
 GELU and 1.677 for ReLU, and GEGLU, with GELU as the gate, is a little lower, at 1.633. The paper
 offers no explanation for why, and attributes their success "to divine benevolence".
