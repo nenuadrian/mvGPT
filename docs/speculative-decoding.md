@@ -38,8 +38,8 @@ python side-quests/agents/speculative_bench.py checkpoints/graph-agent/model.pt
 
 ## Guesses, checked in one pass
 
-`speculative.passes` decodes greedily a pass at a time. Each pass takes the model's next token,
-from the logits of the pass before, and the draft's guesses at the tokens after it, through the model
+`speculative.passes` decodes a pass at a time, greedily unless it's given a temperature. Each pass takes
+the model's next token, from the logits of the pass before, and the draft's guesses at the tokens after it, through the model
 together. The argmax at each position is the token the model writes after it, so a guess is kept
 while it's that token: the first if it's what the model writes after its token, the second if it's what
 it writes after the first, and so on. The guesses it didn't keep come off the KV cache
@@ -90,6 +90,33 @@ Lookup finds `cypher` in the prompt's line of tools and nothing else: the query'
 the prompt, and `King` in quotes is a different token from the task's ` King`. The draft model knows
 the template.
 
+## With a temperature
+
+With `--temperature`, the model draws its tokens, and the rule of the two papers gives the text the same
+distribution as the model's samples. Take a position where the model draws from p and the draft from q. A guess x is kept with probability
+min(1, p(x) / q(x)): always, if the model writes it at least as often as the draft does, and in that proportion if not.
+At the first guess turned down, the next token is drawn from max(0, p - q), scaled to add up to 1, which is the part
+of p that the kept guesses don't cover. The two add up to p:
+
+- x is guessed and kept with probability q(x) · min(1, p(x) / q(x)) = min(p(x), q(x)).
+- A guess is turned down with probability 1 - Σ min(p, q), which is also what max(0, p - q) adds up to. So x comes
+  from there with probability max(0, p(x) - q(x)).
+- min(p, q) + max(0, p - q) = p.
+
+The draft model draws its guesses at the same temperature. Lookup is sure of its guess, so its q is 1 there: the guess is
+kept with probability p(x), and x can't be drawn after it's turned down. At temperature 0, p has all of its weight on
+the likeliest token, and the rule is the greedy check above.
+
+`test_speculative.py` adds up the distribution of the next token over each guess, and compares it with p, without
+drawing a sample. A second test draws 4,000 short texts from a tiny model with each draft, and compares how often each
+came with its exact probability.
+
+```bash
+python side-quests/agents/speculative.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" --draft lookup --temperature 0.8
+```
+
+The agent below decodes greedily, and so do the numbers on this page.
+
 ## In the agent
 
 `Agent(..., draft=)` checks the guesses through episode 26's constraint, so a guess that would take a
@@ -118,19 +145,6 @@ at batch 1 goes with its four layers more than with its size.
 ## What's real, and what's scaled down
 
 Checking a draft's guesses in one pass is how serving systems such as vLLM speed up a model at small
-batches, with prompt lookup and small draft models among their drafts. Here decoding is greedy; with
-sampling, the papers keep a guess with a probability from the two models' probabilities, and at the
-first one turned down, draw the model's token from what's left of its distribution, so the text keeps
-the model's distribution. With $p$ for the model's probabilities and $q$ for the draft's, a guess $g$ is kept with the
-probability $a(g)$, and a token to replace it is drawn from $p'$.
-
-$$
-a(g) = \min\left(1, \frac{p(g)}{q(g)}\right) \qquad p'(x) = \frac{\max(0,\; p(x) - q(x))}{\sum_z \max(0,\; p(z) - q(z))}
-$$
-
-A token $x$ then comes from a kept guess with the probability $q(x)\, a(x) = \min(p(x), q(x))$. A guess is turned down with
-the probability $1 - \sum_z \min(p(z), q(z))$, which equals the denominator of $p'$, and the token drawn after that is $x$
-with $\max(0, p(x) - q(x))$ in total. The two add up to $p(x)$.
-
-The draft here guesses one line of tokens, where methods such as
+batches, with prompt lookup and small draft models among their drafts. How much faster the rule for a temperature
+is hasn't been measured here. The draft guesses one line of tokens, where methods such as
 Medusa and EAGLE guess a tree of them, with small heads on the model, and check the tree in one pass.
