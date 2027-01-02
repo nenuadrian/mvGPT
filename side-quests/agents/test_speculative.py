@@ -23,7 +23,7 @@ def greedy(model, ids, n):
 def test_the_text_is_greedy_decodings():
     model, ids = tiny(0), [1, 2, 3, 4, 1, 2, 3]
     want = greedy(model, ids, 40)
-    # No draft, guesses from the text, a draft that's another model, and the model as its draft.
+    # No draft, guesses from the text, a draft that's another model, and the model as the draft.
     for draft in (None, Lookup(), Draft(tiny(1)), Draft(model)):
         assert generate(model, ids, draft, max_new_tokens=40)[0] == want
 
@@ -76,7 +76,7 @@ def test_the_text_has_the_models_distribution():
         assert (seen / n - exact).abs().sum() / 2 < 0.05
 
 
-def test_a_draft_that_is_the_model_keeps_its_samples():
+def test_the_guesses_of_a_draft_that_is_the_model_are_all_kept():
     torch.manual_seed(0)
     model = tiny(0)
     _, count = generate(model, [1, 2, 3], Draft(model, k=4), max_new_tokens=100, temperature=1.0)

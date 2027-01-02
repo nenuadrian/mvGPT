@@ -60,7 +60,7 @@ The table in the [README](../../README.md#each-episode-in-colab) opens them.
 5. Show the person the samples and the loss during the run, with [TensorBoard](../../docs/tracking.md) or from the
    output. It worked if the validation loss fell and `mvgpt/sample.py` writes a story in English.
 
-To explain a part, read its page in [the docs](../../docs/getting-started.md#pages-by-topic) and its code with the person, in place of an
+To explain a part, read the page about it in [the docs](../../docs/getting-started.md#pages-by-topic) and the code with the person, in place of an
 answer from memory. The code differs from other GPTs in places.
 
 ## Contribute

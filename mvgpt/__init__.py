@@ -1,1 +1,1 @@
-"""mvGPT: the model, its tokenizers and data, checkpoints, sampling and the Hub."""
+"""mvGPT: the model, the tokenizers and data, checkpoints, sampling and the Hub."""

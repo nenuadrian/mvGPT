@@ -37,7 +37,7 @@ def test_by_parts_keeps_the_fast_pairs_and_slows_the_slow_ones_by_the_factor(sca
     assert between.any() and ((parts[between] < speeds[between]) & (parts[between] > speeds[between] / 4)).all()
 
 
-def test_yarn_lengthens_queries_and_keys_by_its_temperature():
+def test_yarn_lengthens_queries_and_keys_by_the_temperature():
     cos, sin = rotary(0, 100, 64, "cpu", "yarn", 4, 1024)
     m = 0.1 * math.log(4) + 1
     assert torch.allclose(cos**2 + sin**2, torch.full_like(cos, m**2))
@@ -53,7 +53,7 @@ def test_stretching_by_1_changes_nothing(scaling):
 
 
 @pytest.mark.parametrize("scaling", SCALINGS)
-def test_a_stretched_model_reads_past_its_window_and_the_cache_matches_the_whole_sequence(scaling):
+def test_a_stretched_model_reads_past_the_window_and_the_cache_matches_the_whole_sequence(scaling):
     model = tiny()
     stretched = GPT(stretch(model.config, scaling, 4)).eval()
     stretched.load_state_dict(model.state_dict())

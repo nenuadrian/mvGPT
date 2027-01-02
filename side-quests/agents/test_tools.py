@@ -65,7 +65,7 @@ def test_the_result_goes_in_after_the_call():
     assert [tokenizer.decode(f) for f in model.fed if len(f) > 1][-1] == "> = 888"
 
 
-def test_without_the_tool_the_model_writes_its_own():
+def test_without_the_tool_the_model_writes_the_result():
     tokenizer = BPETokenizer([])
     script = tokenizer.encode(" <<calc 2 + 2>> = 5") + [tokenizer.eot_id]
     out, calls = generate_with_tools(Scripted(tokenizer, script), tokenizer, tokenizer.encode("A:"), use_tool=False)

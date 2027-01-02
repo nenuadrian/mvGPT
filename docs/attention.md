@@ -1,10 +1,10 @@
 ---
-description: "Attention written out to keep its weights, the logit lens, a page to look at the 144 heads with, and heads turned off to test what they do."
+description: "Attention written out to keep the weights, the logit lens, a page to look at the 144 heads with, and heads turned off to test what they do."
 ---
 
 # Inside the model
 
-The [agent's graph role](graph-agent.md) copies a name from its task into a Cypher query, and
+The [agent's graph role](graph-agent.md) copies a name from the task into a Cypher query, and
 [episode 26](constrained-decoding.md) found where it copies wrong. Here we look inside the model
 while it copies: what each attention head looks at, and what each layer would write next. Then we
 turn heads off, to test what we saw.
@@ -20,7 +20,7 @@ python side-quests/agents/interpret.py checkpoints/graph-agent/model.pt heads   
 
 A head's weights are $A = \text{softmax}(QK^\top / \sqrt{d_k} + M)$, with $d_k = 64$ and a mask $M$ that is $-\infty$ for
 later tokens and 0 for the rest. $A$ has a row per token, each row's weights zero or more and adding up to one over the
-tokens before it and its place.
+tokens up to and including that one.
 `F.scaled_dot_product_attention` doesn't hand them back, so with `CausalSelfAttention.keep` on,
 attention is written out as [episode 13](flash-attention.md)'s `attention_by_hand` does, and the
 weights are kept. `interpret.attention` returns them for each layer and head: layers, heads, tokens,
@@ -53,9 +53,9 @@ picked. Each weight is a byte, so a prompt's heads fit in under a megabyte.
 
 On the King Penguin's query:
 
-- **A previous-token head:** layer 10, head 1 puts 0.95 of its attention, from `Penguin` in the query, on
+- **A previous-token head:** layer 10, head 1 puts 0.95 of the attention, from `Penguin` in the query, on
   the token before it, `King`.
-- **A resting head:** layer 9, head 5 puts most of its attention on the first token, `R`, as many heads do.
+- **A resting head:** layer 9, head 5 puts most of the attention on the first token, `R`, as many heads do.
 - **Heads that look at the name:** from the name's opening quote, layer 12, head 1 puts 0.92 on `King` in the
   task, and from `King`, 0.97 on `Penguin`, the next word of the name. Head 4 puts 0.96 on `King` too, though
   over the questions below it scores 58%, to head 1's 92%. Averaged over layer 12's heads, half the attention
@@ -63,7 +63,7 @@ On the King Penguin's query:
   from those two heads.
 
 On the Okapi's query (`'Oakapi'`), that head puts 0.94 on ` Ok` in the task from the opening quote,
-the right place, and head 4 puts 0.95 there. As with `King`, the name in the task has its word's space at
+the right place, and head 4 puts 0.95 there. As with `King`, the name in the task has the word's space at
 the front, and inside the quotes the model needs the token without it: `King` gets 96% there, and `Ok`
 gets 0.009%, so the model writes `O`. From the `O`, the head moves on to `ap`, with 0.72, as if the `k`
 were written, and the lens says `ak`. From the quote, the head looks at the right place; it's the tokens
@@ -71,7 +71,7 @@ that go wrong, and the head follows them.
 
 ## Heads turned off
 
-`interpret.py heads` scores each head by the share of its attention that goes to the name in the task,
+`interpret.py heads` scores each head by the share of the attention that goes to the name in the task,
 from the tokens that write the name into the query (the opening quote and each name token but the
 last), over episode 24's 200 held-out questions in the training's wordings. The top: layer 12, head 1
 (92%), layer 11, head 5 (86%), layer 12, head 8 (81%), layer 12, head 7 (78%). Then the graph role asks
@@ -87,7 +87,7 @@ the 200 questions with the top heads turned off, and with as many random heads, 
 
 *Names right* is the share of the queries that name something that name the right thing. With the top
 four off, the role loses 16 points, and the names it writes lose 6: other heads carry the name too, and
-these heads do other work. With the top eight off, it still names something in 134 of its 200 answers,
+these heads do other work. With the top eight off, it still names something in 134 of the 200 answers,
 and 3 of those names are right, so between them the eight do carry the name; some answers write no query
 at all (`<<calc the -i +z>>`). The random heads are drawn from the whole model, and of their 24 heads for
 eight off, 4 are in the last two layers, where the top eight have 7: so this can't tell heads that look at

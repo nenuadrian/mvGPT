@@ -47,12 +47,12 @@ def write(model, batch, pad_id, eos_id):
     top_p = torch.tensor([[r.top_p] for r in batch]) if any(r.top_p < 1 for r in batch) else None
     past, writing = None, list(batch)
     for _ in range(max(r.max_tokens for r in batch)):
-        # A row's positions count its tokens, not the padding in front of them.
+        # A row's positions count the tokens, not the padding in front of them.
         positions = (mask.cumsum(1) - 1).clamp(min=0)[:, -x.size(1):]
         out = model(x, attention_mask=mask, position_ids=positions, past_key_values=past, use_cache=True)
         past = out.past_key_values
         logits = out.logits[:, -1] / temperature
-        # Each row keeps its top k: its k-th largest logit, among the largest k of the batch.
+        # Each row keeps the top k: the k-th largest logit, among the largest k of the batch.
         kth = torch.topk(logits, int(top_k.max())).values.gather(1, top_k - 1)
         logits[logits < kth] = -float("inf")
         if top_p is not None:
@@ -61,7 +61,7 @@ def write(model, batch, pad_id, eos_id):
         mask = torch.cat([mask, torch.ones_like(x)], dim=1)
         for r, token in zip(batch, x[:, 0].tolist()):
             if r not in writing:
-                continue  # finished: its row still runs with the others, and what it writes is dropped
+                continue  # finished: the row still runs with the others, and what it writes is dropped
             if token == eos_id:
                 r.finish_reason = "stop"
                 writing.remove(r)

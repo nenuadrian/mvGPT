@@ -12,12 +12,12 @@ def tiny(n_kv_head, modern):
 
 
 @pytest.mark.parametrize("modern", [False, True])
-def test_gqa_is_multi_head_attention_with_each_key_and_value_head_repeated_for_its_group(modern):
+def test_gqa_is_multi_head_attention_with_each_key_and_value_head_repeated_for_the_group(modern):
     gqa, mha = tiny(2, modern), tiny(None, modern)
     state = gqa.state_dict()
     for name, w in state.items():
         if ".k_proj." in name or ".v_proj." in name:
-            # 2 heads of 8 channels, each repeated for the 3 query heads of its group: 6 heads, as in mha.
+            # 2 heads of 8 channels, each repeated for the 3 query heads of the group: 6 heads, as in mha.
             state[name] = w.view(2, 8, *w.shape[1:]).repeat_interleave(3, dim=0).reshape(48, *w.shape[1:])
     mha.load_state_dict(state)
     idx = torch.randint(50, (2, 16))

@@ -27,7 +27,7 @@ def flash_attention_pytorch(q, k, v, block=64):
         m = torch.full(qi.shape[:-1], float("-inf"), device=q.device)  # the largest score so far, per row
         l = torch.zeros(qi.shape[:-1], device=q.device)  # the sum of exp(score - m) so far
         acc = torch.zeros(qi.shape, device=q.device)  # the values, weighed by exp(score - m), so far
-        # Causal: the queries in this block see no key past its last row.
+        # Causal: the queries in this block see no key past the last row.
         for j in range(0, i + qi.size(2), block):
             kj, vj = k[:, :, j : j + block], v[:, :, j : j + block]
             s = (qi @ kj.transpose(-2, -1)).float()

@@ -13,7 +13,7 @@ reward model and no reinforcement learning.
 
 For a model like ChatGPT, people compare answers. Here, the preference is scored by code, as the
 share of the words an instruction asks for that a story uses, with the matching `evaluate/evaluate.py` uses
-(a word counts in its plural, or with -d, -ed or -ing). [`train/preferences.py`](https://github.com/nenuadrian/mvGPT/blob/main/train/preferences.py)
+(a word counts in the plural, or with -d, -ed or -ing). [`train/preferences.py`](https://github.com/nenuadrian/mvGPT/blob/main/train/preferences.py)
 has the fine-tuned model write four stories for each instruction that asks for words, at a
 temperature of 1, and pairs the story that uses the most of the words, as the chosen one, with the
 story that uses the fewest, as the rejected one. Ties are skipped, as they say nothing about which

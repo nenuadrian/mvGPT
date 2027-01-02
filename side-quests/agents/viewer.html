@@ -40,7 +40,7 @@ button.on { border-color: var(--accent); color: var(--accent); }
 <main>
   <div>
     <div class="panel"><div class="label" id="text-label"></div><div id="text"></div>
-      <div class="note">Pick a token: the shading is how much of its attention goes to each token before it.</div></div>
+      <div class="note">Pick a token: the shading is how much of the attention goes to each token before it.</div></div>
     <div class="panel" style="margin-top: 22px"><div class="label">The logit lens: the next token, layer by layer</div>
       <div id="lens"></div></div>
   </div>
@@ -95,7 +95,7 @@ function patterns() {
   }
 }
 function copies() {
-  // Each head as one colour: the share of its attention on the name in the task, from interpret.py heads.
+  // Each head as one colour: the share of the attention on the name in the task, from interpret.py heads.
   const top = Math.max(...D.copy.flat());
   for (const [c, l, h] of cells) {
     const ctx = c.getContext("2d"), v = D.copy[l][h] / top;

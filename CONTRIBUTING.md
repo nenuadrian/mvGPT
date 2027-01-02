@@ -8,10 +8,10 @@ You'll be credited in the README and in a video, whether or not your change ends
 
 ## What helps
 
-- An idea of yours for the model, its training or the way it runs. It doesn't have to suit a video. If it's
+- An idea of yours for the model, the training or the way it runs. It doesn't have to suit a video. If it's
   a large one, open an [issue](https://github.com/nenuadrian/mvGPT/issues) first, where we can work out how it
   fits with the rest of the code.
-- A side quest, which is an experiment that steps off the training pipeline and has its scripts in a
+- A side quest, which is an experiment that steps off the training pipeline and has scripts in a
   folder of `side-quests/`. [Side quests](docs/side-quests.md) lists the ones that are there.
 - A bug, or a place where the code and a page of the docs disagree.
 - A notebook that no longer runs on Colab. Say which cell stops, and with what error.
@@ -53,7 +53,7 @@ python evaluate/summary.py
 ```
 
 The tests compare our code with a reference, such as PyTorch's attention or the same model without
-its cache, and skip what your machine can't run.
+the cache, and skip what your machine can't run.
 
 | Folder | What is in it |
 |---|---|
@@ -72,11 +72,11 @@ its cache, and skip what your machine can't run.
   checks wait until I've had a look and started them.
 - Say how you tested it. The output of `python -m pytest tests` on your machine still helps, along with the machine
   it ran on, since a Mac or an NVIDIA GPU can give a different result.
-- A change that claims a better loss or a faster run needs its numbers, with the command, the seed, the
+- A change that claims a better loss or a faster run needs the numbers, with the command, the seed, the
   hardware and the same run without the change.
 - `mvgpt/model.py` stays plain PyTorch that a newcomer can follow, even where a cleverer version would be
   shorter.
 - The table of notebooks in the README and the page `docs/notebooks.md` are written by a script of mine.
   Open an issue for a mistake in those.
-- The tags of an episode stay as they were in its video, while your change goes on `main` after them.
+- The tags of an episode stay as they were in the video, while your change goes on `main` after them.
 - The code is under the [MIT license](LICENSE), and your contribution goes out under it too.

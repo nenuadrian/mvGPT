@@ -1,10 +1,10 @@
 """SVG diagrams for the docs.
 
-DIAGRAMS has boxes in columns from left to right, each a link to its page. Lines turn on vertical tracks in
+DIAGRAMS has boxes in columns from left to right, each a link to a page. Lines turn on vertical tracks in
 the gap before a column, one track per target box, so lines that share a track have the same target.
 
 FLOWS has what the parts send each other over time, from top to bottom, with a lane for each part. A step is a
-row of messages between lanes and of work in a lane, and its parts have the number of the step in data-step.
+row of messages between lanes and of work in a lane, and the parts of it have the number of the step in data-step.
 
 The SVG has classes and no colors. theme.css styles it, and diagrams.js reads data-id, data-group, data-a and
 data-b. This came from smollerGraph's docs/theme/diagrams.py."""
@@ -12,7 +12,7 @@ data-b. This came from smollerGraph's docs/theme/diagrams.py."""
 from html import escape
 
 W, H = 150, 52  # Size of a box.
-PAD, LABEL = 10, 26  # Margin of a group around its boxes, and the height of its label.
+PAD, LABEL = 10, 26  # Margin of a group around the boxes, and the height of the label.
 R = 0  # Corner radius of the lines.
 
 # The home page's diagram, the pipeline from the text to the ways to use the model.
@@ -72,7 +72,7 @@ PIPELINE = {
     ],
 }
 
-# architecture.md's diagram, a prompt on its way to the next token.
+# architecture.md's diagram, a prompt on the way to the next token.
 MODEL = {
     "label": "How a prompt becomes the next token",
     "columns": ["Prompt", "Embeddings", "Attention", "MLP", "Output"],
@@ -191,7 +191,7 @@ FLOWS = {
             [{"from": "sandbox", "to": "files", "title": "120, 45, 300", "sub": "the text of the file"}],
             [{"from": "files", "to": "calc", "title": "calc", "sub": "120 + 45 + 300"}],
             [{"from": "calc", "to": "files", "title": "465", "sub": "the result"}],
-            [{"from": "files", "to": "agent", "title": "465", "sub": "its answer alone"}],
+            [{"from": "files", "to": "agent", "title": "465", "sub": "the answer alone"}],
             [{"at": "agent", "title": "Asks for the rest", "sub": "feb.txt, then the sum"}],
         ],
     },
@@ -338,7 +338,7 @@ def _rows(d):
 
 
 def flow(name, link):
-    """Renders a flow, with the classes of svg() and those of its lanes, steps and arrows."""
+    """Renders a flow, with the classes of svg() and those of the lanes, steps and arrows."""
     d = FLOWS[name]
     side = (WORK if any("at" in part for step in d["steps"] for part in step) else W) / 2
     x = {lane["id"]: side + i * d["spread"] for i, lane in enumerate(d["lanes"])}

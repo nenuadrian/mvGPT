@@ -50,7 +50,7 @@ $$
 
 That's PyTorch's `F.cross_entropy` on the logits, with the targets being the inputs shifted by one.
 The causal mask in attention is what keeps position $t$ from seeing $x_{t+1}$. An untrained model
-spreads its probability evenly, so it starts near $\ln(10{,}000) \approx 9.21$.
+spreads the probability evenly, so it starts near $\ln(10{,}000) \approx 9.21$.
 
 ## The training loop
 
@@ -66,7 +66,7 @@ minutes rather than a number of steps, so it fits whatever machine it runs on:
 | Gradient clipping | norm 1.0 | a rare bad batch can't throw the weights off |
 | Evaluation | every 250 steps | loss on 20 batches of training and validation data, a sample, a checkpoint |
 
-The run logs the loss, the learning rate and the speed every 50 steps, and each evaluation with its
+The run logs the loss, the learning rate and the speed every 50 steps, and each evaluation with a
 sample, to TensorBoard: see [Watching training](tracking.md).
 
 ## What to expect

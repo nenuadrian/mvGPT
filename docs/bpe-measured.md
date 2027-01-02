@@ -35,7 +35,7 @@ on macOS, `mallinfo2` on Linux) shows the cache's growth, which is much smaller:
 | A new tokenizer each piece | 926 → 1,808 MB | 142 → 148 MB |
 | Decoding alone | 574 → 1,661 MB | 120 → 126 MB |
 
-A piece was a Python string twice on its way to the encoder: `web_pieces` joined the pages as one `str` before
+A piece was a Python string twice on the way to the encoder: `web_pieces` joined the pages as one `str` before
 encoding it, and `encode_part` decoded it again. Web pages have emoji, so such a string takes four bytes a character.
 Python frees them and malloc counts them as given back, but macOS keeps counting them against the process.
 
@@ -53,7 +53,7 @@ text without spaces does.
 ## The fixes
 
 **An LRU cache.** `LruCache` keeps at most `cache_size` chunks (65,536 by default): a `std::list` in the order they
-were used, the most recent first, and an `unordered_map` from a view of each chunk to its place in the list. A hit
+were used, the most recent first, and an `unordered_map` from a view of each chunk to the place in the list. A hit
 moves the entry to the front with `splice`; a new chunk goes in at the front, and the one at the back makes room.
 
 | Cache, chunks | MB/s | The cache holds |

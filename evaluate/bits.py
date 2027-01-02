@@ -21,7 +21,7 @@ def bits_per_character(model, tokenizer, text, batch=16):
     device = next(model.parameters()).device
     ids = torch.tensor(tokenizer.encode(text))
     T = model.config.block_size
-    # Back-to-back windows, each token predicted from the ones before it in its window.
+    # Back-to-back windows, each token predicted from the ones before it in the window.
     n = (len(ids) - 1) // T
     x, y = ids[: n * T].view(n, T), ids[1 : n * T + 1].view(n, T)
     nats, predicted = 0.0, 0
@@ -34,7 +34,7 @@ def bits_per_character(model, tokenizer, text, batch=16):
             nats += F.cross_entropy(logits.flatten(0, 1), y[i : i + batch].flatten().to(device), reduction="sum").item()
             predicted += xb.numel()
             continue
-        # A diffusion model's loss is a bound: its loss on the hidden tokens at a mask rate from each of 16
+        # A diffusion model's loss is a bound: the loss on the hidden tokens at a mask rate from each of 16
         # equal slices of 0 to 1, divided by the rate, averaged over the slices. The first token is given.
         for k in range(RATES):
             rates = (k + torch.rand(len(xb), device=device)) / RATES

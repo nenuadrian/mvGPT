@@ -4,7 +4,7 @@ import os
 import re
 from collections import defaultdict
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import load_checkpoint
 from mvgpt.evaluate.hellaswag import RESULTS
@@ -17,7 +17,7 @@ CALL_SETS = ["seen", "phrasing", "word"]
 
 
 def after_call(text):
-    """The answer the model writes in words, after its call and the result: "There are 888 pencils." With no
+    """The answer the model writes in words, after the call and the result: "There are 888 pencils." With no
     call, all of it. The result doesn't count, whether the calculator wrote it or the model."""
     if CLOSE not in text:
         return text

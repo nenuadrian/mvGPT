@@ -4,7 +4,7 @@ import os
 import random
 from collections import defaultdict
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import prompt
 from agent_data import Maker as FilesMaker
@@ -21,15 +21,15 @@ from tools import calculate
 GRAPH_AGENT_DIR = os.path.join(DATA_DIR, "graph-agent")
 TRAIN = 45_000
 HELD_OUT = 200  # per held-out set
-# Of the training examples: episode 21's, so the agent keeps its three roles; the graph role, episode 24's questions
-# under its role line; and the agent's new tasks, which ask the graph and then, most of them, the calculator.
+# Of the training examples: episode 21's, so the agent keeps the three roles; the graph role, episode 24's questions
+# under the role line; and the agent's new tasks, which ask the graph and then, most of them, the calculator.
 SHARE = {"episode21": 0.45, "graph": 0.25, "heavier": 0.07, "together": 0.04, "kilograms": 0.04,
          "same_family": 0.05, "delegate": 0.06, "graph_save": 0.04}
 GRAPH_KINDS = [k for k in GRAPH_SHARE if k != "numbers"]  # the graph role answers from the graph, or says it can't
 # Of the tasks about weights, how many name a species the graph has no weight for, or one it hasn't got at all.
 UNKNOWN, MISSING = 0.15, 0.05
 
-# How the agent asks its graph subagent for a fact: one way each, in episode 24's training wordings.
+# How the agent asks the graph subagent for a fact: one way each, in episode 24's training wordings.
 ASK_WEIGHT = "How much does {the}{name} weigh?"
 ASK_FAMILY = "What family is {the}{name} in?"
 
@@ -60,7 +60,7 @@ def question_text(example):
 
 
 def handed_back(example):
-    # What a graph subagent hands back, as agent.py's Run.answer works it out: its final sentence, without the stop.
+    # What a graph subagent hands back, as agent.py's Run.answer works it out: the final sentence, without the stop.
     return example["segments"][-1][0].removeprefix(". ").replace(EOT, "").strip().rstrip(".")
 
 
@@ -83,7 +83,7 @@ def with_episode21_tools(example):
 
 class Maker:
     """The agent's new tasks. Each fact comes from a graph subagent, whose sentence is built from sg serve's answer,
-    and each sum from the calculator, so the traces can't disagree with the database. Each example keeps its graph
+    and each sum from the calculator, so the traces can't disagree with the database. Each example keeps the graph
     subagents' runs, as the graph role would write them, under "subagents"."""
 
     def __init__(self, graph, parent, rng, held_out=False):

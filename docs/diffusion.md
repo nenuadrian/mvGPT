@@ -12,9 +12,9 @@ window, each step seeing the whole story so far, on both sides of each gap.
 It's the same transformer. What changes is the attention mask, the loss, and how it writes: the
 recipe of [MDLM](https://arxiv.org/abs/2406.07524) and [LLaDA](https://arxiv.org/abs/2502.09992),
 whose [code](https://github.com/ML-GSAI/LLaDA) shows it at the scale of an 8-billion-parameter
-model trained from scratch on 2.3 trillion tokens. Its
+model trained from scratch on 2.3 trillion tokens. The
 [GUIDELINES.md](https://github.com/ML-GSAI/LLaDA/blob/main/GUIDELINES.md) has the loss in a dozen
-lines, and its [generate.py](https://github.com/ML-GSAI/LLaDA/blob/main/generate.py) the sampler.
+lines, and [generate.py](https://github.com/ML-GSAI/LLaDA/blob/main/generate.py) the sampler.
 
 ## Training: fill in what's hidden
 
@@ -38,7 +38,7 @@ In the code:
 - `[MASK]` is one more token, after the tokenizer's ids: one row more in the embedding, 384
   parameters on the laptop's model.
 - `diffusion_loss` in `mvgpt/diffusion.py` draws a rate per row, spread evenly across the batch from one
-  random offset, and divides each row's loss on its hidden tokens by its rate, then by the window's
+  random offset, and divides each row's loss on the hidden tokens by the rate, then by the window's
   length, which puts it per token, on the scale of next-token prediction's loss.
 - The head still predicts each position's next token, as [Dream 7B](https://hkunlp.github.io/blog/2025/dream/)'s
   does: a `[MASK]` at position $i$ is filled from the output at position $i - 1$. So the first token
@@ -64,7 +64,7 @@ python mvgpt/diffusion.py write checkpoints/pretrain-rope-bpe-diffusion/model.pt
 python mvgpt/diffusion.py fill checkpoints/pretrain-rope-bpe-diffusion/model.pt "Once upon a time, there was a little dog named Max." "Max was never scared of the dark again."
 ```
 
-`fill` gives the beginning of a story and its end, with a gap of `[MASK]` between them, which a
+`fill` gives the beginning of a story and the end, with a gap of `[MASK]` between them, which a
 next-token model can't do directly: it would have to write the end without seeing it.
 
 Guesses made in the same step don't see each other, so two neighbours can both become a likely word,
@@ -147,7 +147,7 @@ On the laptop, five minutes from the next-token model above:
 ## On four GPUs
 
 Four RTX 4090s rented on [Vast.ai](https://cloud.vast.ai/?ref_id=746308) (a referral link), the kind of
-machine the [next-token model](distributed.md) trained on, with its settings: GPT-2 small's shape,
+machine the [next-token model](distributed.md) trained on, with the same settings: GPT-2 small's shape,
 512 tokens of context, 96 windows per GPU per step, `torch.compile`, and all of TinyStories.
 
 ```bash
@@ -167,7 +167,7 @@ Attention both ways computes all of the scores, where causal attention skips the
 diagonal, and the loss keeps a value per token, so a diffusion step takes about 5% longer.
 
 With the same thirty minutes, diffusion's bound ends about 52% above next-token prediction, and
-the next-token model was under diffusion's final held-out loss within its first 500 steps. The bound
+the next-token model was under diffusion's final held-out loss within the first 500 steps. The bound
 is loose by an amount we can't measure, but the gap is what papers on scaling masked diffusion find:
 [SMDM](https://arxiv.org/abs/2410.18514), from LLaDA's authors, needed about sixteen times the
 pretraining for a masked diffusion model to write as well as a next-token one.
@@ -190,7 +190,7 @@ all of these, which next-token prediction doesn't have to learn.
 ### Writing on one RTX 4090
 
 `diffusion_bench.py` with the converted model, eight stories each, one at a time, scored by the
-next-token model (which flatters its stories, so the held-out stories are the reference):
+next-token model (which flatters the stories it writes, so the held-out stories are the reference):
 
 | | Steps | ms a story | Tokens | Judge's perplexity | Distinct 3-word runs |
 | --- | --- | --- | --- | --- | --- |
@@ -218,6 +218,6 @@ The machine, rented for about an hour, cost $2.90.
 - LLaDA samples with argmax (temperature 0), in blocks from left to right ("semi-autoregressive"),
   and uses classifier-free guidance; ours samples with a temperature and top k, like our
   next-token model's `generate`.
-- LLaDA trains 1% of its windows at random lengths, so it doesn't always expect a full window; ours
+- LLaDA trains 1% of the windows at random lengths, so it doesn't always expect a full window; ours
   always writes a full window and cuts the story at end of text.
 - There's no KV cache: each step runs the whole canvas, both ways.

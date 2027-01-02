@@ -69,7 +69,7 @@ class BPETokenizer:
         from mvgpt import bpe  # the C++ module, which pip install -e . builds
 
         self.merges = [tuple(m) for m in merges]
-        # Each token's bytes: the 256 single bytes, then, for each merge, its pair's bytes joined.
+        # Each token's bytes: the 256 single bytes, then, for each merge, the pair's bytes joined.
         self.token_bytes = [bytes([b]) for b in range(256)]
         for a, b in self.merges:
             self.token_bytes.append(self.token_bytes[a] + self.token_bytes[b])

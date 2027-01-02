@@ -45,7 +45,7 @@ def make_pairs(model, tokenizer, by_length, n, rng):
         for i, (ids, words) in enumerate(group):
             scored = []
             for story in out[i * SAMPLES : (i + 1) * SAMPLES, length:].tolist():
-                # A story ends at its first end of text, which it keeps, so the model learns to stop too.
+                # A story ends at the first end of text, which it keeps, so the model learns to stop too.
                 story = story[: story.index(tokenizer.eot_id) + 1] if tokenizer.eot_id in story else story
                 scored.append((words_used(tokenizer.decode(story), words) / len(words), story))
             scored.sort(key=lambda s: s[0])

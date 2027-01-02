@@ -1,9 +1,9 @@
 """Hooks for the website, named in mkdocs.yml.
 
-- Add a hash of each stylesheet and script to its address.
+- Add a hash of each stylesheet and script to the address.
 - Replace <!-- diagram: name --> with the SVG from diagrams.py, and draw the one that a page's front matter names.
 - Replace <!-- pages --> with the pages of the navigation and the descriptions in their front matter.
-- Give the home page the rows of notebooks.md and the words that drift behind its hero.
+- Give the home page the rows of notebooks.md and the words that drift behind the hero.
 - Point links that leave docs/ at GitHub, and link the paths in the text to their files there.
 - Mark the tables with the shape they take on a phone (tables.py)."""
 
@@ -29,11 +29,11 @@ log = logging.getLogger("mkdocs.hooks.website")
 # The paths of the repository.
 PATHS = set()
 
-# A Markdown link or image's target, up to its closing bracket or its title.
+# A Markdown link or image's target, up to the closing bracket or the title.
 LINK = re.compile(r"(\]\()([^)\s]+)")
 DIAGRAM = re.compile(r"<!--\s*diagram:\s*([a-z]+)\s*-->")
 LISTING = re.compile(r"<!--\s*pages\s*-->")
-# A row of notebooks.md with its number, the title and the video, the page, and the notebook in Colab.
+# A row of notebooks.md with the number, the title and the video, the page, and the notebook in Colab.
 NOTEBOOK = re.compile(
     r"^\| (?P<number>\d+) \| \[(?P<title>.+?)\]\((?P<video>\S+)\) \| \[(?P<label>.+?)\]\((?P<page>\S+)\) "
     r"\| \[Colab\]\((?P<colab>\S+/(?P<id>[\w-]+)\.ipynb)\) \|$",
@@ -88,7 +88,7 @@ def listing(nav, docs):
             elif level > 3:
                 _, front = meta.get_data((docs / target).read_text(encoding="utf-8"))
                 if "description" not in front:
-                    log.warning("%s has no description in its front matter", target)
+                    log.warning("%s has no description in the front matter", target)
                 lines.append(f"- [{title}]({target})<br>{front.get('description', '')}")
 
     walk(nav, 3)

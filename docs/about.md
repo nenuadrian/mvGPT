@@ -27,7 +27,7 @@ and PyTorch help. The maths comes in where the code needs it, next to the lines 
 
 The code is [on GitHub](https://github.com/nenuadrian/mvGPT) under the MIT license, and the trained models are [on
 Hugging Face](https://huggingface.co/nenuadrian/mvGPT). The steps of an episode are tags in the repository, which lets you
-check out the code at a point in a video and run it yourself. The page of an episode lists its steps, with links to
+check out the code at a point in a video and run it yourself. The page of an episode lists the steps, with links to
 browse the code at each one and to see what changed since the step before.
 
 Contributions are welcome, and [the guide](https://github.com/nenuadrian/mvGPT/blob/main/CONTRIBUTING.md) says what
@@ -36,7 +36,7 @@ helps and how to send a change. After your first merged pull request, you can cl
 
 ## Where it meets the other series
 
-[nanoMMO](https://nanommo.github.io) is the MMORPG I'm building in another series, and its storyteller is one of
+[nanoMMO](https://nanommo.github.io) is the MMORPG I'm building in another series, and the storyteller there is one of
 the models here, trained further on the world of the game. [smollerGraph](https://smollergraph.github.io) is a small graph database
 from a third one, which [the agent here asks for facts](graph-agent.md).
 

@@ -14,7 +14,7 @@ RUNS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 def save_checkpoint(path, model, tokenizer, **meta):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     state = {"model": model.state_dict(), "config": asdict(model.config)}
-    # A BPE tokenizer is its merges, and a word-level one its vocabulary.
+    # A BPE tokenizer is saved as the merges, and a word-level one as the vocabulary.
     if isinstance(tokenizer, BPETokenizer):
         state["merges"] = tokenizer.merges
     else:

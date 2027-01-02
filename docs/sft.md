@@ -27,7 +27,7 @@ Sara and Ben were playing in the park. They liked to climb the big oak tree ...
 
 The fields come in any order, and in almost a third of the documents the summary comes after the
 story. [`train/sft.py`](https://github.com/nenuadrian/mvGPT/blob/main/train/sft.py) parses each document into
-its fields and writes the instruction in one order, features, words, a random sentence and the
+the fields and writes the instruction in one order, features, words, a random sentence and the
 summary, ending with `Story:`. The story follows as the completion, and the end-of-text token after
 it, so the model also learns where a story should end.
 
@@ -50,7 +50,7 @@ $$
 \mathcal{L} = -\frac{1}{|S|} \sum_{t \in S} \log p_\theta(x_{t+1} \mid x_1, \dots, x_t)
 $$
 
-Examples have different lengths, so each batch is padded to its longest example with `[PAD]`, and
+Examples have different lengths, so each batch is padded to the longest example in it with `[PAD]`, and
 the padding's targets are `-1` too.
 
 ## The training loop

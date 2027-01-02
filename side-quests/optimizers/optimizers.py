@@ -6,7 +6,7 @@ from torch.nn import functional as F
 
 class AdamW(torch.optim.Optimizer):
     # Adam (Kingma and Ba, 2014) with decoupled weight decay (Loshchilov and Hutter, 2017): each weight
-    # moves by the running average of its gradient, divided by the square root of the running average of
+    # moves by the running average of the gradient, divided by the square root of the running average of
     # the gradient squared.
     def __init__(self, params, lr=6e-4, betas=(0.9, 0.95), eps=1e-8, weight_decay=0.1):
         super().__init__(params, dict(lr=lr, betas=betas, eps=eps, weight_decay=weight_decay))
@@ -38,7 +38,7 @@ class Lion(torch.optim.Optimizer):
     # Lion (Chen and others, 2023), found by a search over programs: each weight moves by the learning rate,
     # up or down, by the sign of a blend of the momentum and the gradient.
     def __init__(self, params, lr=1e-4, betas=(0.95, 0.98), weight_decay=1.0):
-        # The betas its paper used for language models; the search had found 0.9 and 0.99.
+        # The betas the Lion paper used for language models; the search had found 0.9 and 0.99.
         super().__init__(params, dict(lr=lr, betas=betas, weight_decay=weight_decay))
 
     @torch.no_grad()
@@ -76,7 +76,7 @@ class Sophia(torch.optim.Optimizer):
 
     @torch.no_grad()
     def update_curvature(self):
-        # After a backward pass on labels the model drew from its predictions (see curvature, below).
+        # After a backward pass on labels the model drew from the predictions (see curvature, below).
         for group in self.param_groups:
             beta2 = group["betas"][1]
             for p in group["params"]:
@@ -125,7 +125,7 @@ def curvature(model, x, optimizer, generator):
 
 
 def orthogonalize(G, steps=5):
-    # Newton-Schulz, as in Muon: G's singular values pushed towards 1, its singular vectors kept.
+    # Newton-Schulz, as in Muon: G's singular values pushed towards 1, the singular vectors kept.
     a, b, c = 3.4445, -4.7750, 2.0315
     X = G / (G.norm() + 1e-7)  # now all the singular values are at most 1
     tall = G.size(0) > G.size(1)

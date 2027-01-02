@@ -5,14 +5,14 @@ description: "The mammals and birds on Wikidata in the database built in the smo
 # A graph database: smollerGraph
 
 The [agent](agent.md) calls a calculator and reads files, but the facts it knows are the ones
-training put in its weights, and changing one means training again. Asked the family, the
+training put in the weights, and changing one means training again. Asked the family, the
 conservation status or the weight of mammals and birds that training doesn't ask about, with no
 database to look in, it gets none of them right. So the facts go in a database, and the model
 learns to ask it: it writes a query, the program running it sends the query to the database, and
 the model answers from what comes back.
 
 The database is smollerGraph, a graph database built from scratch in C++ in the sibling series,
-[Building smollerGraph](https://smollergraph.github.io). By its episode 10 it holds the mammals
+[Building smollerGraph](https://smollergraph.github.io). By episode 10 of that series it holds the mammals
 and birds on [Wikidata](https://www.wikidata.org), and answers a small subset of
 [Cypher](https://opencypher.org), the query language of Neo4j and other graph databases.
 
@@ -27,7 +27,7 @@ cmake -S . -B build -G Ninja && cmake --build build   # CMake 3.28 or newer, Nin
 
 `data/wikidata.txt` has 21,834 taxa: 17,614 species, 3,722 genera, 423 families, 73 orders and the
 two classes, Mammalia and Aves, each joined to the one above it by a `PARENT_TAXON` relationship.
-17,603 species have all four ranks above them, one hop each. Each species has its conservation
+17,603 species have all four ranks above them, one hop each. Each species has a conservation
 status, as the IUCN lists it, all but 2 have a scientific name, and 3,817 have a weight in grams.
 
 mvGPT looks for `sg serve` at http://localhost:8474, or where `SMOLLERGRAPH` points.
@@ -42,10 +42,10 @@ Answer: <<cypher MATCH (s:Species {name: 'Red fox'})-[:PARENT_TAXON*2]->(f:Famil
 It's the [calculator](tools.md)'s format, with another tool. The model writes `<<cypher ...>>`;
 `generate_with_graph` in `graph.py` watches each new token, and when the text ends with `>>`, sends
 what's between the markers to `sg serve`'s `/api/query` over HTTP. It appends ` = Canidae`, sg's
-answer as text, and lets the model carry on with the KV cache. Cypher has `>` in its arrows and its
+answer as text, and lets the model carry on with the KV cache. Cypher has `>` in the arrows and the
 comparisons, but never two together, so only `>>` closes a call.
 
-sg's answer goes in as its first 5 rows, a row's values joined by ` | `, then "and 12 more", so a
+sg's answer goes in as the first 5 rows, a row's values joined by ` | `, then "and 12 more", so a
 long answer can't fill the context. A property a node hasn't got is `unknown`, no rows is
 `nothing`, and a query sg can't parse is `error: ` with sg's reason. Nothing `sg serve` does
 changes the graph, so a query the model writes can only read, and one over 300 characters is
@@ -64,7 +64,7 @@ python side-quests/agents/graph.py checkpoints/graph/model.pt "What family is th
 ## Thirty thousand questions, most answered by the graph
 
 `graph_data.py` reads `data/wikidata.txt` and generates the questions with a seed, into
-`data/graph/`. Each query goes to `sg serve` once, and the example is built from its answer, so the
+`data/graph/`. Each query goes to `sg serve` once, and the example is built from the answer, so the
 examples can't disagree with the graph: 22,126 distinct queries, 1,811 of them finding nothing, in
 about 13 seconds.
 
@@ -91,7 +91,7 @@ hasn't got that training never names (*missing*); and number questions (*numbers
 ## Fine-tuning the agent
 
 `graph_sft.py` fine-tunes the agent, which already writes `<<...>>` calls, with `tool_sft.py`'s loop
-and its mask: the loss counts the query and the sentence after sg's answer, and skips the question
+and the mask there: the loss counts the query and the sentence after sg's answer, and skips the question
 and the answer, which the model is given. Before it, asked about the Red fox, the agent writes
 `<<read Red fox>>`, then `<<calc red fox - 5>>` over and over: the shape of a call, with the tools
 it knows.
@@ -115,7 +115,7 @@ sentence after sg's answer.
 
 With the graph off, the model still writes the query, but no answer comes after it. In training, sg's
 answer always came after a call, and the loss left it out, so the model hasn't learned what goes
-there: it mostly repeats the end of its query, `RETURN f.name>> RETURN f.name>> ...`, or writes its
+there: it mostly repeats the end of the query, `RETURN f.name>> RETURN f.name>> ...`, or writes the
 sentence with the fact missing, "The White-tailed Blue Flycatcher weighs about grams." It gets none
 right: the answers come from the graph. On the number questions it makes no calls,
 and gets 71% right, about what episode 20's model got (72%).
@@ -138,8 +138,8 @@ What family of animals is the St. Michel cuscus part of?
 
 ## A space in the name
 
-The BPE tokenizer from [episode 11](bpe.md) keeps a word's space at its start. In the question, the
-Westland Petrel is ` West`, `land`, ` Pet`, `rel`; inside the query's quotes, its first token has to
+The BPE tokenizer from [episode 11](bpe.md) keeps a word's space at the start. In the question, the
+Westland Petrel is ` West`, `land`, ` Pet`, `rel`; inside the query's quotes, the first token has to
 be `West`, with no space, a different token. Copying the question's token gives
 `{name: ' Westland Petrel'}`, which sg doesn't find.
 

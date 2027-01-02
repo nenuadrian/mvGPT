@@ -4,7 +4,7 @@ description: "The episodes that step off the pipeline to look at one thing, with
 
 # Side quests
 
-Most episodes add to one pipeline. Its model, tokenizers, data and sampling are the package in `mvgpt/`, and its
+Most episodes add to one pipeline. The model, tokenizers, data and sampling are the package in `mvgpt/`, and the
 scripts are in `train/` for pretraining and fine-tuning with SFT, LoRA, DPO, PPO and GRPO, in `evaluate/` for
 measuring models, and in `serve/` for the app and the server. Some episodes step off it to look at one thing, such as
 the profiler, a longer context, an agent, Hyena or Mojo. Their scripts are in `side-quests/`, in a folder for each,
@@ -27,11 +27,11 @@ and nothing in the pipeline imports them.
 | `mojo/` | 35 | [Our GPT's kernels in Mojo](mojo.md) | `kernels.mojo`, `mojo_model.py`, `mojo_bench.py`, `launches.mojo` |
 | `linear/` | 37 | [Linear attention](linear-attention.md) | `linear_bench.py`, `linear_eval.py`, `linear_runs.sh` |
 
-A side quest's tests are in its folder, next to what they test.
+A side quest's tests are in the same folder, next to what they test.
 
 ## Running one
 
-A side quest runs from the root of the repository, by its path, and writes to the same `checkpoints/`, `results/`
+A side quest runs from the root of the repository, by path, and writes to the same `checkpoints/`, `results/`
 and `runs/` as everything else.
 
 ```bash
@@ -40,9 +40,9 @@ python -m pytest side-quests/agents       # one side quest's tests
 python -m pytest tests side-quests        # all the tests
 ```
 
-Python puts the folder of the script it runs on its path, so the files of a side quest import each other by their
+Python puts the folder of the script it runs on the import path, so the files of a side quest import each other by their
 names. They import the pipeline as the package that `pip install -e .` installs, such as `from mvgpt.model import
-GPT` or `from mvgpt.evaluate.hellaswag import RESULTS`. Three of them use another side quest's files, and add its
+GPT` or `from mvgpt.evaluate.hellaswag import RESULTS`. Three of them use another side quest's files, and add that
 folder to the path. `hyena/hyena_eval.py` uses `long.py` and `passkey.py` from `long-context/`, `hyena/flow.py` uses
 `interpret.py` from `agents/`, and `mojo/mojo_bench.py` uses the race and the model from `mlx/`.
 
@@ -54,5 +54,5 @@ blocks from `mvgpt/hyena.py`, `train/pretrain.py` trains a diffusion model with 
 `evaluate/hellaswag.py` and `evaluate/bits.py` time and evaluate models for many scripts. Their tests stay in
 `tests/`.
 
-An episode's video and its Colab notebook use the code at the episode's tag (`ep029/end`, for example). Up to episode
+An episode's video and the Colab notebook use the code at the episode's tag (`ep029/end`, for example). Up to episode
 37, the pipeline's files are at the root there, so the commands there are the ones the video runs.

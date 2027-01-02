@@ -5,14 +5,14 @@ import torch
 from model_explorer import node_data_builder as nodes
 from torch.profiler import record_function
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import load_checkpoint
 from profiler import profiled
 
 
 class Labelled(torch.fx.Interpreter):
-    # Runs the graph a node at a time, with each node labelled by its name, for the profiler.
+    # Runs the graph a node at a time, with each node labelled by name, for the profiler.
     def run_node(self, node):
         with record_function(node.name):
             return super().run_node(node)
@@ -30,7 +30,7 @@ def node_times(program, x):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Show a model as a graph of its operations, in Model Explorer.")
+    parser = argparse.ArgumentParser(description="Show a model as a graph of operations, in Model Explorer.")
     parser.add_argument("checkpoint")
     parser.add_argument("--times", action="store_true", help="colour each operation by how long it takes, on the CPU")
     parser.add_argument("--port", type=int, default=8080)
@@ -39,7 +39,7 @@ def main():
     model, _, _ = load_checkpoint(args.checkpoint)
     model.eval()
     x = torch.randint(model.config.vocab_size, (1, model.config.block_size))
-    # torch.export runs the model on x, and records each operation it does, with its shapes, as a graph.
+    # torch.export runs the model on x, and records each operation it does, with the shapes, as a graph.
     program = torch.export.export(model, (x,))
     calls = [node for node in program.graph.nodes if node.op == "call_function"]
     print(f"{len(calls)} operations for {x.size(1)} tokens")

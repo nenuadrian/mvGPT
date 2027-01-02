@@ -55,7 +55,7 @@ def estimate_loss(model, splits, loss_of=next_token_loss, batches=20):
 
 def param_groups(model):
     # Weight decay pulls the weight matrices towards zero, but not the biases and the norms' gains, nor the small
-    # network that draws Hyena's filters (mvgpt/hyena.py), which its authors leave out too.
+    # network that draws Hyena's filters (mvgpt/hyena.py), which the authors leave out too.
     decay, rest = [], []
     for name, p in model.named_parameters():
         (decay if p.dim() >= 2 and ".filter." not in name else rest).append(p)

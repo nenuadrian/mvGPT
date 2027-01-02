@@ -6,9 +6,9 @@ import re
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
-# Looking inside the model: each layer's attention weights on a text, the logit lens on its residual stream, and heads
+# Looking inside the model: each layer's attention weights on a text, the logit lens on the residual stream, and heads
 # turned off to see what they were doing.
 
 
@@ -69,8 +69,8 @@ def span(tokenizer, ids, text, after=0):
 
 @torch.no_grad()
 def copy_scores(model, tokenizer, examples):
-    """For each head, the share of its attention that goes to the name in the task, from the tokens that write the name
-    into the query: its opening quote, and each of its tokens but the last. Averaged over the examples: layers, heads.
+    """For each head, the share of the attention that goes to the name in the task, from the tokens that write the name
+    into the query: the opening quote, and the name's tokens but the last. Averaged over the examples: layers, heads.
     """
     total, count = 0, 0
     for e in examples:
@@ -161,7 +161,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     at = commands.add_parser("lens", help="the logit lens at the end of a role's answer so far")
     at.add_argument("task")
-    at.add_argument("answer", help="the answer so far: the lens is after its last token")
+    at.add_argument("answer", help="the answer so far: the lens is after the last token")
     at.add_argument("--role", default="graph")
     copying = commands.add_parser("heads", help="the heads that look at the name to copy, and the role without them")
     copying.add_argument("--limit", type=int, default=200, help="the questions to ask")

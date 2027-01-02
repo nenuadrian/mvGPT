@@ -1,4 +1,4 @@
-// Pointing at a box or a group lights its lines and the boxes at their ends, and in a flow, the steps
+// Pointing at a box or a group lights the lines that touch it and the boxes at their ends, and in a flow, the steps
 // it takes part in. Pointing at a step lights that step.
 (() => {
   const flow = (svg, el) => {

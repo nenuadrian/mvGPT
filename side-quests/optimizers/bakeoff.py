@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import RUNS
 from mvgpt.data import DATA_DIR, load_tokenizer
@@ -22,7 +22,7 @@ BATCH_SIZE = 48
 EVAL_EVERY = 100
 EVAL_BATCHES = 40  # held-out batches, one set for all the runs: 40 x 48 x 256 = 491,520 tokens
 NAMES = ("adamw", "lion", "sophia", "muon")
-CURVATURE_EVERY = 10  # Sophia estimates the curvature once in ten steps, as in its paper
+CURVATURE_EVERY = 10  # Sophia estimates the curvature once in ten steps, as in the paper
 
 
 def make_optimizers(name, model, lr, tokens=BATCH_SIZE * 256):
@@ -84,7 +84,7 @@ def main(name, lr, seed=0, steps=STEPS, device=None):
     split = {part: np.memmap(os.path.join(DATA_DIR, f"{part}-bpe.bin"), dtype=np.uint16, mode="r")
              for part in ("train", "valid")}
     # The stories model, with rotary embeddings and the BPE tokenizer. No dropout, as 1,000 steps read about 60%
-    # of the stories' tokens, and dropout is for a model that sees its data many times.
+    # of the stories' tokens, and dropout is for a model that sees the data many times.
     config = GPTConfig(vocab_size=len(tokenizer), rope=True, dropout=0.0)
     torch.manual_seed(seed)
     model = GPT(config).to(device)
@@ -106,7 +106,7 @@ def main(name, lr, seed=0, steps=STEPS, device=None):
         writer.add_scalar("loss/valid", evals[-1]["valid"], step)
         clipped = ""
         if name == "sophia":
-            # Its README tunes rho so that 50 to 90 percent of the weights' steps are clipped.
+            # The README of Sophia tunes rho so that 50 to 90 percent of the weights' steps are clipped.
             evals[-1]["clipped"] = optimizers[0].clipped()
             clipped = f" | {evals[-1]['clipped']:.0%} clipped"
         print(f"step {step:>4} | held-out {evals[-1]['valid']:.3f}" + (f" | loss {loss:.3f}" if loss else "")

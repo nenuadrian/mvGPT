@@ -4,7 +4,7 @@ import os
 import re
 from collections import defaultdict
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import load_checkpoint
 from graph import CLOSE, OPEN, SERVER, generate_with_graph
@@ -14,7 +14,7 @@ from mvgpt.model import pick_device
 from mvgpt.tokenizer import EOT
 
 GRAPH_SETS = ["seen", "phrasing", "missing"]
-# A name copied with the space its first token has in the question: {name: ' Westland Petrel'}.
+# A name copied with the space the first token has in the question: {name: ' Westland Petrel'}.
 SPACED = re.compile(r"name: ['\"] ")
 
 

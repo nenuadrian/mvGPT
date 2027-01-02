@@ -125,7 +125,7 @@
     const chosen = () => menu.querySelector("input:checked");
     const instructions = () => MODELS[chosen().value].instructions;
 
-    // The menu opens from its button, and closes on a choice, Escape or a click elsewhere.
+    // The menu opens from the button, and closes on a choice, Escape or a click elsewhere.
     const openMenu = (open) => {
       menu.hidden = !open;
       picked.setAttribute("aria-expanded", String(open));

@@ -8,7 +8,7 @@ from datasets import Dataset
 from transformers import ProgressCallback, TrainerCallback
 from trl import GRPOConfig, GRPOTrainer
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint, save_checkpoint
 from mvgpt.data import DATA_DIR
@@ -116,7 +116,7 @@ def main(rollouts, recipe):
     # A folder, as TRL loads the reference from where the model came from, and the tokenizer with it.
     trainer = GRPOTrainer(model=folder, reward_funcs=words_reward, args=config, train_dataset=dataset,
                           callbacks=[report])
-    # Our line per rollout, in place of the progress bar and its dictionaries of numbers.
+    # Our line per rollout, in place of the progress bar and the dictionaries of numbers.
     trainer.remove_callback(ProgressCallback)
     trainer.train()
 

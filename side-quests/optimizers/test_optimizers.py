@@ -14,7 +14,7 @@ def tiny():
 
 def train(model, optimizers, steps=5):
     # A few steps on one batch of random tokens, again and again, and the losses on the way. A model
-    # can have more than one optimizer, each for some of its weights, so they come as a list.
+    # can have more than one optimizer, each for some of the weights, so they come as a list.
     torch.manual_seed(1)
     x, y = torch.randint(50, (4, 32)), torch.randint(50, (4, 32))
     losses = []
@@ -38,7 +38,7 @@ def test_our_adamw_matches_pytorchs():
 
 
 def test_adams_first_step_moves_each_weight_by_the_learning_rate():
-    # After one step, m is the gradient and v its square, so the update is the gradient's sign, unless the
+    # After one step, m is the gradient and v the square of it, so the update is the gradient's sign, unless the
     # gradient is so small that eps counts.
     model = tiny()
     before = [p.detach().clone() for p in model.parameters()]
@@ -73,7 +73,7 @@ def test_sophia_moves_no_weight_further_than_the_learning_rate():
 
 
 def test_sophia_takes_a_newton_step_where_the_curvature_is_large():
-    # One weight, with a curvature so large that its step isn't clipped: the momentum over the curvature.
+    # One weight, with a curvature so large that the step isn't clipped: the momentum over the curvature.
     w = torch.nn.Parameter(torch.tensor([1.0]))
     optimizer = Sophia([w], lr=1.0, betas=(0.5, 0.99), rho=0.05, weight_decay=0.0, tokens=100)
     optimizer.state_of(w)["h"].fill_(4.0)

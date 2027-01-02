@@ -134,7 +134,7 @@ extra:
     - label: smollerGraph
       url: https://smollergraph.github.io
 
-# hooks.py adds a hash of each file to its address, since a cache in front of the website keeps them for hours.
+# hooks.py adds a hash of each file to the address, since a cache in front of the website keeps them for hours.
 extra_css:
   - assets/stylesheets/theme.css
   - assets/stylesheets/chat.css

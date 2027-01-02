@@ -22,7 +22,7 @@ comptime WARPS = THREADS // WARP_SIZE
 
 
 def embed(x: Floats, tokens: Floats, positions: Floats, token: Int32, pos: Int32, width: Int32):
-    # Thread c writes channel c: the token's embedding plus its position's.
+    # Thread c writes channel c: the token's embedding plus the position's.
     var c = global_idx.x
     var C = Int(width)
     if c < C:
@@ -33,13 +33,13 @@ def linear[
     norm: Bool, gelu: Bool, add: Bool
 ](y: Floats, w: Floats, b: Floats, x: Floats, gain: Floats, shift: Floats, rows: Int32, cols: Int32):
     # y = W x + b, with W stored as PyTorch's Linear stores it: a row of `cols` weights for each of the `rows` outputs.
-    # A warp for each output: its 32 lanes read the row side by side, 4 numbers each at a time, so that together
+    # A warp for each output: the 32 lanes read the row side by side, 4 numbers each at a time, so that together
     # they read 128 neighbouring numbers, and warp.sum adds up their 32 dot products.
     var r = global_idx.x // WARP_SIZE
     var lane = thread_idx.x % WARP_SIZE
     var n = Int(cols)
     if r < Int(rows):
-        # With norm, x goes through a LayerNorm first, with its gain and shift. Each warp works out x's mean and
+        # With norm, x goes through a LayerNorm first, with the gain and shift. Each warp works out x's mean and
         # standard deviation separately, two more reads of a few hundred numbers, which saves a kernel.
         var mean: Float32 = 0
         var std: Float32 = 1
@@ -71,7 +71,7 @@ def linear[
 
 def attention(y: Floats, cache: Floats, pos: Int32, head_size: Int32, width: Int32):
     # A block of THREADS threads for each head: WARPS warps, which share out the positions, a position at a time.
-    # The cache has a row for each position, its query, its key and its value, side by side: 3 C numbers.
+    # The cache has a row for each position, the query, the key and the value, side by side: 3 C numbers.
     var head = block_idx.x
     var lane = thread_idx.x % WARP_SIZE
     var group = thread_idx.x // WARP_SIZE
@@ -115,7 +115,7 @@ def attention(y: Floats, cache: Floats, pos: Int32, head_size: Int32, width: Int
     for g in range(WARPS):
         total += shares[unsafe_offset=g]
     barrier()
-    # The output: each warp adds up the values of its positions, its lanes side by side across the channels, and
+    # The output: each warp adds up the values of the positions it has, the lanes side by side across the channels, and
     # then a thread for each channel adds up the warps' shares.
     for d in range(lane, hs, WARP_SIZE):
         var acc: Float32 = 0
@@ -223,8 +223,8 @@ struct GPT(Movable, Writable):
     def run_layer[
         norm: Bool = False, gelu: Bool = False, add: Bool = False
     ](mut self, y: Floats, x: Floats, rows: Int, cols: Int) raises:
-        # One of the block's Linear layers: if it has a LayerNorm before it, the norm's gain and shift, and then its
-        # weights and its bias, are the next tensors. Without a norm, the kernel doesn't read gain and shift.
+        # One of the block's Linear layers: if it has a LayerNorm before it, the norm's gain and shift, and then the
+        # weights and the bias, are the next tensors. Without a norm, the kernel doesn't read gain and shift.
         var gain = ptr(self.weights)
         var shift = gain
         comptime if norm:
@@ -260,7 +260,7 @@ struct GPT(Movable, Writable):
             self.run_layer[add=True](x, y, C, C)
             self.run_layer[norm=True, gelu=True](hidden, x, 4 * C, C)
             self.run_layer[add=True](x, hidden, C, 4 * C)
-        # The final LayerNorm, and the head: its weights are the token embeddings, with the zeros for its bias.
+        # The final LayerNorm, and the head: the weights are the token embeddings, with the zeros for the bias.
         var gain = self.next(C)
         var shift = self.next(C)
         self.run_linear[True, False, False](ptr(self.logits), tokens, no_bias, x, gain, shift, self.vocab, C)
@@ -271,7 +271,7 @@ struct GPT(Movable, Writable):
 
 @export
 def PyInit_kernels() abi("C") -> PythonObject:
-    # What Python runs when it imports this module: it makes the module, with our GPT type, its init and its step.
+    # What Python runs when it imports this module: it makes the module, with our GPT type, the init and the step.
     try:
         var module = PythonModuleBuilder("kernels")
         _ = module.add_type[GPT]("GPT").def_py_init[GPT.py_init]().def_method[GPT.step]("step")

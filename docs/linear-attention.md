@@ -1,5 +1,5 @@
 ---
-description: "Attention with its exponential swapped for a feature map, which regroups the sums into a state of fixed size, written as a table, as an RNN and in chunks, with six small models raced on a Mac."
+description: "Attention with the exponential swapped for a feature map, which regroups the sums into a state of fixed size, written as a table, as an RNN and in chunks, with six small models raced on a Mac."
 ---
 
 # Linear attention, a GPT that writes as an RNN
@@ -22,7 +22,7 @@ y_t = \frac{\sum_{s \le t} \exp(q_t \cdot k_s / \sqrt{d_k})\, v_s}{\sum_{s \le t
 $$
 
 The exponential has to be worked out for all pairs of a query and a key, a table of $T \times T$ scores per head.
-Linear attention puts $\phi(q_t) \cdot \phi(k_s)$ in its place, with $\phi(x) = \mathrm{elu}(x) + 1$, which is $x + 1$
+Linear attention puts $\phi(q_t) \cdot \phi(k_s)$ in place of it, with $\phi(x) = \mathrm{elu}(x) + 1$, which is $x + 1$
 above zero and $e^x$ below, above zero as a weight should be. The paper picked it over ReLU because ReLU sets the
 gradient to zero for negative inputs. With a plain dot product, $\phi(q_t)$ comes out of the sums.
 
@@ -67,7 +67,7 @@ $$
 
 The bias $\beta$ is set by `reset_gate` to $\mathrm{softplus}(\beta) = -\ln g_h$, which starts the token's $g$ near
 RetNet's, spread around it by the gate's small random weights. `reset_gate` runs after the model's initialisation, which
-zeroes the biases of its linear layers. A bias of zero would start all the heads at $g = 1/2$.
+zeroes the biases of the linear layers. A bias of zero would start all the heads at $g = 1/2$.
 
 With $b_t$ the running sum of $\ln g$, the weight on token $s$ at token $t$ is $(\phi(q_t) \cdot \phi(k_s))\,
 e^{\,b_t - b_s}$, which covers no decay ($\ln g = 0$), the fixed one and the token's. In `chunked`, the states at the
@@ -118,14 +118,14 @@ pages, and repeats 511 random tokens, as episode 29 did.
 | Linear attention, no decay | 5.146 | 5.206 | 5.24 | 0.06 | 0% |
 
 Attention's loss climbs past the window, as RoPE's angles go past those it trained on. Linear attention's stays within
-about a tenth of where it was, with or without a decay, since the division by $z$ keeps its output an average, and the
-hybrid's stays there too, with RoPE in its block of attention. After 3,000 steps none of the six has learned to copy,
+about a tenth of where it was, with or without a decay, since the division by $z$ keeps the output an average, and the
+hybrid's stays there too, with RoPE in the block of attention. After 3,000 steps none of the six has learned to copy,
 though the hybrid's loss on the repeat falls three times as far as attention's.
 
 ### A layer, and writing
 
 `linear_bench.py layers` times a layer of each kind on 65,536 tokens a batch, forward and backward, as the median of
-five runs after one to warm up. Its linear attention is the layer with the decay from the token.
+five runs after one to warm up. The linear attention in it is the layer with the decay from the token.
 
 | Tokens in a window | Windows | Attention | Hyena | Linear attention |
 |---|---|---|---|---|
@@ -142,7 +142,7 @@ their number, which at 16,384 tokens comes to about a sixth of the projections' 
 `linear_bench.py writing` builds whole models of the race's size, with random weights, and writes 32 tokens through
 the cache after a text, for the milliseconds a token and what the cache holds, in MB of $2^{20}$ bytes.
 
-| Text | Attention | Its cache | Hyena | Its cache | Linear attention | Its cache |
+| Text | Attention | Cache | Hyena | Cache | Linear attention | Cache |
 |---|---|---|---|---|---|---|
 | 1,024 | 3.8 ms | 18.6 MB | 4.3 ms | 9.3 MB | 3.2 ms | 0.6 MB |
 | 4,096 | 3.1 ms | 72.6 MB | 5.5 ms | 36.3 MB | 3.2 ms | 0.6 MB |
@@ -171,7 +171,7 @@ attention with the token decay in block 0 and attention in block 1.
 Attention misses one key of the 16,384 asked at 32 pairs and two of the 32,768 at 64, which round to 100.0%. A head of
 linear attention reads a value back from a state of 32 by 33 numbers with a key of 32 features, and we think that as the
 number of keys gets close to 32, the values of other keys start to mix into the answer, which $\phi = \mathrm{elu} + 1$
-brings on sooner, since its features are all positive and no two keys are orthogonal. The token decay answers fewer keys
+brings on sooner, since the features are all positive and no two keys are orthogonal. The token decay answers fewer keys
 than no decay, which we think comes from the decay lowering the weight of the first pairs in the state before their keys
 come up again. At 10,000 steps and a learning rate of 0.001, attention answered 22% of the keys with 4 pairs, because it
 hadn't learned the task yet, which is why these runs are 30,000 steps long, as in episode 29.

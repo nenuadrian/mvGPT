@@ -2,13 +2,13 @@
 import torch
 from torch.nn import functional as F
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.model import KVCache
 
 # Speculative decoding: a cheap draft guesses the next few tokens, and the model checks them all in one forward pass.
-# At batch 1 on a GPU, a pass costs about the same for a few tokens as for one, as with a model this small, most of its
-# time goes into launching its operations. The model keeps the guesses up to the first it disagrees with, and its
+# At batch 1 on a GPU, a pass costs about the same for a few tokens as for one, as with a model this small, most of the
+# time goes into launching the operations. The model keeps the guesses up to the first it disagrees with, and writes a
 # token there, so the text is the one greedy decoding writes, in fewer passes. With a temperature, it keeps a guess by
 # chance, and the text has the distribution of the model's samples.
 
@@ -34,14 +34,14 @@ def left_over(p, q):
 
 
 class Lookup:
-    """Guesses from the text so far: what came after the last time its last few tokens were written. An answer copies
-    names and numbers from its task and from what the tools gave back, and those it guesses for nothing."""
+    """Guesses from the text so far: what came after the last time the same few tokens were written. An answer copies
+    names and numbers from the task and from what the tools gave back, and those it guesses for nothing."""
 
     def __init__(self, k=4, longest=3):
         self.k, self.longest = k, longest  # how many tokens to guess, and the longest tail to look for
 
     def draw(self, tokens, temperature=0.0):
-        return self.guess(tokens), None  # it's sure of its guesses, at any temperature
+        return self.guess(tokens), None  # it's sure of the guesses, at any temperature
 
     def guess(self, tokens):
         for n in range(self.longest, 0, -1):
@@ -134,7 +134,7 @@ def main():
     from mvgpt.checkpoint import load_checkpoint
     from mvgpt.model import pick_device
 
-    parser = argparse.ArgumentParser(description="Watch a role write up to its first call, a pass at a time, with a "
+    parser = argparse.ArgumentParser(description="Watch a role write up to the first call, a pass at a time, with a "
                                                  "draft's guesses.")
     parser.add_argument("checkpoint")
     parser.add_argument("task")

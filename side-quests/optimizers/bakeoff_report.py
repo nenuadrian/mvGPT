@@ -5,7 +5,7 @@ import math
 import os
 import statistics
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from bakeoff import NAMES, STEPS
 from mvgpt.evaluate.hellaswag import RESULTS
@@ -20,7 +20,7 @@ def runs():
 
 
 def sweep(found, name):
-    # The held-out loss at the end of each full-length run with seed 0, by its peak learning rate.
+    # The held-out loss at the end of each full-length run with seed 0, by the peak learning rate.
     return {r["lr"]: r["valid"] for r in found if r["name"] == name and r["seed"] == 0 and r["steps"] == STEPS}
 
 
@@ -41,7 +41,7 @@ def seeds(found, name, lr):
 
 
 def adamw_steps(found, loss):
-    # The steps AdamW, at its best learning rate, needs to reach a loss: its runs of other lengths, read
+    # The steps AdamW, at the best learning rate, needs to reach a loss: the runs of other lengths, read
     # between the two around the loss, in log steps. None outside the runs we have.
     lr = best_lr(found, "adamw")
     lengths = sorted((r["steps"], r["valid"]) for r in found if r["name"] == "adamw" and r["lr"] == lr and r["seed"] == 0)
@@ -71,7 +71,7 @@ def print_best(found, names):
         # How far apart the seeds land: the highest held-out loss minus the lowest.
         spread = max(r["valid"] for r in done) - min(r["valid"] for r in done)
         # The steps AdamW needs to reach seed 0's loss. With seed 0, all the optimizers start from one model
-        # and read the batches in one order, so AdamW's row is its 1,000 steps.
+        # and read the batches in one order, so AdamW's row is the 1,000 steps.
         steps = adamw_steps(found, first["valid"])
         # A step's time doesn't depend on the learning rate, so it's the median over all the optimizer's
         # full-length runs, as other work on the machine slows a run down now and then.

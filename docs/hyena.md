@@ -7,7 +7,7 @@ description: "Long convolutions computed with the FFT between two gates, a hybri
 [Hyena](https://arxiv.org/abs/2302.10866) (Poli, Massaroli et al., 2023) replaces attention in the block with long
 convolutions, as long as the window, between gates read off the tokens. A convolution over the whole window is
 computed with the fast Fourier transform in $O(T \log T)$ operations, where attention's table of scores takes
-$O(T^2)$. `mvgpt/hyena.py` writes the paper's operator of order 2 as its authors' code computes it, and `GPTConfig(mixer=
+$O(T^2)$. `mvgpt/hyena.py` writes the paper's operator of order 2 as the authors' code computes it, and `GPTConfig(mixer=
 "hyena")` puts it in each block, or in each block but those listed in `attention_layers`, for a hybrid.
 
 ## Attention and Hyena, as matrices
@@ -25,7 +25,7 @@ $$
 z^1_t = v_t, \qquad z^{n+1}_t = x^n_t\, (h^n * z^n)_t, \qquad y_t = z^{N+1}_t, \qquad (h * z)_t = \sum_{s=0}^{t} h_{t-s}\, z_s
 $$
 
-Its authors' code, for order 2, makes $x^1$, $x^2$ and $v$ with one projection of $3C$ channels and a short
+The authors' code, for order 2, makes $x^1$, $x^2$ and $v$ with one projection of $3C$ channels and a short
 convolution of 3 taps on each channel (the first convolution of the recurrence), then one long filter $h$ between two
 gates, with a skip $b$ for each channel:
 
@@ -35,7 +35,7 @@ y_t = x^2_t \Big( \sum_{s \le t} h_{t-s}\, x^1_s\, v_s + b\, x^1_t\, v_t \Big)
 y = D_{x^2}\, (S_h + b I)\, D_{x^1}\, v
 $$
 
-$D_x$ has $x$ on its diagonal, and $S_h$, the convolution as a matrix, has $h_{t-s}$ at row $t$, column $s$: it's
+$D_x$ has $x$ on the diagonal, and $S_h$, the convolution as a matrix, has $h_{t-s}$ at row $t$, column $s$: it's
 constant along each diagonal, a Toeplitz matrix. So in Hyena, the weight token $t$ puts on token $s$ is
 $x^2_t\, h_{t-s}\, x^1_s$: the filter at their distance, scaled by a gate at each end. Each of the $C$ channels has a
 separate matrix (`Hyena.matrices`), where the 64 channels of an attention head share their weights.
@@ -59,7 +59,7 @@ $$
 
 The network is $33 \to 64 \to 64 \to 64 \to C$ with sine activations (frequency from 14, shared, as in the authors'
 code), and $\alpha_c$ goes from $\ln 100 / 1.5 \approx 3.1$ to $\ln 100 / 0.3 \approx 15.4$ across the channels:
-the fastest falls to 1% by 30% of the window, the slowest is at about 5% at its end. That's $10{,}560 + 65\,C$
+the fastest falls to 1% by 30% of the window, the slowest is at about 5% at the end. That's $10{,}560 + 65\,C$
 weights for any window: 35,520 for 384 channels, where a filter learned tap by tap would need $C \times L$.
 
 ## Writing, one token at a time
@@ -94,7 +94,7 @@ between 4K and 8K; [FlashFFTConv](https://arxiv.org/abs/2311.05908) (Fu et al., 
 
 At equal steps, so on as many tokens, the hybrid learns about as fast as attention and Hyena more slowly; Hyena's
 loss rises across a window of 4,096, so it makes no use of the far end of it at this size. `flow.py` on "Marie Curie
-was born in Warsaw. Marie Curie was born in": the attention model's head 2 in block 3 puts 0.42 of its weight on
+was born in Warsaw. Marie Curie was born in": the attention model's head 2 in block 3 puts 0.42 of the weight on
 "Warsaw", and the model says "Warsaw" at 18.4%; the Hyena model says "Paris" at 3.8%.
 
 **Three models of 110M,** episode 19's recipe (12 blocks of 768 channels, windows of 1,024, 3.6B tokens of
@@ -134,7 +134,7 @@ models of two blocks on windows of 256 tokens, trained for 30,000 steps of 64 ex
 
 Attention at 128 and 256 channels stalls at all three rates (3e-4, 1e-3, 3e-3), as Hyena does at all widths: a
 stalled model answers between 0.7 and 4.2 keys an example, however many pairs there are. The hybrid's short
-convolution hands each token the one before it, so a value carries its key, and its attention block has the matching
+convolution hands each token the one before it, so a value carries the key, and the attention block has the matching
 left to do. In Zoology, attention solves MQAR from 64 channels up, with four learning rates swept up to 1e-2, so the
 stall at the wider two is more likely our training than attention; gated convolutions need at least as many channels
 as the window has tokens.

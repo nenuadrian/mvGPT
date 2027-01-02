@@ -36,7 +36,7 @@ def test_the_rnn_and_the_chunks_give_the_quadratic_form(decay, T):
 
 def test_without_a_decay_the_weights_are_attention_with_a_kernel_in_place_of_exp():
     q, k, v, log_decay = streams(10, "none")
-    # Token t's output is its weights over the tokens up to it, phi(q_t) . phi(k_s), divided by their sum.
+    # Token t's output is the weights over the tokens up to it, phi(q_t) . phi(k_s), divided by their sum.
     weights = (q @ k.transpose(-2, -1)).tril()
     expected = (weights / weights.sum(-1, keepdim=True)) @ v
     assert (quadratic(q, k, v, log_decay) - expected).abs().max() < 1e-5

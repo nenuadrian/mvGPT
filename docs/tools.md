@@ -74,7 +74,7 @@ the result has it.
 On questions that need no call, the fine-tuned model calls 5.5% of the time (the pretrained one
 17%), and gets 72% right. On web pages it carries on writing, and calls in 1 of 200. With the
 calculator, the answers to the training's questions stay right from 2 digits to 6; without it, the
-model gets a few small ones and none with 5 digits. Its one miss there is a 9-digit number
+model gets a few small ones and none with 5 digits. The one miss there is a 9-digit number
 copied with a digit missing.
 
 The wrong calls on new wordings pick the wrong operation, or copy words into the call:

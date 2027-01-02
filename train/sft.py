@@ -59,7 +59,7 @@ def make_batch(examples, pad_id, device):
     y = np.full((len(examples), longest - 1), -1, dtype=np.int64)
     for row, (ids, prompt_len) in enumerate(examples):
         x[row, : len(ids) - 1] = ids[:-1]
-        # Only the story is learned: the last prompt position predicts its first token, and the
+        # Only the story is learned: the last prompt position predicts the first token, and the
         # instruction and the padding keep their -1, which the loss skips.
         y[row, prompt_len - 1 : len(ids) - 1] = ids[prompt_len:]
     return torch.from_numpy(x).to(device), torch.from_numpy(y).to(device)

@@ -92,7 +92,7 @@ class KVCache:
 
 def kv_cache_bytes(config, tokens, bytes_per_number=4):
     # Per token, a key and a value for each layer, key and value head and channel; float32 is 4 bytes a number.
-    # A Hyena block keeps one number a channel instead, and its last two tokens' projections, which don't grow.
+    # A Hyena block keeps one number a channel instead, and the last two tokens' projections, which don't grow.
     # A linear attention block keeps a state that doesn't grow at all.
     others = config.n_layer - len(config.attention_layers) if config.mixer != "attention" else 0
     hyena = others if config.mixer == "hyena" else 0
@@ -102,7 +102,7 @@ def kv_cache_bytes(config, tokens, bytes_per_number=4):
 
 
 SCALINGS = ("pi", "ntk", "parts", "yarn")
-# NTK-by-parts and YaRN: a pair of channels that turns more than 32 times in the window trained on keeps its
+# NTK-by-parts and YaRN: a pair of channels that turns more than 32 times in the window trained on keeps the
 # speed, one that turns less than once is slowed by the factor, and those in between are slowed by some.
 FAST_TURNS, SLOW_TURNS = 32, 1
 
@@ -143,7 +143,7 @@ def stretch(config, scaling, factor):
 
 
 def rotate(x, cos, sin):
-    # Rotary position embedding: each pair of channels (i, i + 32) is turned by its position's angle.
+    # Rotary position embedding: each pair of channels (i, i + 32) is turned by the position's angle.
     x1, x2 = x[..., : x.size(-1) // 2], x[..., x.size(-1) // 2 :]
     return torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
 
@@ -163,7 +163,7 @@ class RMSNorm(nn.Module):
         return y.type_as(x) * self.weight
 
     def extra_repr(self):
-        # What printing the model shows in the brackets, as LayerNorm shows its size.
+        # What printing the model shows in the brackets, as LayerNorm shows a size.
         return f"{self.weight.numel()}, eps={self.eps}"
 
 
@@ -210,11 +210,11 @@ class CausalSelfAttention(nn.Module):
         if cache is not None:
             k, v = cache.update(self.layer, k, v)
         if self.n_kv_head != self.n_head:
-            # The cache keeps the fewer heads; attention needs one per query head, so each is repeated for its group.
+            # The cache keeps the fewer heads; attention needs one per query head, so each is repeated for the group.
             k = k.repeat_interleave(self.n_head // self.n_kv_head, dim=1)
             v = v.repeat_interleave(self.n_head // self.n_kv_head, dim=1)
         S = k.size(2)  # the tokens attended to: the cached ones and these T
-        # Query i is token S - T + i, which sees the keys up to its position. A single new token sees all S.
+        # Query i is token S - T + i, which sees the keys up to that position. A single new token sees all S.
         mask = None if T in (1, S) else torch.ones(T, S, dtype=torch.bool, device=x.device).tril(S - T)
         dropout_p = self.dropout_p if self.training else 0.0
         if self.keep:
@@ -247,7 +247,7 @@ def gelu(x):
 
 
 def silu(x):
-    # x times its sigmoid: close to x when x is large, close to 0 when it's very negative, and smooth between.
+    # x times the sigmoid of x: close to x when x is large, close to 0 when it's very negative, and smooth between.
     return x * torch.sigmoid(x)
 
 
@@ -297,7 +297,7 @@ class MoE(nn.Module):
         # update_bias nudges after each optimiser step. It stays at zeros with the balancing loss.
         self.register_buffer("bias", torch.zeros(config.n_expert))
         self.aux_loss = None  # the last batch's balancing loss
-        self.load = None  # and how many of its tokens went to each expert
+        self.load = None  # and how many of the tokens went to each expert
         self.chosen = None  # and each token's experts, the first choice first
 
     def expert(self, e, x):
@@ -314,23 +314,23 @@ class MoE(nn.Module):
         weights = probs.gather(1, chosen)
         weights = weights / weights.sum(dim=-1, keepdim=True)
 
-        # Sort the (token, expert) pairs by expert, so each expert gets its tokens as one block of rows.
+        # Sort the (token, expert) pairs by expert, so each expert gets the tokens as one block of rows.
         flat = chosen.reshape(-1)
         order = flat.argsort()
         expert = flat[order]
         token = order // self.top_k
         weight = weights.reshape(-1)[order]
         counts = torch.bincount(flat, minlength=self.n_expert)
-        # Each pair's row within its expert's block: its place in the sorted list, minus where its expert starts.
+        # Each pair's row within the expert's block: the place in the sorted list, minus where the expert starts.
         slot = torch.arange(flat.numel(), device=x.device) - (counts.cumsum(0) - counts)[expert]
         # One block per expert, as many rows as the busiest expert has tokens, the rest left as zeros.
         rows = x.new_zeros(self.n_expert, int(counts.max()), C)
         rows[expert, slot] = x[token]
         y = torch.bmm(silu(torch.bmm(rows, self.gate)) * torch.bmm(rows, self.up), self.down)
-        # Each output scaled by its weight, and added into the row of the token it came from.
+        # Each output scaled by the weight, and added into the row of the token it came from.
         out = torch.zeros_like(x).index_add_(0, token, y[expert, slot] * weight[:, None])
 
-        # Switch Transformer's balancing loss: the share of the tokens each expert got, times its average score,
+        # Switch Transformer's balancing loss: the share of the tokens each expert got, times the average score,
         # summed and times n_expert. Spread evenly, it's 1, and it grows as the router favours a few experts.
         share = counts.float() / flat.numel()
         self.aux_loss = self.n_expert * (share * probs.mean(dim=0)).sum()
@@ -340,7 +340,7 @@ class MoE(nn.Module):
 
     @torch.no_grad()
     def update_bias(self, rate=1e-3):
-        # An expert that got more than its share of the last batch is picked a little less often from now on, and
+        # An expert that got more than a fair share of the last batch is picked a little less often from now on, and
         # one that got less, a little more: a step of rate either way, as in the DeepSeek-V3 paper.
         load = self.load.float()
         self.bias += rate * torch.sign(load.mean() - load)
@@ -349,7 +349,7 @@ class MoE(nn.Module):
 class Block(nn.Module):
     def __init__(self, config, layer):
         super().__init__()
-        self.attn_norm = norm_layer(config, config.n_embd)  # before attention, or what mixes the tokens in its place
+        self.attn_norm = norm_layer(config, config.n_embd)  # before attention, or what mixes the tokens in place of it
         if config.mixer == "hyena" and layer not in config.attention_layers:
             self.hyena = Hyena(config, layer)
         elif config.mixer == "linear" and layer not in config.attention_layers:
@@ -364,7 +364,7 @@ class Block(nn.Module):
             # Hyena's convolutions know how far back each token is, so the rotary angles aren't for them.
             x = x + self.hyena(self.attn_norm(x), cache)
         elif hasattr(self, "linear"):
-            # Neither does linear attention: its sums don't keep the tokens' order, and the short filter and the
+            # Neither does linear attention: the sums don't keep the tokens' order, and the short filter and the
             # decay give it what it knows of where a token is.
             x = x + self.linear(self.attn_norm(x), cache)
         else:
@@ -402,7 +402,7 @@ class GPT(nn.Module):
                 nn.init.zeros_(module.bias)
         for block in self.blocks:
             if hasattr(block, "linear"):
-                # After the loop, which visits a block's gate after the block and zeroes its bias.
+                # After the loop, which visits a block's gate after the block and zeroes the bias.
                 block.linear.reset_gate()
 
     def num_params(self):
@@ -450,7 +450,7 @@ class GPT(nn.Module):
         window = self.config.block_size
         for _ in range(max_new_tokens):
             # Past block_size tokens, the window slides, which moves each token to a new position and
-            # changes its keys and values, so from there on we run the whole window again. With rotary
+            # changes the keys and values, so from there on we run the whole window again. With rotary
             # embeddings, the cache can slide instead, as a key's rotation stays right as the window moves.
             if not use_cache or (idx.size(1) > window and not self.config.rope):
                 # The model has block_size positions, so it sees no more than the last 256 tokens.

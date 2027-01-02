@@ -1,5 +1,5 @@
 """Linear attention (Katharopoulos et al., 2020, "Transformers are RNNs"): attention's softmax swapped for a feature
-map, which lets its sums be regrouped, and a block then keeps a state of fixed size where attention keeps a cache
+map, which lets the sums be regrouped, and a block then keeps a state of fixed size where attention keeps a cache
 that grows with each token.
 
 Attention weighs token s, for token t, by exp(q_t . k_s), and divides by the weights' sum. Here the weight is
@@ -48,7 +48,7 @@ def quadratic(q, k, v, log_decay):
 
 
 def recurrent(q, k, v, log_decay, state=None):
-    # A token at a time, as an RNN: the state decays, takes the token's phi(k) v^T, and its phi(q) reads it.
+    # A token at a time, as an RNN: the state decays, takes the token's phi(k) v^T, and the phi(q) reads it.
     B, H, T, d = q.shape
     if state is None:
         state = q.new_zeros(B, H, d, d + 1)
@@ -72,14 +72,14 @@ def chunked(q, k, v, log_decay, state=None, chunk=CHUNK):
         log_decay = F.pad(log_decay, (0, pad))
     n = q.size(-2) // chunk
     q, k, v1 = (x.view(B, H, n, chunk, -1) for x in (q, k, with_ones(v)))
-    b = log_decay.view(B, H, n, chunk).cumsum(-1)  # within each chunk, from its start
+    b = log_decay.view(B, H, n, chunk).cumsum(-1)  # within each chunk, from the start
     lag = b[..., :, None] - b[..., None, :]
     causal = torch.ones(chunk, chunk, dtype=torch.bool, device=q.device).tril()
     inside = ((q @ k.transpose(-2, -1)) * lag.masked_fill(~causal, float("-inf")).exp()) @ v1
-    # What each chunk adds to the state by its end: its tokens' phi(k) v^T, each decayed from its place to the end.
+    # What each chunk adds to the state by the end: the tokens' phi(k) v^T, each decayed from where it is to the end.
     to_end = (b[..., -1:] - b).exp()
     adds = (k * to_end[..., None]).transpose(-2, -1) @ v1  # (B, H, n, d, d + 1)
-    # The state as each chunk starts is the chunks before it, each one's adds decayed from its end to that start:
+    # The state as each chunk starts is the chunks before it, each one's adds decayed from where it ends to that start:
     # the lower triangle of decays from inside a chunk, over chunks in place of tokens, one matrix multiply for all.
     ends = b[..., -1].cumsum(-1)  # the log decay from the start to each chunk's end
     starts = F.pad(ends[..., :-1], (1, 0))  # and to each chunk's start
@@ -91,7 +91,7 @@ def chunked(q, k, v, log_decay, state=None, chunk=CHUNK):
         begin = begin + starts.exp()[..., None, None] * state[:, :, None]
     # The state after the last chunk, for the cache.
     state = begin[:, :, -1] * b[..., -1, -1].exp()[..., None, None] + adds[:, :, -1]
-    # Each token reads the state as its chunk began, decayed from the chunk's start to the token.
+    # Each token reads the state as the chunk began, decayed from the chunk's start to the token.
     before = (q * b.exp()[..., None]) @ begin
     y = (inside + before).view(B, H, n * chunk, d + 1)[..., :T, :]
     return divide(y), state

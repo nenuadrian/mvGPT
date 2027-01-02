@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 import numpy as np
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import load_checkpoint
 from mvgpt.data import DATA_DIR
@@ -66,7 +66,7 @@ def main():
         shares = np.bincount(row, minlength=n_expert) / len(row)
         print(f"  block {b}:                 " + " ".join(f"{s:4.0%}" for s in shares))
 
-    # For each expert in the block, the words it gets most often, each with the share of its uses that went there.
+    # For each expert in the block, the words it gets most often, each with the share of the uses that went there.
     seen = Counter(tokens.tolist())
     routed = defaultdict(Counter)
     for token, expert in zip(tokens.tolist(), choices[layer].tolist()):
@@ -77,14 +77,14 @@ def main():
         words = ", ".join(f"{tokenizer.id_to_token[t]} {n / seen[t]:.0%}" for n, t in top)
         print(paint(f"  e{e}: ", e) + (words or "no tokens"))
 
-    # The first whole held-out story, after the first end of text, each word in the colour of its expert there.
+    # The first whole held-out story, after the first end of text, each word in the colour of the expert there.
     ids = tokens.tolist()
     eot = tokenizer.encode(EOT)[0]
     start = ids.index(eot) + 1
     end = min(ids.index(eot, start), start + 80)
     words = [tokenizer.id_to_token[t] for t in ids[start:end]]
     painted = [paint(w, e) for w, e in zip(spaced(words), choices[layer][start:end].tolist())]
-    print(f"\na held-out story, each word in its expert's colour in block {layer}:\n" + "".join(painted))
+    print(f"\na held-out story, each word in the expert's colour in block {layer}:\n" + "".join(painted))
 
 
 if __name__ == "__main__":

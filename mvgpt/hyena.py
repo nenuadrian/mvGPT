@@ -7,7 +7,7 @@ on token s comes from a filter, by how far back s is, and from two gates read of
 
 A sum over every token before, weighted by distance, is a convolution, and the fast Fourier transform computes one
 for every t at once in O(T log T) operations, where attention's table of scores takes O(T^2). This is the paper's
-operator of order 2, as its authors' code computes it: one long filter between two gates.
+operator of order 2, as the authors' code computes it: one long filter between two gates.
 """
 
 import math
@@ -22,7 +22,7 @@ def fft_conv(u, h):
     # The FFT's convolution is circular: a filter running off the end wraps round to the start. With the inputs
     # padded with zeros to 2T, what wraps round lands past the T outputs we keep, so those are the causal sums.
     n = 2 * T
-    # In float32, as the FFT has no bfloat16 version, and its sums of thousands of terms need the precision.
+    # In float32, as the FFT has no bfloat16 version, and the sums of thousands of terms need the precision.
     u_f = torch.fft.rfft(u.float(), n=n)
     h_f = torch.fft.rfft(h.float(), n=n)
     # Convolving in time is multiplying in frequency: one product per frequency, instead of a sum per output.
@@ -33,7 +33,7 @@ def direct_conv(u, h):
     # The same sums, written out in O(T^2): for the tests, and to read what fft_conv computes.
     y = torch.zeros_like(u)
     for t in range(u.size(-1)):
-        # Token s is t - s back, so its weight is h_(t-s): the filter's first t + 1 taps, reversed.
+        # Token s is t - s back, so the weight is h_(t-s): the filter's first t + 1 taps, reversed.
         y[..., t] = (u[..., : t + 1] * h[..., : t + 1].flip(-1)).sum(-1)
     return y
 
@@ -51,7 +51,7 @@ class Sine(nn.Module):
 
 class HyenaFilter(nn.Module):
     # A filter as long as the window for each channel, made by a small network from each position: h_t =
-    # window(t) * FFN(encoding(t)), the paper's equation 7. Its weights don't grow with the window: an implicit filter.
+    # window(t) * FFN(encoding(t)), the paper's equation 7. The weights don't grow with the window: an implicit filter.
     def __init__(self, channels, length, bands=16, width=64):
         super().__init__()
         self.length = length
@@ -62,15 +62,15 @@ class HyenaFilter(nn.Module):
         turns = torch.linspace(1e-4, bands - 1, bands)
         angles = 2 * math.pi * t[:, None] / length * turns
         self.register_buffer("encoding", torch.cat([t[:, None] / (length - 1), angles.cos(), -angles.sin()], dim=1))
-        # One sine module three times: its 64 frequencies are shared, as in the authors' code.
+        # One sine module three times: the 64 frequencies are shared, as in the authors' code.
         sine = Sine(width)
         self.ffn = nn.Sequential(nn.Linear(2 * bands + 1, width), sine, nn.Linear(width, width), sine,
                                  nn.Linear(width, width), sine, nn.Linear(width, channels, bias=False))
         # Each channel's filter fades as exp(-rate t), t from 0 to 1 over the window. The fastest falls to 1% by 30%
-        # of the window and the slowest is still at about 5% at its end: some channels look close, others far.
+        # of the window and the slowest is still at about 5% at the end: some channels look close, others far.
         self.register_buffer("t", t / (length - 1))
         self.register_buffer("rates", torch.linspace(math.log(100) / 1.5, math.log(100) / 0.3, channels))
-        # The skip: each channel also passes its token straight through, times b.
+        # The skip: each channel also passes the token straight through, times b.
         self.bias = nn.Parameter(torch.randn(channels))
 
     def forward(self, T):
@@ -82,7 +82,7 @@ class HyenaFilter(nn.Module):
 class Hyena(nn.Module):
     # The order-2 Hyena operator, where a block had attention: each token projected to x1, x2 and v, then for each
     # channel a long convolution between two gates. As matrices, y = D(x2) (S(h) + b I) D(x1) v, where D(x) has x on
-    # its diagonal and S(h) has h_(t-s) at row t, column s, for s <= t.
+    # the diagonal and S(h) has h_(t-s) at row t, column s, for s <= t.
     def __init__(self, config, layer):
         super().__init__()
         C = config.n_embd
@@ -104,13 +104,13 @@ class Hyena(nn.Module):
             p = torch.cat([before["p"], p], dim=-1)
         u = self.short_conv(p)[..., : p.size(-1)][..., -T:]
         x1, x2, v = u.split(C, dim=1)
-        z = x1 * v  # the first gate: each token's values, scaled channel by channel by its x1
+        z = x1 * v  # the first gate: each token's values, scaled channel by channel by x1
         if before is not None:
             z = torch.cat([before["z"], z], dim=-1)
         # The filter doesn't depend on the tokens: with a cache, it's made once, for the whole window.
         h = before["h"] if before is not None else self.filter(self.filter.length if cache is not None else T)
         if before is not None and T == 1:
-            # One new token: the gated values of all the tokens so far, each weighted by the filter at its
+            # One new token: the gated values of all the tokens so far, each weighted by the filter at that
             # distance, the newest by h_0. A sum over the cache, as attention's is.
             y = (z * h[:, : z.size(-1)].flip(-1)).sum(-1, keepdim=True)
         else:
@@ -128,7 +128,7 @@ class Hyena(nn.Module):
         return u.split(x.size(-1), dim=1)
 
     def matrices(self, x):
-        # The T x T matrix that each channel applies to its values, for one sequence, (C, T, T). Row t, column s
+        # The T x T matrix that each channel applies to the values, for one sequence, (C, T, T). Row t, column s
         # is x2_t (h_(t-s) + b if s = t) x1_s, and 0 past the diagonal. Hyena never builds them: they're for looking
         # at, as attention's weights are, and for the tests.
         x1, x2, _ = (s[0] for s in self.streams(x[:1]))

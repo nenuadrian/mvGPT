@@ -15,7 +15,7 @@ value head, so the cache keeps fewer heads, and the key and value projections ge
 Multi-query attention ([Shazeer, 2019](https://arxiv.org/abs/1911.02150)) keeps a query per head, and
 the heads share a single key head and value head. The paper's point is that training runs all the
 positions of a sequence at once, while writing runs a token at a time, and each step loads all the
-cached keys and values from memory, which takes longer than the arithmetic. In its translation model,
+cached keys and values from memory, which takes longer than the arithmetic. In the paper's translation model,
 the decoder's time per token went from 46 to 3.8 microseconds on a TPU, for a quality slightly below
 multi-head attention's, and better than models with fewer heads or smaller ones.
 
@@ -23,28 +23,28 @@ Grouped-query attention ([Ainslie et al., 2023](https://arxiv.org/abs/2305.13245
 $H$ query heads in $G$ groups, and each group shares a key head and a value head. $G = H$ is
 multi-head attention, and $G = 1$ is multi-query attention. The paper also converts models trained
 with multi-head attention, by averaging the key and value heads of each group and pretraining for
-another 5% of the original steps: its largest T5 with 8 groups scored close to the multi-head model,
+another 5% of the original steps: the largest T5 with 8 groups scored close to the multi-head model,
 at close to the multi-query model's speed.
 
-Head $h$ attends with separate queries, and the keys and values of its group's head $j$:
+Head $h$ attends with separate queries, and the keys and values of head $j$ in the group:
 
 $$
 \text{head}_h = \text{softmax}\left(\frac{Q_h K_j^\top}{\sqrt{d_k}}\right) V_j,
 \qquad j = \left\lfloor \frac{h}{H / G} \right\rfloor
 $$
 
-As each head keeps its queries, it scores the shared keys differently, and takes a different mix
+As each head keeps separate queries, it scores the shared keys differently, and takes a different mix
 of the shared values. The diagram has mvGPT's 6 query heads with 6, 2 and 1 key and value heads, where 2 of them make
 groups of 3.
 
 <!-- diagram: heads -->
 
-[Llama 2](https://arxiv.org/abs/2307.09288) uses GQA in its 34B and 70B models. Its appendix compares
+[Llama 2](https://arxiv.org/abs/2307.09288) uses GQA in the 34B and 70B models. The appendix compares
 the three at 30B parameters, with the feed-forward layers widened to keep the parameter count: GQA
 scored about as well as multi-head attention on most tasks, and better than multi-query on average.
 With a context of 256 tokens, the multi-head model ran out of memory at a batch of 1,024, where the
 other two didn't. [Llama 3.1](https://arxiv.org/abs/2407.21783) uses 8 key and value heads at all
-three of its sizes, and the dense models of [Qwen3](https://arxiv.org/abs/2505.09388), from 0.6B to
+three sizes, and the dense models of [Qwen3](https://arxiv.org/abs/2505.09388), from 0.6B to
 32B parameters, have 8 key and value heads for 16 to 64 query heads.
 
 ## In the code
@@ -65,7 +65,7 @@ value head 0, and 3, 4 and 5 with head 1:
 if cache is not None:
     k, v = cache.update(self.layer, k, v)
 if self.n_kv_head != self.n_head:
-    # The cache keeps the fewer heads; attention needs one per query head, so each is repeated for its group.
+    # The cache keeps the fewer heads; attention needs one per query head, so each is repeated for the group.
     k = k.repeat_interleave(self.n_head // self.n_kv_head, dim=1)
     v = v.repeat_interleave(self.n_head // self.n_kv_head, dim=1)
 ```
@@ -81,7 +81,7 @@ attention still reads as many keys and values as before.
 `evaluate/summary.py` prints it, per token and for a full window:
 
 ```bash
-python evaluate/summary.py --rope --modern --kv-heads 2  # the model, and the size of its KV cache
+python evaluate/summary.py --rope --modern --kv-heads 2  # the model, and the size of the KV cache
 ```
 
 `--kv-heads N` goes on `evaluate/summary.py`, `train/pretrain.py` and `train/pretrain_ddp.py`. `train/pretrain.py`'s runs save to

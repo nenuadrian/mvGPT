@@ -48,7 +48,7 @@ def add_lora(model):
 
 @torch.no_grad()
 def merge(model):
-    # Fold each update into its weight, W + (alpha / r) B A, and put the plain layer back.
+    # Fold each update into the weight, W + (alpha / r) B A, and put the plain layer back.
     for block in model.blocks:
         for parent in (block.attn, block.mlp):
             for name in TARGETS:
@@ -106,7 +106,7 @@ def main(minutes):
     if step % EVAL_EVERY != 0:
         evaluate(step)
     writer.close()
-    # AdamW keeps two numbers per trainable parameter: its running averages of the gradient and its square.
+    # AdamW keeps two numbers per trainable parameter: the running averages of the gradient and of the gradient squared.
     state = sum(t.numel() * t.element_size() for s in optimizer.state.values() for t in s.values() if torch.is_tensor(t))
     print(f"optimizer state: {state / 1e6:.1f} MB, against {total * 8 / 1e6:.0f} MB for all the parameters", flush=True)
     os.makedirs(RUN_DIR, exist_ok=True)

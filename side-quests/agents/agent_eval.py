@@ -5,7 +5,7 @@ import shutil
 import tempfile
 from collections import defaultdict
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import NUMBER, Agent, Sandbox, show
 from agent_data import load
@@ -17,7 +17,7 @@ SETS = ["math", "files", "files_new", "agent", "agent_new"]
 
 
 def all_runs(run):
-    # A run and its subagents' runs, each a separate context.
+    # A run and the subagents' runs, each a separate context.
     return [run] + [r for _, _, sub in run.calls if sub is not None for r in all_runs(sub)]
 
 
@@ -55,7 +55,7 @@ def summary(rows):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="How often the agent does its held-out tasks right, with what it costs.")
+    parser = argparse.ArgumentParser(description="How often the agent does the held-out tasks right, with what it costs.")
     parser.add_argument("checkpoint")
     parser.add_argument("--limit", type=int, help="only the first examples of each set")
     args = parser.parse_args()
@@ -79,7 +79,7 @@ def main():
         print(f"{name:<12}{s['right']:>8.1%}{s['calls']:>8.1f}{s['subagents']:>11.1f}{s['tokens']:>9.0f}", flush=True)
 
     # One long task two ways: the agent hands each file to a subagent, or one files context reads all four.
-    print(f"\nadding up four files of 10 to 15 numbers each:\n{'':<20}{'right':>8}{'its context':>13}"
+    print(f"\nadding up four files of 10 to 15 numbers each:\n{'':<20}{'right':>8}{'main context':>13}"
           f"{'largest':>9}{'all contexts':>14}")
     context = load("context")[: args.limit]
     for label, role in (("with subagents", "agent"), ("in one context", "files")):

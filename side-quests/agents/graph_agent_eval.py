@@ -3,7 +3,7 @@ import json
 import os
 from collections import defaultdict
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 import agent_data
 import graph_data
@@ -21,7 +21,7 @@ OLD_SETS = ["math", "files", "files_new", "agent", "agent_new"]  # episode 21's 
 
 
 def facts(example):
-    # The graph subagents' answers a task needs, in order: what follows each <<ask graph: ...>> in its trace.
+    # The graph subagents' answers a task needs, in order: what follows each <<ask graph: ...>> in the trace.
     segments = example["segments"]
     return [segments[i + 1][0].removeprefix(" = ") for i, (text, learn) in enumerate(segments[:-1])
             if learn and "<<ask graph:" in text]
@@ -71,7 +71,7 @@ def main():
     results["by_kind"] = {k: sum(v) / len(v) for k, v in sorted(by_kind.items(), key=lambda kv: -sum(kv[1]) / len(kv[1]))}
     print("right by kind, seen and phrasing: " + ", ".join(f"{k} {v:.0%}" for k, v in results["by_kind"].items()))
 
-    # The graph role alone, on the questions episode 24 measured its model on (graph_data.py's held-out sets).
+    # The graph role alone, on the questions episode 24 measured the model on (graph_data.py's held-out sets).
     print(f"\nthe graph role, on episode 24's questions\n{'set':<12}{'right':>8}{'episode 24':>12}")
     for set_name in GRAPH_SETS:
         rows = [attempt(agent_for, as_role(e)) for e in graph_data.load(set_name)[: args.limit]]
@@ -81,7 +81,7 @@ def main():
         then = f"{s['before']:.1%}" if s["before"] is not None else "-"
         print(f"{set_name:<12}{s['right']:>8.1%}{then:>12}", flush=True)
 
-    # Episode 21's tasks, which the new ones mustn't have cost: its held-out sets (agent_data.py's), as agent_eval.py
+    # Episode 21's tasks, which the new ones mustn't have cost: the held-out sets (agent_data.py's), as agent_eval.py
     # measures them.
     print(f"\nepisode 21's tasks\n{'set':<12}{'right':>8}{'episode 21':>12}")
     for set_name in OLD_SETS:

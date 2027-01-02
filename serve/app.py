@@ -60,9 +60,9 @@ THEME = gr.themes.Base(
     primary_hue=gr.themes.colors.indigo, neutral_hue=gr.themes.colors.slate,
     font=gr.themes.GoogleFont("Space Grotesk"), font_mono=gr.themes.GoogleFont("JetBrains Mono"),
 )
-# Dark, whatever the visitor's system prefers: each colour takes its dark-mode value.
+# Dark, whatever the visitor's system prefers: each colour takes the dark-mode value.
 THEME.set(**{name.removesuffix("_dark"): getattr(THEME, name) for name in vars(THEME) if name.endswith("_dark")})
-# The series' near-black slate, and its periwinkle for the button, in both modes.
+# The series' near-black slate, and the periwinkle for the button, in both modes.
 COLOURS = dict(body_background_fill="#101215", block_background_fill="#191d22", input_background_fill="#101215",
                button_primary_background_fill="#9fb4ff", button_primary_background_fill_hover="#a8e6ed",
                button_primary_text_color="#101215")

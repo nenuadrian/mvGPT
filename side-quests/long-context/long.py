@@ -6,7 +6,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import load_checkpoint
 from mvgpt.data import DATA_DIR
@@ -42,7 +42,7 @@ def full_losses(model, ids):
 
 @torch.no_grad()
 def window_losses(model, ids, window):
-    # Only as many tokens as the window trained on: windows a quarter of one apart, each predicting its last
+    # Only as many tokens as the window trained on: windows a quarter of one apart, each predicting the last
     # quarter, so each token past the first window sees from three quarters of a window to a whole one.
     logits, _ = model(ids[:, :window])
     losses = [F.cross_entropy(logits[0], ids[0, 1 : window + 1], reduction="none")]

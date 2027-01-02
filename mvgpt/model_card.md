@@ -56,5 +56,5 @@ a tag, and `main` is the latest.
 ## Limitations
 
 - It writes children's stories, and nothing else: no facts, arithmetic or chat.
-- Its context window is $context tokens.
+- The context window is $context tokens.
 $limitations

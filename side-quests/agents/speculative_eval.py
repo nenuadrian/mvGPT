@@ -3,7 +3,7 @@ import json
 import os
 import time
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import Agent
 from agent_eval import attempt
@@ -19,7 +19,7 @@ SETS = ["seen", "phrasing", "unknown"]  # episode 25's held-out tasks
 
 
 class Counted:
-    """The model, counting its forward passes."""
+    """The model, counting the forward passes."""
 
     def __init__(self, model):
         self.model, self.config, self.passes = model, model.config, 0

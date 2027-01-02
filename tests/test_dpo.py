@@ -30,7 +30,7 @@ def story_log_prob(model, prompt, story):
 
 
 @pytest.mark.parametrize("modern", [False, True])
-def test_log_probs_count_the_story_without_its_prompt_and_padding(modern):
+def test_log_probs_count_the_story_without_the_prompt_and_padding(modern):
     model = tiny(modern, seed=0)
     stories = [(p["prompt"], p[side]) for side in ("chosen", "rejected") for p in PAIRS]
     x, y = make_batch([(prompt + story, len(prompt)) for prompt, story in stories], PAD, "cpu")

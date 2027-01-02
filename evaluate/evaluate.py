@@ -56,7 +56,7 @@ def load_instructions(path, n):
 
 
 def words_used(story, words):
-    # A word counts in its plural, or with -d, -ed or -ing: "play" in "played".
+    # A word counts in the plural, or with -d, -ed or -ing: "play" in "played".
     return sum(bool(re.search(rf"\b{re.escape(w)}(s|es|d|ed|ing)?\b", story, re.I)) for w in words)
 
 
@@ -89,7 +89,7 @@ def name(path):
     if stem != "model":
         return stem
     folder = os.path.dirname(path)
-    # A run per KL weight, such as ppo/kl-0.05 or grpo/kl-0.05, is named with its method: "ppo-kl-0.05".
+    # A run per KL weight, such as ppo/kl-0.05 or grpo/kl-0.05, is named with the method: "ppo-kl-0.05".
     if os.path.basename(folder).startswith("kl-"):
         return f"{os.path.basename(os.path.dirname(folder))}-{os.path.basename(folder)}"
     return os.path.basename(folder)

@@ -11,7 +11,7 @@ from mvgpt.tokenizer import BPETokenizer
 
 
 def answer(*rows, count=None):
-    # sg serve's JSON for some rows of values, each value with the id of its node.
+    # sg serve's JSON for some rows of values, each value with the id of the node.
     rows = [[{"id": 0, "value": value} for value in row] for row in rows]
     return {"count": len(rows) if count is None else count, "columns": [], "rows": rows}
 
@@ -59,7 +59,7 @@ def test_a_species_the_graph_hasnt_got(monkeypatch):
     assert e["kind"] == "missing"
     assert e["cypher"] == "MATCH (s:Species {name: 'Komodo dragon'}) RETURN s.status"
     assert e["segments"][-1][0] == ". The graph has no species called Komodo dragon.<|endoftext|>"
-    # A species it has gets its answer.
+    # A species it has gets an answer.
     monkeypatch.setattr(graph_data, "run_query", lambda cypher, server: "Felidae")
     assert maker.rank("family", "Tiger")["segments"][-1][0] == ". The Tiger is in the family Felidae.<|endoftext|>"
 
@@ -73,13 +73,13 @@ def test_the_answer_goes_in_after_the_query(monkeypatch):
     model = Scripted(tokenizer, script)
     model.config.block_size = 1024
     out, calls = generate_with_graph(model, tokenizer, tokenizer.encode("Answer:"), max_new_tokens=200)
-    # The query's arrow and its > don't close the call: only >> does.
+    # The query's arrow and the > don't close the call: only >> does.
     assert asked == [cypher]
     assert calls == [(cypher, "Canidae")]
     assert tokenizer.decode(out) == f" <<cypher {cypher}>> = Canidae. Canidae."
 
 
-def test_without_the_tool_the_model_writes_its_own(monkeypatch):
+def test_without_the_tool_the_model_writes_the_result(monkeypatch):
     monkeypatch.setattr(graph, "query", lambda cypher, server: pytest.fail("the graph was asked"))
     tokenizer = BPETokenizer([])
     script = tokenizer.encode(" <<cypher MATCH (s) RETURN s.name>> = Lion") + [tokenizer.eot_id]

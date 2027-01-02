@@ -1,5 +1,5 @@
 ---
-description: "A TopK autoencoder trained on the web model after block 6, what it costs the model, its features for cities, carbon and the moon, and steering with them."
+description: "A TopK autoencoder trained on the web model after block 6, what it costs the model, the features for cities, carbon and the moon, and steering with them."
 ---
 
 # Features, with a sparse autoencoder
@@ -43,8 +43,8 @@ f = \text{ReLU}\big(\text{TopK}_k((x - b)\, W_\text{enc} + b_\text{enc})\big) \q
 $$
 
 A row of $W_\text{dec}$ is the direction of a feature. The directions are kept at a length of 1 after each step, so that how
-strongly a feature is there is its activation alone; the encoder starts as the decoder's transpose, so that a feature
-first fires along its direction. The stream is scaled by a fixed `scale`, from a first batch, so that its tokens
+strongly a feature is there is the activation alone; the encoder starts as the decoder's transpose, so that a feature
+first fires along that direction. The stream is scaled by a fixed `scale`, from a first batch, so that the tokens
 are about `sqrt(d_model)` long. With an expansion of 16 and `k=32`, it has 12,288 features, 32 per token.
 
 `sae.py train` takes the stream of random training windows as it goes, 4,096 tokens a step, and minimises the error
@@ -73,15 +73,15 @@ reconstruction recovers about 96% of the gap.
 
 ## Reading and steering
 
-`sae.py features` prints each token of a text with its strongest features; `sae.py show` prints, for feature ids, how
-often each fires on held-out text, its strongest contexts, and the tokens its direction raises read straight through
+`sae.py features` prints each token of a text with the strongest features; `sae.py show` prints, for feature ids, how
+often each fires on held-out text, the strongest contexts, and the tokens that the direction raises read straight through
 the head. `sae.py steer` adds a feature's direction, times a strength, to the stream while the model writes, and prints
 the text with and without it from one seed.
 
 Seven features fire on over half of all tokens (947, 1195, 4690, 5778, 9370, 9547, 10048); `features` leaves out any
 feature that fires on over half of 50,000 held-out tokens. Some of the others, from `show`:
 
-| Feature | Fires on | Its strongest contexts | It raises |
+| Feature | Fires on | Strongest contexts | It raises |
 |---|---|---|---|
 | 1621 | 0.30% | Paris, Atlanta | city, Metro, Metropolitan |
 | 10652 | 0.01% | capital (the city) | |
