@@ -2,7 +2,7 @@ import re
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from graph_data import read_facts
 
@@ -53,12 +53,12 @@ def vocabulary(tokenizer):
 
 
 def allowed(vocab, name, quote):
-    """The tokens whose bytes carry on from `name`, the names' node the text has got to: along a name, or to its end
+    """The tokens whose bytes carry on from `name`, the names' node the text has got to: along a name, or to the end
     and through the closing quote, after which a token can hold anything, as "i'})" does."""
     tokens, stack = [], [(vocab, name)]
     while stack:
         v, n = stack.pop()
-        # The two tries walked together, a byte at a time: a token is allowed as long as its bytes stay on a name.
+        # The two tries walked together, a byte at a time: a token is allowed as long as the bytes stay on a name.
         for byte, n_next in n.children.items():
             v_next = v.children.get(byte)
             if byte == quote:
@@ -95,13 +95,13 @@ class Names:
 
 
 def graph_names(tokenizer, facts):
-    """The graph role's constraint: each name in its queries is a node's name, from the facts file sg serve loaded."""
+    """The graph role's constraint: each name in the queries is a node's name, from the facts file sg serve loaded."""
     names = Names(vocabulary(tokenizer), read_facts(facts)[0])
     return lambda role, task: names if role == "graph" else None
 
 
 def task_words(tokenizer):
-    """The graph role's constraint: each name in its queries is copied from its task, a word or a run of words."""
+    """The graph role's constraint: each name in the queries is copied from the task, a word or a run of words."""
     vocab = vocabulary(tokenizer)
     return lambda role, task: Names(vocab, runs(task)) if role == "graph" else None
 
@@ -135,7 +135,7 @@ def main():
     from mvgpt.checkpoint import load_checkpoint
     from mvgpt.model import KVCache, pick_device
 
-    parser = argparse.ArgumentParser(description="Watch the graph role write a query, a token at a time, with its "
+    parser = argparse.ArgumentParser(description="Watch the graph role write a query, a token at a time, with the "
                                                  "names kept to a list.")
     parser.add_argument("checkpoint")
     parser.add_argument("task")

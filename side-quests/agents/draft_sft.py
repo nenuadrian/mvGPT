@@ -7,7 +7,7 @@ import time
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import prompt
 from agent_sft import batches
@@ -18,8 +18,8 @@ from speculative import Draft, passes
 from tool_sft import encode, estimate_loss, make_batch
 
 RUN_DIR = os.path.join(CHECKPOINTS, "draft")
-# A small GPT for speculative decoding: four layers of 384 channels, about a fifth of the agent, with its tokenizer,
-# so each of its tokens is one the agent can check.
+# A small GPT for speculative decoding: four layers of 384 channels, about a fifth of the agent, with that tokenizer,
+# so each token of it is one the agent can check.
 CONFIG = dict(n_layer=4, n_head=6, n_embd=384)
 LR = 1e-3  # a small model from scratch takes a larger step than a fine-tune
 WARMUP = 100
@@ -30,7 +30,7 @@ DEMO = "How much does the King Penguin weigh?"
 @torch.no_grad()
 def agreement(draft, valid, pad_id):
     """The share of the held-out tokens the agent learned to write that the draft's likeliest token gets right: about
-    the share of its guesses the agent would keep, one at a time."""
+    the share of the guesses the agent would keep, one at a time."""
     draft.eval()
     device = next(draft.parameters()).device
     right = total = 0
@@ -48,14 +48,14 @@ def main(minutes):
     torch.manual_seed(1337)
     rng = random.Random(1337)
     device = pick_device()
-    # Episode 25's agent, for its tokenizer and its block size, and to check the draft's guesses in the demo.
+    # Episode 25's agent, for the tokenizer and the block size, and to check the draft's guesses in the demo.
     agent, tokenizer, _ = load_checkpoint(os.path.join(CHECKPOINTS, "graph-agent", "model.pt"), device)
     agent.eval()
     config = GPTConfig(vocab_size=len(tokenizer), block_size=agent.config.block_size, rope=True, **CONFIG)
     model = GPT(config).to(device)
     print(f"the draft: {sum(p.numel() for p in model.parameters()) / 1e6:.1f}M parameters, "
           f"the agent: {sum(p.numel() for p in agent.parameters()) / 1e6:.1f}M", flush=True)
-    # Episode 25's training set: the agent's tasks and its subagents', which the agent was trained to write.
+    # Episode 25's training set: the agent's tasks and the subagents', which the agent was trained to write.
     train = [encode(e, tokenizer, config.block_size) for e in load("train")]
     valid = [encode(e, tokenizer, config.block_size) for e in load("seen")]
     print(f"{len(train):,} training examples, {sum(sum(learn) for _, learn in train):,} tokens to learn, "

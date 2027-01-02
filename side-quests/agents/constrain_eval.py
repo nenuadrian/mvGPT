@@ -4,7 +4,7 @@ import os
 import re
 import time
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 import graph_data
 import graph_agent_data
@@ -35,7 +35,7 @@ def measure(agent_for, examples, nodes):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="What keeping the graph role's names to a list does to its answers.")
+    parser = argparse.ArgumentParser(description="What keeping the graph role's names to a list does to the answers.")
     parser.add_argument("checkpoint")
     parser.add_argument("facts", help="smollerGraph's facts file, which sg serve has loaded")
     parser.add_argument("--limit", type=int, help="only the first examples of each set")
@@ -64,7 +64,7 @@ def main():
         off = " / ".join(f"{row[m]['off_graph']:.0%}" for m in modes)
         print(f"{set_name:<12}" + "".join(f"{row[m]['right']:>9.1%}" for m in modes) + f"    {off}", flush=True)
 
-    # The agent's tasks, with its graph subagents writing freely, then copying their names from their tasks.
+    # The agent's tasks, with the graph subagents writing freely, then copying their names from their tasks.
     agent_modes = ["free", "task"]
     print(f"\nthe agent, on episode 25's tasks\n{'set':<12}" + "".join(f"{m:>9}" for m in agent_modes)
           + "    facts right")

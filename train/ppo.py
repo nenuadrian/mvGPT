@@ -159,7 +159,7 @@ def main(minutes, kl):
                 optimizer.step()
         step += 1
 
-        # The KL of each story from the reference: the sum of its tokens' log-ratios, from the rollout.
+        # The KL of each story from the reference: the sum of the tokens' log-ratios, from the rollout.
         drift = ((old - ref) * mask).sum(dim=1).mean().item()
         writer.add_scalar("rollout/reward", reward.mean().item(), step)
         writer.add_scalar("rollout/kl", drift, step)

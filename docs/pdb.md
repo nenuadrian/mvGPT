@@ -5,8 +5,8 @@ description: "Pretraining stopped in Python's debugger, where a training step is
 # Checking training with pdb
 
 [pdb](https://docs.python.org/3/library/pdb.html) is the debugger that comes with Python. `python -m pdb` runs a
-script under it, stopped before its first line, and from its prompt we can stop pretraining anywhere in its loop,
-read its variables, and check each piece of a training step by hand against what PyTorch computed. Nothing here
+script under it, stopped before the first line, and from the prompt we can stop pretraining anywhere in the loop,
+read the variables, and check each piece of a training step by hand against what PyTorch computed. Nothing here
 changes the model or the loop: it's a way to see that the maths does what the code says.
 
 ```bash
@@ -22,10 +22,10 @@ traps below).
 
 ## .pdbrc
 
-pdb reads `.pdbrc` from your home folder, then from the folder it starts in, and runs its lines as if typed at the
+pdb reads `.pdbrc` from your home folder, then from the folder it starts in, and runs the lines as if typed at the
 prompt. mvGPT's, at the root of the repo, defines an alias for each check. An alias is a custom command, and
 `;;` joins several commands on one line, as pdb has no multi-line definitions. A line that starts with `!` runs as
-Python, which an assignment needs when its name is also a pdb command.
+Python, which an assignment needs when the name is also a pdb command.
 
 ## Where to stop, and what to check
 
@@ -39,7 +39,7 @@ The line numbers are those of `train/pretrain.py` and `mvgpt/model.py` at this e
 | `b train/pretrain.py:146, step == 120` | at `optimizer.step()`, past the warmup | `lrcheck`, `adampredict`, `n`, `adamcheck`, `fdcheck` |
 
 `self.training` keeps the model's breakpoints out of the evaluation, which runs in eval mode before the first step.
-`disable N` turns breakpoint N off once it has done its job, and `cl` clears them all.
+`disable N` turns breakpoint N off once it has done the job, and `cl` clears them all.
 
 | Alias | Checks | On a Mac, at this tag |
 | --- | --- | --- |
@@ -66,8 +66,8 @@ The line numbers are those of `train/pretrain.py` and `mvgpt/model.py` at this e
 - **The clock keeps running.** Without `--steps`, `progress()` is the time since the start over the run's minutes,
   and the time spent at the prompt counts: the learning rate falls while we read, and a long enough stop ends the
   run at the next step. With `--steps`, it's the steps taken over the steps asked for.
-- **An alias that starts with another alias loses the rest of its line.** pdb replaces the whole line with the inner
-  alias, `;;` and all, which is why `attncheck` writes its first command out instead of calling one.
+- **An alias that starts with another alias loses the rest of the line.** pdb replaces the whole line with the inner
+  alias, `;;` and all, which is why `attncheck` writes the first command out instead of calling one.
 - **What we run at the prompt runs in the program.** It uses the GPU, and the random numbers dropout draws from, so
   the steps after a stop aren't those of a run without one.
 

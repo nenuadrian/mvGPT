@@ -7,7 +7,7 @@ import mlx.optimizers as optim
 import numpy as np
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import load_checkpoint
 from mlx_model import GPT as MlxGPT
@@ -20,7 +20,7 @@ from mvgpt.train.pretrain import BATCH_SIZE
 
 
 def race(contenders, rounds):
-    """Each contender once to warm up, then `rounds` turns each, in turn: the fastest time of each, and its output."""
+    """Each contender once to warm up, then `rounds` turns each, in turn: the fastest time of each, and the output."""
     for run in contenders.values():
         run()
     best, out = {}, {}

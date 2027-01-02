@@ -28,7 +28,7 @@ def rollout(policy, tokenizer, asks, rng):
     stories = []
     for i in rng.choice(len(asks), PROMPTS, replace=False):
         ids, words = asks[i]
-        # A group: one instruction, written for eight times, so its stories can be scored against each other.
+        # A group: one instruction, written for eight times, so the stories can be scored against each other.
         out = policy.generate(torch.tensor([ids] * GROUP, device=device), MAX_TOKENS, temperature=1.0)
         for story in out[:, len(ids) :].tolist():
             story = story[: story.index(tokenizer.eot_id) + 1] if tokenizer.eot_id in story else story
@@ -37,7 +37,7 @@ def rollout(policy, tokenizer, asks, rng):
 
 
 def group_advantages(reward):
-    # In place of a critic: each story's reward against its group's, in spreads above the group's mean.
+    # In place of a critic: each story's reward against the group's, in spreads above the group's mean.
     groups = reward.view(-1, GROUP)
     adv = (groups - groups.mean(dim=1, keepdim=True)) / (groups.std(dim=1, keepdim=True) + 1e-4)
     # A group whose stories all tie has nothing to tell them apart: zeros, and it teaches nothing.
@@ -77,7 +77,7 @@ def main(minutes, kl):
         stories = rollout(policy, tokenizer, asks, rng)
         seq, mask = pack(stories, tokenizer.pad_id, device)
         reward = torch.tensor([r for _, _, r in stories], device=device)
-        # One advantage per story, for each of its tokens.
+        # One advantage per story, for each token of it.
         adv, tied = group_advantages(reward)
         with torch.no_grad():
             old = token_log_probs(policy(seq)[0], seq)

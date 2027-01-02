@@ -16,10 +16,10 @@ def test_each_token_keeps_k_features_at_most_and_none_negative():
     assert (features >= 0).all()
 
 
-def test_a_feature_fires_on_its_own_direction_first():
+def test_a_feature_is_the_first_to_fire_on_the_direction_it_adds():
     torch.manual_seed(0)
     sae = SparseAutoencoder(32, 256, k=8)
-    # The decoder starts with each direction at a length of 1, and the encoder as its transpose.
+    # The decoder starts with each direction at a length of 1, and the encoder as the transpose.
     assert torch.allclose(sae.decoder.weight.norm(dim=0), torch.ones(256), atol=1e-5)
     features = sae.encode(sae.bias + 3 * sae.decoder.weight[:, 17])
     assert features.argmax().item() == 17

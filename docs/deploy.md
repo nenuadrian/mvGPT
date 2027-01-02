@@ -13,7 +13,7 @@ Docker; and the browser, with Transformers.js, where it runs on the visitor's ma
 
 mvGPT has GPT-2's architecture: learned positions, LayerNorm before each sublayer, GELU, and a head
 tied to the token embeddings. So [`mvgpt/hub.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/hub.py)
-saves it as transformers' `GPT2LMHeadModel`, by renaming its weights:
+saves it as transformers' `GPT2LMHeadModel`, by renaming the weights:
 
 | mvGPT | GPT-2 in transformers |
 | --- | --- |
@@ -26,7 +26,7 @@ saves it as transformers' `GPT2LMHeadModel`, by renaming its weights:
 | `lm_head` | `lm_head`, tied to `wte` |
 
 GPT-2's layers store their weights as `(in, out)`, the transpose of `nn.Linear`'s `(out, in)`, and
-its config sets `activation_function="gelu"`, the exact GELU we use, where GPT-2's default
+the config sets `activation_function="gelu"`, the exact GELU we use, where GPT-2's default
 approximates it with tanh.
 
 The tokenizer becomes a `tokenizer.json`, the format of Hugging Face's tokenizers library: the
@@ -49,7 +49,7 @@ It saves the model as `model.safetensors`, which holds tensors and nothing else,
 
 `mvgpt/hub.py` also exports the model to [ONNX](https://onnx.ai), a format for models that runtimes in
 other languages can run, with optimum, as `onnx/model.onnx`. The export takes the KV cache as inputs
-and returns it as outputs (`text-generation-with-past`). Then ONNX Runtime quantizes its weights to
+and returns it as outputs (`text-generation-with-past`). Then ONNX Runtime quantizes the weights to
 8-bit integers, as `onnx/model_quantized.onnx`, for a browser to download:
 
 | | Size | Loss on a held-out window |
@@ -69,7 +69,7 @@ python mvgpt/hub.py checkpoints/sft/model.pt hf/sft --push nenuadrian/mvGPT \
 ```
 
 A model repo on the Hub is a git repo. Each push is a commit, with the folder's files and a model
-card, `mvgpt/model_card.md` filled in as its `README.md`, and a tag names the commit after the episode.
+card, `mvgpt/model_card.md` filled in as the `README.md`, and a tag names the commit after the episode.
 `main` moves on with each push, while a tag stays where it was:
 
 ```python
@@ -83,8 +83,8 @@ model = AutoModelForCausalLM.from_pretrained("nenuadrian/mvGPT", revision="ep002
 
 [`serve/app.py`](https://github.com/nenuadrian/mvGPT/blob/main/serve/app.py) is a [Gradio](https://gradio.app)
 app: pick the fine-tuned or the pretrained model, features, words and a summary, and it writes the
-story for that instruction a token at a time. It loads each version from the Hub by its tag, the
-first time it's picked, and generates with transformers' GPT-2, passing its KV cache,
+story for that instruction a token at a time. It loads each version from the Hub by tag, the
+first time it's picked, and generates with transformers' GPT-2, passing the KV cache,
 `past_key_values`, from one step to the next.
 
 ```bash

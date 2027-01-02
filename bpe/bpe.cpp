@@ -71,7 +71,7 @@ void Merge(std::vector<int>& ids, Pair pair, int merged) {
 
 // Learns n_merges merges: each time, the most frequent adjacent pair of tokens becomes a new token.
 std::vector<Pair> Train(const std::string& text, int n_merges) {
-  // Each distinct chunk once, with how often it occurs, as its bytes.
+  // Each distinct chunk once, with how often it occurs, as bytes.
   std::unordered_map<std::string_view, int64_t> counts;
   for (auto chunk : Pretokenize(text)) ++counts[chunk];
   std::vector<std::vector<int>> words;
@@ -172,7 +172,7 @@ class Encoder {
     for (size_t r = 0; r < merges.size(); ++r) ranks_[Key(merges[r])] = static_cast<int>(r);
   }
 
-  // Each special token's text, such as end of text, becomes its id, and the text between them is encoded
+  // Each special token's text, such as end of text, becomes the id, and the text between them is encoded
   // separately, so that no chunk crosses a special token. The cache belongs to the call: Encode only reads the encoder, so
   // threads can share one.
   std::vector<int> Encode(std::string_view text) const {
@@ -248,7 +248,7 @@ class Encoder {
       prev[i] = i - 1;
       next[i] = i + 1;  // n is the end of the list
     }
-    // A pair as it was when it went on the heap. A merge can change either of its tokens since, and then it's stale,
+    // A pair as it was when it went on the heap. A merge can change either of the tokens since, and then it's stale,
     // and skipped when it comes off.
     struct Candidate {
       int rank, left, a, b;
@@ -270,7 +270,7 @@ class Encoder {
       int j = next[c.left];
       if (ids[c.left] != c.a || j == n || ids[j] != c.b) continue;
       ids[c.left] = 256 + c.rank;
-      ids[j] = -1;  // merged into its left neighbour, and out of the list
+      ids[j] = -1;  // merged into the left neighbour, and out of the list
       next[c.left] = next[j];
       if (next[j] < n) prev[next[j]] = c.left;
       if (prev[c.left] >= 0) push(prev[c.left]);

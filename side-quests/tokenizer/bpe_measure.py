@@ -7,13 +7,13 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt import bpe
 from mvgpt.data import DATA_DIR, load_tokenizer, web_pieces
 
-# The BPE tokenizer on FineWeb-Edu's pages, encoded as mvgpt/data.py encodes them: its memory, where its time goes, what
-# threads do for it, and how its time grows with the length of a chunk.
+# The BPE tokenizer on FineWeb-Edu's pages, encoded as mvgpt/data.py encodes them: the memory, where the time goes, what
+# threads do for it, and how the time grows with the length of a chunk.
 PAGES = os.path.join(DATA_DIR, "web", "000_00000.parquet")  # the first file, from mvgpt/data.py --web 1
 
 
@@ -38,7 +38,7 @@ def memory(args):
     tok = tokenizer()
     for i, piece in enumerate(islice(web_pieces(PAGES), args.pieces)):
         if args.fresh:
-            tok = tokenizer()  # and the last one, with its cache, is freed
+            tok = tokenizer()  # and the last one, with the cache, is freed
         start = time.perf_counter()
         encode(tok, piece)
         seconds = time.perf_counter() - start
@@ -61,7 +61,7 @@ def speed(args):
 
 def cache(args):
     # The pieces through a tokenizer whose cache holds at most so many chunks, one tokenizer for all the pieces. The
-    # sizes take turns, three rounds of them, and each keeps its quickest, so that whatever else the machine is doing
+    # sizes take turns, three rounds of them, and each keeps the quickest, so that whatever else the machine is doing
     # slows them all alike.
     pieces = list(islice(web_pieces(PAGES), args.pieces))
     megabytes = sum(map(len, pieces)) / 2**20
@@ -81,7 +81,7 @@ def cache(args):
 
 
 class Timed:
-    """Stands in for the C++ encoder, and adds up the time its calls take."""
+    """Stands in for the C++ encoder, and adds up the time the calls take."""
 
     def __init__(self, encoder):
         self.encoder = encoder
@@ -127,7 +127,7 @@ def threads(args):
 
 
 def doubling(args):
-    # A piece without its spaces and punctuation: its letters are one long chunk, as a language written without
+    # A piece without the spaces and punctuation: the letters are one long chunk, as a language written without
     # spaces, like Chinese, gives.
     letters = re.sub(rb"[^A-Za-z0-9\x80-\xff]", b"", next(web_pieces(PAGES))).decode("utf-8", errors="ignore")
     last = None

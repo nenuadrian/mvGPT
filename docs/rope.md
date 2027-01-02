@@ -7,7 +7,7 @@ description: "Positions as rotations of the queries and keys, which let the cach
 mvGPT learned an embedding per position: a table of 256 vectors, added to the tokens' embeddings.
 That has two limits. The model can't see past position 255, and, as the [KV cache](kv-cache.md)
 page shows, once a story is longer than the window, each token moves to a new position, which
-changes its keys and values, so the cache can't slide along with the window.
+changes the keys and values, so the cache can't slide along with the window.
 
 Rotary position embeddings (RoPE), from the RoFormer paper and used by Llama and most models since,
 put positions into attention instead. Each head's query and key are split into pairs of channels,

@@ -9,7 +9,7 @@ import mojo.importer  # noqa: F401  (with this imported, `import kernels` compil
 
 import kernels  # noqa: E402
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 # Our GPT writing on the GPU through Mojo kernels (kernels.mojo), from Python: a PyTorch checkpoint's weights go to
 # the GPU once, and then each step runs one token through the model and gives back the next token's logits.

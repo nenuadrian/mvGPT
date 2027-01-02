@@ -6,7 +6,7 @@ import re
 import zlib
 from collections import defaultdict
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.data import DATA_DIR
 from graph import CLOSE, OPEN, SERVER, literal, run_query
@@ -30,7 +30,7 @@ OTHER_ANIMALS = ("Komodo dragon, Green sea turtle, Leatherback sea turtle, Saltw
                  "Box jellyfish, Crown-of-thorns starfish, Horseshoe crab, Coconut crab, American lobster, "
                  "Emperor scorpion, Goliath birdeater, Garden snail, Common earthworm, Medicinal leech").split(", ")
 
-# The facts as smollerGraph loads them, one a line: a node, with its label and properties, or a relationship.
+# The facts as smollerGraph loads them, one a line: a node, with a label and properties, or a relationship.
 NODE = re.compile(r"\((?P<name>[^:()]+):(?P<label>\w+)(?: \{(?P<properties>.*)\})?\)")
 RELATIONSHIP = re.compile(r"\((?P<start>[^()]+)\)-\[:(?P<type>\w+)\]->\((?P<end>[^()]+)\)")
 PROPERTY = re.compile(r"(\w+): (?:'([^']*)'|\"([^\"]*)\"|(-?\d+(?:\.\d+)?))")
@@ -153,12 +153,12 @@ class Maker:
         return self.rng.choice(new if self.wording_held_out else seen)
 
     def articles(self, name):
-        # "the Red fox", but a species Wikidata names by its scientific name goes without one: "Emblema pictum".
+        # "the Red fox", but a species Wikidata names by the scientific name goes without one: "Emblema pictum".
         the = "" if name in self.nodes and self.nodes[name][1].get("taxon") == name else "the "
         return {"name": name, "the": the, "The": the.capitalize()}
 
     def trace(self, kind, prompt, cypher, final, name=None):
-        """An example that queries the graph. Its segments say which text the model learns: not the question, and
+        """An example that queries the graph. The segments say which text the model learns: not the question, and
         not sg serve's answer, which the program running the model writes."""
         result = self.ask(cypher)
         if result.startswith("error"):
@@ -187,7 +187,7 @@ class Maker:
         return self.rank(kind, name) if kind in RANKS else self.property(kind, name)
 
     def rank(self, kind, name=None, wording=None):
-        # wording: one way of asking, in place of a random one, as the agent asks its graph subagent.
+        # wording: one way of asking, in place of a random one, as the agent asks the graph subagent.
         name = name or self.rng.choice(self.ranked)
         label, hops = RANKS[kind]
         v = label[0].lower()
@@ -221,7 +221,7 @@ class Maker:
         group = self.rng.choice(self.groups)
         label = self.nodes[group][0]
         hops, v = RANKS[label.lower()][1], label[0].lower()
-        # Mostly a status some of its species have; sometimes any, which may find none.
+        # Mostly a status some of the species have; sometimes any, which may find none.
         status = self.rng.choice(self.statuses[group] if self.rng.random() < 0.85 else self.all_statuses)
         cypher = (f"MATCH (s:Species)-[:PARENT_TAXON*{hops}]->({v}:{label} {{name: {literal(group)}}}) "
                   f"WHERE s.status = {literal(status)} RETURN s.name")

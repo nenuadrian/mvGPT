@@ -1,5 +1,5 @@
 ---
-description: "Our model saved as a GPT-2 for the GRPO trainer of TRL, with our settings in its config and its defaults, measured beside our GRPO."
+description: "Our model saved as a GPT-2 for the GRPO trainer of TRL, with our settings in the config and the defaults of TRL, measured beside our GRPO."
 ---
 
 # GRPO, with Hugging Face's TRL
@@ -20,17 +20,17 @@ uv pip install -r requirements.txt
 
 With our requirements, uv adds TRL and Hugging Face's `datasets`, with the packages `datasets` needs to
 download and cache files, and leaves transformers and PyTorch as they were. TRL 1.17 has no PPO
-trainer: its trainers are GRPO and RLOO, which have the model write its answers as it trains, SFT,
+trainer: the trainers are GRPO and RLOO, which have the model write answers as it trains, SFT,
 DPO and KTO, which learn from text written beforehand, a reward model's and distillation's.
 
 ## Our model, as a GPT-2, and back
 
 TRL trains the models of the transformers library. Ours has GPT-2's layout (learned positions,
 LayerNorm, GELU, biases), so `mvgpt/hub.py`'s `to_gpt2` (from [sharing the model](deploy.md)) saves it as a
-`GPT2LMHeadModel`, and `to_hf_tokenizer` its tokenizer. `from_gpt2` is the way back: a GPT-2's
+`GPT2LMHeadModel`, and `to_hf_tokenizer` the tokenizer. `from_gpt2` is the way back: a GPT-2's
 weights into our model, so that `evaluate/evaluate.py`, `mvgpt/sample.py` and `train/grpo.py`'s measurement can measure
 what TRL trained. `tests/test_hub.py` checks that a model that goes to GPT-2 and back comes back with
-each of its weights.
+each of the weights.
 
 ```bash
 python -m pytest tests/test_hub.py
@@ -68,15 +68,15 @@ instructions.
 
 `trl_grpo.py 32 matched` uses all of `train/grpo.py`'s settings. `trl_grpo.py 32 defaults`
 keeps our learning rate, schedule and story length, and takes TRL's defaults for the rest: no KL
-penalty, [DAPO](https://arxiv.org/abs/2503.14476)'s loss, one pass, bfloat16 and gradient checkpointing. TRL's documentation of its
+penalty, [DAPO](https://arxiv.org/abs/2503.14476)'s loss, one pass, bfloat16 and gradient checkpointing. TRL's documentation of the
 [loss types](https://huggingface.co/docs/trl/grpo_trainer#loss-types) compares GRPO's, DAPO's and
 [Dr. GRPO](https://arxiv.org/abs/2503.20783)'s.
 
 ## A folder, for the reference
 
-With a KL weight, `GRPOTrainer` makes the reference by loading the model again from its config's
+With a KL weight, `GRPOTrainer` makes the reference by loading the model again from the config's
 name or path. A model built in memory has none, and the trainer stops with
-`OSError: Can't load the configuration of ''`. So `trl_grpo.py` saves the GPT-2 and its tokenizer to
+`OSError: Can't load the configuration of ''`. So `trl_grpo.py` saves the GPT-2 and the tokenizer to
 `checkpoints/sft-hf` and passes the folder, from which TRL loads the policy, the reference and the
 tokenizer. With TRL's defaults, there's no reference to load.
 
@@ -89,7 +89,7 @@ python evaluate/evaluate.py checkpoints/sft/model.pt checkpoints/trl/matched/mod
 ## Results
 
 32 rollouts of each, from the fine-tuned model, on an Apple M4 Pro, measured by `evaluate/evaluate.py`, next to
-[GRPO](grpo.md)'s runs as that page measured them (its models weren't kept). The fine-tuned model measures as it
+[GRPO](grpo.md)'s runs as that page measured them (the models there weren't kept). The fine-tuned model measures as it
 did there, to the digit.
 
 | | Fine-tuned | `train/grpo.py`, KL weight 0.05 (episode 16) | TRL, matched | `train/grpo.py`, no KL (episode 16) | TRL, defaults |
@@ -116,6 +116,6 @@ TRL was quicker than `train/grpo.py` on this Mac, and the difference is in writi
 Writing a rollout's 128 stories of 200 tokens: `train/grpo.py`'s 16 batches of 8 took 6.6 s, transformers'
 `generate` with all 128 in one batch 1.6 s, and our `generate` with 128 copies of one prompt 1.2 s.
 
-`train/grpo.py` writes a group at a time, as its prompts in a group share a length. To write a whole rollout in one
+`train/grpo.py` writes a group at a time, as the prompts in a group share a length. To write a whole rollout in one
 batch, `generate` would need padding and an attention mask for prompts of different lengths, which transformers'
 `generate` has.

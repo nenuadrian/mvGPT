@@ -5,7 +5,7 @@ description: "Eight experts and a router in place of the MLP of a block, written
 # A mixture of experts
 
 Each block's MLP can be a mixture of experts: several smaller MLPs, the experts, and a router, a linear layer that
-scores the experts for each token. A token goes through the experts with its top scores, and their outputs are added
+scores the experts for each token. A token goes through the experts with the top scores, and their outputs are added
 up, weighted by the scores. The idea goes back to Shazeer et al.'s sparsely-gated mixture of experts (2017); Mixtral
 8x7B made 8 experts with 2 per token a common setup, and DeepSeek-V3 and Qwen3's largest models are mixtures too.
 
@@ -50,7 +50,7 @@ The first version ran each expert as an `MLP` in a `ModuleList`, one matrix mult
 are now stacked, `gate` and `up` as experts x 384 x 512 and `down` as experts x 512 x 384, the rows go into one
 block per expert, padded with zeros to the busiest expert's count, and `torch.bmm` runs all the experts at once.
 `MoE.expert(e, x)` runs one expert alone, for the tests. `tests/test_moe.py` checks each token's output against
-the weighted sum of its two experts written out token by token.
+the weighted sum of the two experts written out token by token.
 
 ## Balancing
 
@@ -58,9 +58,9 @@ A router left alone tends to send most tokens to a few experts, which then get t
 even more. `train/pretrain.py --balance` picks how that's prevented:
 
 - `loss` (the default): Switch Transformer's balancing loss, `n_expert` times the sum over experts of the share of
-  the pairs each got times its average score, which is 1 when the load is even. It's averaged over the blocks and
+  the pairs each got times the average score, which is 1 when the load is even. It's averaged over the blocks and
   added to the next-token loss at a weight of 0.01. The loss printed and logged is the next-token loss alone. With
-  $n_e$ for the pairs that expert $e$ got in a batch and $\bar p_e$ for its average score over the tokens, this is the loss
+  $n_e$ for the pairs that expert $e$ got in a batch and $\bar p_e$ for the average score of $e$ over the tokens, this is the loss
   of a block.
 
     $$
@@ -69,7 +69,7 @@ even more. `train/pretrain.py --balance` picks how that's prevented:
 
 - `bias`: DeepSeek-V3's balancing without a loss. Each expert has a bias, a buffer, added to the scores to pick the
   experts and nowhere else, so the weights still come from the scores. After each optimiser step, `update_bias`
-  lowers the bias of each expert that got more than its share of the batch by 0.001, and raises the others'. With
+  lowers the bias of each expert that got more than a fair share of the batch by 0.001, and raises the others'. With
   $\bar n$ for the mean of the $n_e$, this is the step.
 
     $$
@@ -95,9 +95,9 @@ Four runs of `train/pretrain.py --modern --steps 2000` on a Mac mini with an M4 
 
 - Per step, both balanced mixtures end below the dense model, within a hundredth of each other, which is about as
   much as the held-out estimate moves between batches. The gap was widest at step 500, about 0.07.
-- The mixture's training loss ends 0.05 below its held-out loss, three times the dense model's gap: with 2.5 times
+- The mixture's training loss ends 0.05 below the held-out loss, three times the dense model's gap: with 2.5 times
   the weights, it starts to memorise a dataset this small.
-- Per minute, the dense model wins: after its 19.9 minutes, the mixture with the loss was at step 1,364, at about 1.97.
+- Per minute, the dense model wins: after the 19.9 minutes it ran for, the mixture with the loss was at step 1,364, at about 1.97.
   On this Mac's GPU, a mixture's step takes about 1.4 times the dense model's when the experts are batched, and more
   as a loop; without balancing, the padding to the busiest expert makes it slower still.
 - Without balancing, the busiest expert in a block takes about 41% of the pairs, some experts get almost none after the
@@ -107,8 +107,8 @@ Four runs of `train/pretrain.py --modern --steps 2000` on a Mac mini with an M4 
 ## Which words each expert gets
 
 `experts.py` routes the first 100,000 held-out tokens and prints each block's share of the first choices by expert,
-the eight words each expert gets most often in one block (the middle one, by default), each with the share of its uses
-that went to that expert, and a held-out story with each word in the colour of its first expert.
+the eight words each expert gets most often in one block (the middle one, by default), each with the share of the uses
+that went to that expert, and a held-out story with each word in the colour of the first expert.
 
 With the balancing loss, the experts split the words by kind. In block 3, one gets the words that start a clause (and,
 they, he, she), one the full stops, exclamation marks and closing quotes, one mostly nouns (mom, dog, bird, along with

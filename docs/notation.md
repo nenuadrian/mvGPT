@@ -26,7 +26,7 @@ them.
 | Symbol | Meaning |
 |---|---|
 | $t$, $s$ | Positions in a window, where token $t$ sees the tokens $s \le t$ |
-| $x_t$ | The token at position $t$, as its number in the vocabulary, or its channels inside a block |
+| $x_t$ | The token at position $t$, as a number in the vocabulary, or as the channels of it inside a block |
 | $q_t$, $k_t$, $v_t$ | The query, the key and the value of token $t$ in one head, of $d_k$ numbers each |
 | $Q$, $K$, $V$ | The same for a window, with a row per token |
 | $W$ | A matrix of weights, multiplied from the right as in $x W$ |
@@ -48,15 +48,15 @@ $$
 | Symbol | Meaning |
 |---|---|
 | $\theta$ | The weights of the model |
-| $p_\theta(x_{t+1} \mid x_1, \dots, x_t)$ | The probability that the model gives the next token, the softmax of its logits |
+| $p_\theta(x_{t+1} \mid x_1, \dots, x_t)$ | The probability that the model gives the next token, the softmax of the logits |
 | $\pi_\theta$ | The same model as a policy, in reinforcement learning and [DPO](dpo.md) |
 | $\pi_\text{ref}$, $\pi_\text{old}$ | The frozen copy it is kept close to, and the policy that wrote a rollout |
 | $\mathcal{L}$ | A loss, which training lowers, with $\log$ as the natural logarithm |
-| $\hat A$, $\rho$, $\epsilon$ | An advantage, the ratio of the new probability of a token to its old one, and how far the ratio is clipped from 1 |
+| $\hat A$, $\rho$, $\epsilon$ | An advantage, the ratio of the new probability of a token to the old one, and how far the ratio is clipped from 1 |
 | $\eta$ | The learning rate |
 
 A loss is in nats per token. Tokenizers cut a text into different numbers of tokens, so models with different tokenizers
-are compared by bits per character (`evaluate/bits.py`), the loss summed over the tokens of a text and divided by its
+are compared by bits per character (`evaluate/bits.py`), the loss summed over the tokens of a text and divided by the number of
 characters.
 
 $$

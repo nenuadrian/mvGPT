@@ -4,7 +4,7 @@ mvGPT is a small GPT written from scratch in PyTorch, with the training pipeline
 pretraining to reinforcement learning and serving. The code is meant to be read, by people who are learning how a
 language model works.
 
-This page has the commands, the rules of the codebase and its known pitfalls. The full guides are in
+This page has the commands, the rules of the codebase and the known pitfalls. The full guides are in
 [docs/](docs/getting-started.md), and [CONTRIBUTING.md](CONTRIBUTING.md) says what helps and how to send a change.
 [skills/mvgpt/SKILL.md](skills/mvgpt/SKILL.md) is for helping a person who is new to try the model, train it or
 contribute.
@@ -14,8 +14,8 @@ contribute.
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate   # Python 3.12 to 3.14, and 3.12 in the Docker images
 pip install -r requirements.txt
-pip install -e .                                    # the package mvgpt, with its tokenizer in C++
-python evaluate/summary.py                          # the model with its layers and shapes, without training
+pip install -e .                                    # the package mvgpt, with the tokenizer in C++
+python evaluate/summary.py                          # the layers and the shapes of the model, without training
 python -m pytest tests/test_attention.py            # the tests of a file
 python -m pytest tests                              # the tests of the pipeline
 python -m pytest side-quests/agents                 # the tests of a side quest
@@ -53,11 +53,11 @@ python mvgpt/sample.py checkpoints/pretrain/model.pt "Once upon a time"
 ## Architecture
 
 - `mvgpt/model.py` stays plain PyTorch that a newcomer can follow, even where a cleverer version would be shorter.
-- A variant of the model is a field of `GPTConfig` whose default keeps the model as it was. A checkpoint saves its
+- A variant of the model is a field of `GPTConfig` whose default keeps the model as it was. A checkpoint saves the
   config and is loaded with `GPTConfig(**config)`, which means that renaming or removing a field breaks saved models.
-- The pipeline doesn't import from `side-quests/`. A side quest imports the pipeline, and keeps its tests in its folder.
+- The pipeline doesn't import from `side-quests/`. A side quest imports the pipeline, and keeps the tests in that folder.
 - A change that adds a technique comes with a test against a reference, such as the implementation in PyTorch, or the
-  same model without its cache.
+  same model without the cache.
 - A claim of a better loss or a faster run comes with the command, the seed, the hardware and the same run without the
   change.
 
@@ -65,13 +65,13 @@ python mvgpt/sample.py checkpoints/pretrain/model.pt "Once upon a time"
 
 - The first argument of the training scripts is minutes, and that of `train/preferences.py` a number of prompts. In
   `train/pretrain.py` the learning rate follows the time as well, and two runs on machines of different speeds differ.
-  Use its `--steps` to compare two versions.
-- `train/pretrain.py` writes into `checkpoints/pretrain/`, with some of its options in the name of the folder, and
+  Use `--steps` to compare two versions.
+- `train/pretrain.py` writes into `checkpoints/pretrain/`, with some of the options in the name of the folder, and
   replaces the model of an earlier run there. `--linear`, `--web`, `--block` and `--batch` aren't in the name. Give an
   experiment a folder with `--name`.
 - The scripts after it load a fixed path. `train/sft.py` and `train/lora.py` start from `checkpoints/pretrain/model.pt`,
   while DPO, PPO and GRPO start from `checkpoints/sft/model.pt`. They don't see a run with another `--name`.
-- `train/pretrain.py` reads its options from `sys.argv` and ignores a misspelled one.
+- `train/pretrain.py` reads the options from `sys.argv` and ignores a misspelled one.
 - The scripts import the installed package. An import of `mvgpt` that fails means that `pip install -e .` is missing.
 - After a change to `bpe/bpe.cpp`, run `python setup.py build_ext --inplace`, or Python keeps the old tokenizer.
 - Token ids are stored in 16 bits, which limits a vocabulary to 65,536 tokens.
@@ -91,11 +91,11 @@ python mvgpt/sample.py checkpoints/pretrain/model.pt "Once upon a time"
 ## Docs
 
 - The page in `docs/` that describes a behavior changes in the same pull request. A new page goes into the navigation in
-  `mkdocs.yml`, with a `description` in its front matter for the list of pages on `docs/getting-started.md`.
+  `mkdocs.yml`, with a `description` in the front matter for the list of pages on `docs/getting-started.md`.
 - The table of notebooks in the README, `docs/notebooks.md` and `notebooks/` are written by a script outside of this
   repository. Open an issue for a mistake in those.
 - The website, https://mvgpt.nenuadrian.com, is these docs with the pages of the episodes beside them. The content of
-  the home page is the front matter of `docs/index.md`, its layout is `docs/theme/overrides/home.html`, and the look is
+  the home page is the front matter of `docs/index.md`, the layout is `docs/theme/overrides/home.html`, and the look is
   `docs/assets/stylesheets/theme.css`, in a dark and a light palette. Look at a change to them in both, and at the width
   of a phone.
 - The chat on the home page and on `docs/try.md` runs the model in the reader's browser, with

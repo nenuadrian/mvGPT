@@ -5,7 +5,7 @@ description: "The Colab notebooks of the episodes in order, with their videos an
 # Notebooks
 
 The episodes in order, with their videos, the pages here that they added and their notebooks. A notebook runs
-the commands of its episode on a Colab GPU, with the code as it was at the end of the video, which is the
+the commands of that episode on a Colab GPU, with the code as it was at the end of the video, which is the
 episode's `epNNN/end` tag. The episodes that ran on the GPU of a Mac are without one, since Colab has no Macs.
 
 | | Episode | Page | Notebook |
@@ -18,7 +18,7 @@ episode's `epNNN/end` tag. The episodes that ran on the GPU of a Mac are without
 | 6 | [Profiling a GPT with PyTorch's profiler](https://youtu.be/7C0USj9KtI0) | [Profiling](profiling.md) | [Colab](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep006-profiling.ipynb) |
 | 7 | [Teaching a GPT from preferences with DPO](https://youtu.be/aQ4WxQfB2S4) | [Preferences, with DPO](dpo.md) | [Colab](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep007-dpo.ipynb) |
 | 8 | [Reinforcement learning for a GPT with PPO](https://youtu.be/8ewa70rUPME) | [Reinforcement learning, with PPO](ppo.md) | [Colab](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep008-ppo.ipynb) |
-| 9 | [LoRA fine-tuning a GPT with 2% of its weights](https://youtu.be/m5THIkAJJFk) | [LoRA](lora.md) | [Colab](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep009-lora.ipynb) |
+| 9 | [LoRA fine-tuning a GPT with 2% of the weights](https://youtu.be/m5THIkAJJFk) | [LoRA](lora.md) | [Colab](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep009-lora.ipynb) |
 | 10 | [Rotary position embeddings (RoPE) from scratch](https://youtu.be/CVeEPW67Gv8) | [Rotary position embeddings](rope.md) | [Colab](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep010-rope.ipynb) |
 | 11 | [A byte-level BPE tokenizer for a GPT in C++](https://youtu.be/_o0mJYWdKQQ) | [A BPE tokenizer, in C++](bpe.md) | [Colab](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep011-bpe.ipynb) |
 | 12 | [Distributed training in PyTorch on 4 GPUs with DDP](https://youtu.be/5-RJVvuGZyE) | [Training on several GPUs](distributed.md) | [Colab](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep012-distributed.ipynb) |

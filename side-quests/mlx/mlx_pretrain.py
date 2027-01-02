@@ -10,7 +10,7 @@ import mlx.optimizers as optim
 import numpy as np
 from mlx.utils import tree_flatten
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import CHECKPOINTS
 from mvgpt.data import DATA_DIR, load_tokenizer
@@ -18,7 +18,7 @@ from mlx_model import GPT, to_torch
 from mvgpt.train.pretrain import BATCH_SIZE, EVAL_EVERY, LR, MIN_LR, WARMUP_STEPS
 
 # train/pretrain.py's run, in MLX: the model, batch and learning rate schedule, and AdamW, for a number of steps. Two
-# differences: MLX's fused attention has no dropout, and its AdamW leaves out the bias correction by default.
+# differences: MLX's fused attention has no dropout, and the AdamW there leaves out the bias correction by default.
 
 
 def get_batch(data, block_size, batch_size):

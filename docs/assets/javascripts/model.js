@@ -83,7 +83,7 @@ window.mvGPT = (() => {
         ids.push(...tokens);
         count += 1;
         // The word-level tokenizer drops whitespace, which mvGPT's detokenize puts back. BPE keeps all bytes,
-        // spaces and new lines included, and its tokens decode as they are.
+        // spaces and new lines included, and the tokens decode as they are.
         onText(
           model.instructions
             ? detokenize(ids.map((id) => writer.tokenizer.decode([id], { skip_special_tokens: true })).filter(Boolean))

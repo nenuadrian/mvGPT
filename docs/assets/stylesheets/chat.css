@@ -11,7 +11,7 @@
   display: none !important;
 }
 
-/* A story, with a cursor at its end as the model writes. */
+/* A story, with a cursor at the end as the model writes. */
 .md-typeset .docs-story {
   margin: 0;
   font-family: var(--md-text-font-family);

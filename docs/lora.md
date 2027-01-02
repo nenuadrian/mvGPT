@@ -44,7 +44,7 @@ Ten minutes each, from the pretrained model, on an Apple M4 Pro, measured by `ev
 
 LoRA trains 2.2% of the weights, saves a file 43 times smaller, and keeps optimiser state 44 times
 smaller, at about the speed per step of full fine-tuning, as the gradients still flow back through
-the frozen layers. It learns less in ten minutes: its held-out loss levels off at about 2.27, where
+the frozen layers. It learns less in ten minutes: the held-out loss levels off at about 2.27, where
 full fine-tuning's reaches 2.02, and rank 32 does little better (2.24). And it forgets less of
 pretraining, with a lower loss on plain stories.
 

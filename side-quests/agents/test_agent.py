@@ -16,7 +16,7 @@ class Scripted:
         self.tokenizer = tokenizer
         self.config = GPTConfig(vocab_size=len(tokenizer), n_layer=1, block_size=1024)
         self.queue = {role: [tokenizer.encode(t) + [tokenizer.eot_id] for t in texts] for role, texts in scripts.items()}
-        self.running = []  # the scripts of the runs in progress, a subagent's on top of its agent's
+        self.running = []  # the scripts of the runs in progress, a subagent's on top of the agent's
         self.param = torch.nn.Parameter(torch.zeros(1))
 
     def parameters(self):
@@ -44,7 +44,7 @@ def agent(tmp_path, scripts, files=None):
     return Agent(Scripted(tokenizer, scripts), tokenizer, sandbox), sandbox
 
 
-def test_the_sandbox_keeps_to_its_folder(tmp_path):
+def test_the_sandbox_keeps_to_the_folder(tmp_path):
     box = Sandbox(str(tmp_path))
     assert box.write("notes.txt", "milk, eggs") == "ok"
     assert box.read("notes.txt") == "milk, eggs"
@@ -68,7 +68,7 @@ def test_files_reads_then_adds(tmp_path):
     assert run.final == "The total is 50." and run.answer == "50"
 
 
-def test_a_subagent_works_in_a_context_of_its_own(tmp_path):
+def test_a_subagent_works_in_a_separate_context(tmp_path):
     scripts = {"agent": [" <<ask files: Add up the numbers in jan.txt.>>. <<write total.txt: 50>>. Saved 50 in total.txt."],
                "files": [" <<read jan.txt>>. <<calc 12 + 30 + 8>>. The total is 50."]}
     a, box = agent(tmp_path, scripts, {"jan.txt": "12, 30, 8"})
@@ -76,7 +76,7 @@ def test_a_subagent_works_in_a_context_of_its_own(tmp_path):
     (ask, answer, sub), (write, ok, _) = run.calls
     assert answer == "50" and sub.role == "files" and ok == "ok"
     assert box.read("total.txt") == "50"
-    # The subagent read the file; the agent saw its answer and nothing else.
+    # The subagent read the file; the agent saw the answer and nothing else.
     assert "12, 30, 8" in sub.text and "12, 30, 8" not in run.text
 
 
@@ -96,7 +96,7 @@ def test_a_model_that_loops_is_stopped(tmp_path):
     assert results[:MAX_CALLS] == ["2"] * MAX_CALLS and results[MAX_CALLS:] == ["error: too many calls"] * 2
 
 
-def test_a_graph_subagent_hands_back_its_sentence(tmp_path, monkeypatch):
+def test_a_graph_subagent_hands_back_the_sentence(tmp_path, monkeypatch):
     listed = "Tiger, Lion, Jaguar, Leopard, Cheetah and 3 more"
     monkeypatch.setattr(agent_module, "run_query", lambda cypher, server: listed)
     scripts = {"agent": [" <<ask graph: Which species in Felidae are vulnerable?>>. Done."],
@@ -142,7 +142,7 @@ def test_the_prompts_list_the_graph():
 
 
 class Positional:
-    """Stands in for the model, for speculative decoding: after its prompt, a context writes its role's script by
+    """Stands in for the model, for speculative decoding: after the prompt, a context writes the role's script by
     position, so a pass of several tokens writes what a pass of one would, and the script's tools' results line up
     with the runtime's. It keeps the context's tokens on the cache, which a trim cuts back as it does the keys."""
 

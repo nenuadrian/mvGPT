@@ -1,5 +1,5 @@
 ---
-description: "Eight stories per instruction, each scored against its group in place of a critic, as DeepSeekMath and DeepSeek-R1 train, compared with PPO."
+description: "Eight stories per instruction, each scored against the group in place of a critic, as DeepSeekMath and DeepSeek-R1 train, compared with PPO."
 ---
 
 # Reinforcement learning, with GRPO
@@ -7,7 +7,7 @@ description: "Eight stories per instruction, each scored against its group in pl
 [PPO](ppo.md) needs a critic to say what reward a story is expected to get. Group relative policy
 optimisation (GRPO), from [DeepSeekMath](https://arxiv.org/abs/2402.03300) and used to train
 [DeepSeek-R1](https://arxiv.org/abs/2501.12948), does without one: the model writes a group of
-answers to each question, and each answer is scored against the rest of its group.
+answers to each question, and each answer is scored against the rest of the group.
 
 ## The reward
 
@@ -20,11 +20,11 @@ The reward is PPO's: the share of the words an instruction asks for that a story
 with a frozen copy as the reference, and repeats:
 
 1. **Rollout.** The policy writes 8 stories for each of 16 instructions, 128 stories, as many as in
-   a rollout of PPO's, sampling from its full softmax at a temperature of 1. Each story is scored.
-2. **Advantages.** In place of a critic, a story's advantage is its reward against its group's:
+   a rollout of PPO's, sampling from the full softmax at a temperature of 1. Each story is scored.
+2. **Advantages.** In place of a critic, a story's advantage is the story's reward against the group's:
    $\hat A_i = (r_i - \operatorname{mean}(r)) / \operatorname{std}(r)$, with $10^{-4}$ added to the
    standard deviation, and each of the story's tokens gets it. A group whose eight stories all score
-   alike has nothing to tell them apart: its advantages are 0, and it teaches nothing. `train/grpo.py`
+   alike has nothing to tell them apart: the advantages are 0, and it teaches nothing. `train/grpo.py`
    counts those groups, as `tied`.
 3. **Update.** PPO's two passes over the rollout, in minibatches of 16, with PPO's settings,
    imported from `train/ppo.py`: the clipped objective, with the ratio clipped to [0.8, 1.2], and a
@@ -49,7 +49,7 @@ python train/grpo.py 10 0     # and with no penalty, as DAPO does
 python evaluate/evaluate.py checkpoints/sft/model.pt checkpoints/ppo/kl-0.05/model.pt checkpoints/grpo/kl-0.05/model.pt checkpoints/grpo/kl-0.0/model.pt
 ```
 
-`evaluate/evaluate.py` names a run per KL weight with its method, `ppo-kl-0.05` and `grpo-kl-0.05`, as both
+`evaluate/evaluate.py` names a run per KL weight with the method, `ppo-kl-0.05` and `grpo-kl-0.05`, as both
 methods save to folders named after the weight.
 
 ## Results

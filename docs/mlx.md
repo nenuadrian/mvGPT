@@ -22,7 +22,7 @@ python mvgpt/sample.py checkpoints/pretrain-mlx/model.pt "Once upon a time"
 `mlx_model.py` has episode one's blocks (learned positions, LayerNorm, GELU, biases, a head tied to the token
 embeddings) under the names `mvgpt/model.py` gives them, so `from_torch` loads one of our PyTorch checkpoints by name: each
 tensor goes through NumPy into an MLX array, and `load_weights` raises an error for a name that doesn't match. MLX's
-`Linear` stores its weight outputs by inputs, as PyTorch does, so nothing is transposed. Modules have `__call__` where
+`Linear` stores the weight as outputs by inputs, as PyTorch does, so nothing is transposed. Modules have `__call__` where
 PyTorch has `forward`, attention uses `mx.fast.scaled_dot_product_attention` with `mask="causal"`, and the head is
 `embed_tokens.as_linear`. A config with RoPE, RMSNorm, SwiGLU or grouped-query attention is refused.
 
@@ -52,12 +52,12 @@ lower; a training step is mostly large matrix multiplies, and compiling the step
 
 ## Training in MLX
 
-`mlx_pretrain.py` is `train/pretrain.py`'s run for a number of steps: its batch, learning rates and warmup, the cosine
+`mlx_pretrain.py` is `train/pretrain.py`'s run for a number of steps: the same batch, learning rates and warmup, the cosine
 written with MLX's operations, AdamW with weight decay on the matrices only (`optim.MultiOptimizer`), gradients clipped
 to 1, and the whole step compiled. Two things differ from `train/pretrain.py`: MLX's fused attention has no dropout (the rest
 of the model has it), and MLX's AdamW leaves out Adam's bias correction by default. There's no `backward()`:
 `nn.value_and_grad` gives a function that returns the loss and the gradients, and `optimizer.update` applies them. The
-compiled step names the model's, the optimiser's and the random state as its inputs and outputs, and each step ends
+compiled step names the model's, the optimiser's and the random state as the inputs and outputs, and each step ends
 with `mx.eval` on them.
 
 1,250 steps (15.4M tokens) in 10.6 minutes, about 36,700 tokens a second after a slow start, on the shared GPU. The

@@ -12,7 +12,7 @@ from torch.autograd import DeviceType
 from torch.nn import functional as F
 from torch.profiler import ProfilerActivity, profile
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.attention import attention_by_hand, flash_attention_pytorch
 from mvgpt.evaluate.bench import sync
@@ -60,7 +60,7 @@ def milliseconds(fn, q, k, v, grad, backward, runs):
 
 
 def peak_memory(name, T, args):
-    # The most memory attention takes on top of q, k and v (and its output's gradient), in bytes.
+    # The most memory attention takes on top of q, k and v (and the output's gradient), in bytes.
     fn = METHODS[name]
     if args.device == "cuda":
         q, k, v, grad = inputs(args, T)
@@ -86,7 +86,7 @@ def max_rss():
 
 
 def what_pytorch_runs(args):
-    # Which of its attentions PyTorch picks here and, on an NVIDIA GPU, the kernels it launches, from its profiler.
+    # Which of the attentions PyTorch picks here and, on an NVIDIA GPU, the kernels it launches, from the profiler.
     q, k, v, _ = inputs(args, 1024)
     activities = [ProfilerActivity.CPU] + ([ProfilerActivity.CUDA] if args.device == "cuda" else [])
     with torch.no_grad(), profile(activities=activities) as prof:

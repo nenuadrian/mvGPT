@@ -18,7 +18,7 @@ def mask_id(tokenizer):
 
 
 def add_noise(x, rates, mask):
-    # Each token becomes [MASK] with its row's probability, except the first, so there's always one to
+    # Each token becomes [MASK] with the row's probability, except the first, so there's always one to
     # start from.
     hidden = torch.rand(x.shape, device=x.device) < rates[:, None]
     hidden[:, 0] = False
@@ -42,7 +42,7 @@ def diffusion_loss(model, x, mask):
     # batch has rows with a few tokens hidden and rows with nearly all of them.
     rates = ((torch.rand(1, device=x.device) + torch.arange(B, device=x.device) / B) % 1).clamp(min=1e-3)
     nats, _ = hidden_losses(model, x, rates, mask)
-    # Each row's loss on its hidden tokens, divided by its rate: averaged over the rates, it's a bound on
+    # Each row's loss on the hidden tokens, divided by the rate: averaged over the rates, it's a bound on
     # the negative log likelihood. Then per token, like next-token prediction's loss.
     return (nats.sum(1) / (rates * (T - 1))).mean()
 
@@ -92,7 +92,7 @@ def denoise(model, canvas, mask, steps, temperature=1.0, top_k=None, ladder=None
 
 
 def canvas_for(model, tokenizer, ids):
-    # A window of [MASK], the length the model trained on, with ids at its start.
+    # A window of [MASK], the length the model trained on, with ids at the start.
     device = next(model.parameters()).device
     canvas = torch.full((1, model.config.block_size), mask_id(tokenizer), device=device)
     canvas[0, : len(ids)] = torch.tensor(ids, device=device)
@@ -100,7 +100,7 @@ def canvas_for(model, tokenizer, ids):
 
 
 def first_story(tokenizer, ids, tokens=None):
-    # The canvas starts with end of text, as a story does in training, after the one before it. Its story
+    # The canvas starts with end of text, as a story does in training, after the one before it. The story
     # runs to the next end of text, and what's after that is the start of another story.
     end = ids.index(tokenizer.eot_id, 1) if tokenizer.eot_id in ids[1:] else len(ids)
     if tokens is not None:
@@ -119,7 +119,7 @@ def write(model, tokenizer, prompt, steps=64, temperature=0.8, top_k=50, tokens=
 
 
 def fill(model, tokenizer, before, after, gap, steps=64, temperature=0.8, top_k=50):
-    # Infilling: a story's beginning and its end, with `gap` tokens of [MASK] between them, and after its
+    # Infilling: a story's beginning and the end, with `gap` tokens of [MASK] between them, and after the
     # end, the rest of the window, as in training.
     model.eval()
     mask = mask_id(tokenizer)
@@ -161,7 +161,7 @@ def writing(args):
         ladder = []
         story = write(model, tokenizer, args.prompt, args.steps, args.temperature, args.top_k, ladder=ladder)
         if args.ladder:
-            # The canvas along the way, as far as its first story goes once it's written.
+            # The canvas along the way, as far as the first story goes once it's written.
             final = ladder[-1]
             end = final.index(tokenizer.eot_id, 1) if tokenizer.eot_id in final[1:] else len(final)
             for step in args.ladder:
@@ -181,7 +181,7 @@ def filling(args):
 def main():
     parser = argparse.ArgumentParser(description="Masked diffusion: hide a story's tokens, and write stories by unhiding them.")
     commands = parser.add_subparsers(required=True)
-    mask = commands.add_parser("mask", help="a held-out story with some of its tokens hidden")
+    mask = commands.add_parser("mask", help="a held-out story with some of the tokens hidden")
     mask.add_argument("--rates", type=float, nargs="+", default=[0.1, 0.5, 0.9])
     mask.set_defaults(run=masking)
     for name, run in (("write", writing), ("fill", filling)):

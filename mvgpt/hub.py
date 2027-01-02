@@ -41,7 +41,7 @@ def to_gpt2(model, tokenizer):
         # GPT-2 projects q, k and v with one layer, three times as wide.
         state[h + "attn.c_attn.weight"] = torch.cat([ours[b + f"attn.{p}_proj.weight"] for p in "qkv"]).t()
         state[h + "attn.c_attn.bias"] = torch.cat([ours[b + f"attn.{p}_proj.bias"] for p in "qkv"])
-        # Its layers store their weights as (in, out), the transpose of nn.Linear's (out, in).
+        # The layers of GPT-2 store their weights as (in, out), the transpose of nn.Linear's (out, in).
         for theirs, mine in [("attn.c_proj", "attn.o_proj"), ("mlp.c_fc", "mlp.up_proj"), ("mlp.c_proj", "mlp.down_proj")]:
             state[h + theirs + ".weight"] = ours[b + mine + ".weight"].t()
             state[h + theirs + ".bias"] = ours[b + mine + ".bias"]
@@ -140,7 +140,7 @@ def to_hf_tokenizer(tokenizer):
     if isinstance(tokenizer, BPETokenizer):
         return to_hf_bpe(tokenizer)
     vocab = {token: i for i, token in enumerate(tokenizer.id_to_token)}
-    # WordPiece with no "##" pieces in its vocabulary: a word is in it, or it's [UNK], like ours.
+    # WordPiece with no "##" pieces in the vocabulary: a word is in it, or it's [UNK], like ours.
     fast = Tokenizer(WordPiece(vocab, unk_token=UNK, max_input_chars_per_word=100))
     # Whitespace splits text on \w+|[^\w\s]+, the regex our tokenizer uses.
     fast.pre_tokenizer = pre_tokenizers.Whitespace()
@@ -200,14 +200,14 @@ def describe(model, tokenizer):
                         f"saved as a `GPT2LMHeadModel`: {size}, {c.block_size} learned positions, GELU, and a head "
                         "tied to the token embeddings.")
     if isinstance(tokenizer, BPETokenizer):
-        vocabulary = (f"Its vocabulary is {len(tokenizer):,} tokens: the 256 bytes, {len(tokenizer.merges):,} merges "
-                      "learned by its byte-level BPE tokenizer, written in C++, then padding and end of text, "
+        vocabulary = (f"The vocabulary is {len(tokenizer):,} tokens: the 256 bytes, {len(tokenizer.merges):,} merges "
+                      "learned by the byte-level BPE tokenizer, written in C++, then padding and end of text, "
                       "saved here as a `tokenizer.json`.")
         limitations = "- Any text can be encoded, and decoding gives it back as it was."
     else:
-        vocabulary = ("Its vocabulary is 10,000 words and runs of punctuation, from its word-level tokenizer, "
+        vocabulary = ("The vocabulary is 10,000 words and runs of punctuation, from the word-level tokenizer, "
                       "written here as a `tokenizer.json`.")
-        limitations = ("- A word outside its vocabulary becomes `[UNK]`.\n"
+        limitations = ("- A word outside the vocabulary becomes `[UNK]`.\n"
                        "- The tokenizer drops whitespace, so `tokenizer.decode` puts spaces around some punctuation, "
                        "as in\n  `Sam ' s` and `Summary :`. `detokenize` in mvGPT's `mvgpt/tokenizer.py` joins them back.")
     return {"architecture": architecture, "vocabulary": vocabulary, "limitations": limitations,
@@ -217,7 +217,7 @@ def describe(model, tokenizer):
 def push(folder, repo, tag, message, about, prompt):
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mvgpt/model_card.md"), encoding="utf-8") as f:
         card = Template(f.read()).substitute(repo=repo, tag=tag, message=message, prompt=json.dumps(prompt), **about)
-    # The README of a model repo is its model card, the page the Hub shows for it.
+    # The README of a model repo is the model card, the page the Hub shows for it.
     with open(os.path.join(folder, "README.md"), "w", encoding="utf-8") as f:
         f.write(card)
     api = HfApi()

@@ -4,7 +4,7 @@ description: "The names in a query kept to a list by a mask on the logits, with 
 
 # Constrained decoding
 
-[The agent's graph role](graph-agent.md) copies names from its task into a Cypher query, and some
+[The agent's graph role](graph-agent.md) copies names from the task into a Cypher query, and some
 it copies wrong: asked how much the Okapi weighs, it writes `{name: 'Oakapi'}`, and sg finds
 nothing. Here nothing is trained. Before each token of a name in a query, the tokens that would take
 the name off a list get a logit of minus infinity, so the model picks the likeliest of the rest.
@@ -19,7 +19,7 @@ python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "Are the Oka
 
 ## A mask on the logits
 
-At each step, the model gives each of its 32,768 tokens a logit, and softmax turns them into
+At each step, the model gives each of the 32,768 tokens a logit, and softmax turns them into
 probabilities. A mask adds 0 to the logit of each token that's allowed, and minus infinity to the
 rest:
 
@@ -33,8 +33,8 @@ decoding then takes the likeliest allowed token (`constrain.pick`).
 
 The list is of names, and the model writes tokens of any length: `O`, `ak`, or `i'})`, the end of
 a name with the quote, brace and bracket after it. `constrain.py` keeps two tries of bytes: the
-vocabulary's, with each token's id where its bytes end, and the names'. From the node the name has
-got to, `allowed` walks both together, a byte at a time, and a token is allowed while its bytes stay
+vocabulary's, with each token's id where the bytes end, and the names'. From the node the name has
+got to, `allowed` walks both together, a byte at a time, and a token is allowed while the bytes stay
 on a name. At a name's end, the closing quote is allowed, and anything after it in the same token.
 Inside single quotes, a name's apostrophe isn't allowed, as it would close the name early
 (`Turner's Eremomela` goes in double quotes). The text is kept as the tokens' bytes, as a token can
@@ -42,11 +42,11 @@ end inside a character: é is two bytes.
 
 The constraint is on inside a query's `{name: '` (or `{name: "`) and off once the quote is closed.
 `Agent(..., constrain=)` takes a function from a context's role and task to a constraint, so a graph
-subagent gets one for its task, and the agent and the other roles write freely.
+subagent gets one for that task, and the agent and the other roles write freely.
 
 ## Two lists
 
-**The graph's names** (`--names graph --facts`): the 21,834 names of smollerGraph's nodes, from its
+**The graph's names** (`--names graph --facts`): the 21,834 names of smollerGraph's nodes, from the
 facts file. They keep a name real, not right. The model's likeliest token after `'O` is `ak`, at 25%,
 and the graph has an Oak Titmouse:
 
@@ -65,7 +65,7 @@ name so far           most likely        allowed  their share   picked
 ```
 
 After `'Oak`, the model's likeliest token is `ap`, for "Oakapi", and the allowed tokens have almost
-none of its probability between them; at each step after that, it would close the quote, and the list
+none of the probability between them; at each step after that, it would close the quote, and the list
 makes it carry on.
 
 So the Okapi's weight is asked for the Oak Titmouse, which the graph has no weight for, and the

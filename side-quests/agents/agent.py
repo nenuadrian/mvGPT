@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from constrain import pick, written
 from graph import SERVER, run_query
@@ -12,7 +12,7 @@ from mvgpt.model import KVCache
 from tools import calculate
 
 # One model, four roles. A role is a line at the top of the prompt, with the tools it may call: the agent
-# delegates to the other three, each of which works in a separate context and hands back its answer.
+# delegates to the other three, each of which works in a separate context and hands back an answer.
 ROLES = {
     "agent": ["ask math", "ask files", "ask graph", "write", "list"],
     "math": ["calc"],
@@ -76,11 +76,11 @@ class Run:
     depth: int
     text: str = ""
     calls: list = field(default_factory=list)  # (call, result, the subagent's Run or None)
-    tokens: int = 0  # the length of this context: its prompt and what was written in it
+    tokens: int = 0  # the length of this context: the prompt and what was written in it
 
     @property
     def final(self):
-        """What it wrote after its last call's result: "The total is 50." """
+        """What it wrote after the last call's result: "The total is 50." """
         if not self.calls:
             return self.text.strip()
         tail = self.text.rsplit(">>", 1)[-1]
@@ -89,7 +89,7 @@ class Run:
 
     @property
     def answer(self):
-        # What a subagent hands back. The graph hands back its sentence whole: its facts are names as often as
+        # What a subagent hands back. The graph hands back the sentence whole: the facts are names as often as
         # numbers, and the 3 in a list's "and 3 more" isn't the answer.
         if self.role == "graph":
             return self.final.rstrip(".")
@@ -102,7 +102,7 @@ class Agent:
     def __init__(self, model, tokenizer, sandbox, on_event=None, server=SERVER, constrain=None, draft=None):
         self.model, self.tokenizer, self.sandbox = model, tokenizer, sandbox
         self.server = server  # where sg serve is listening, for the graph's queries
-        # What a context may write, from its role and task: a constraint, or None, to write freely.
+        # What a context may write, from the role and task: a constraint, or None, to write freely.
         self.constrain = constrain or (lambda role, task: None)
         # Guesses at the next tokens, from speculative.py, which the model checks in the pass that writes each token,
         # and how many it was given and kept.
@@ -111,7 +111,7 @@ class Agent:
         self.on_event = on_event or (lambda *event: None)
 
     def call(self, run, call):
-        """Runs one call from a run, if its role allows it, and returns the text that goes after it."""
+        """Runs one call from a run, if the role allows it, and returns the text that goes after it."""
         name, _, rest = call.strip().partition(" ")
         tool = name
         if name == "ask":
@@ -134,7 +134,7 @@ class Agent:
             if not content.strip():
                 return "error: nothing to write", None
             return self.sandbox.write(file.strip(), content.strip()), None
-        # ask: a subagent, with a fresh context and the tools of its role, which hands back its answer alone.
+        # ask: a subagent, with a fresh context and the tools of that role, which hands back the answer alone.
         if run.depth >= MAX_DEPTH:
             return "error: too deep", None
         if ":" not in rest:
@@ -217,7 +217,7 @@ class Agent:
 
 
 def show(run, indent=""):
-    """A run as a tree: its calls, with each subagent's run under the call that started it."""
+    """A run as a tree: the calls, with each subagent's run under the call that started it."""
     lines = [f"{indent}{run.role}: {run.task}"]
     for call, result, sub in run.calls:
         lines.append(f"{indent}  <<{call}>> = {result}")
@@ -244,7 +244,7 @@ def main():
     parser.add_argument("--files", help='files to start with, as JSON: {"jan.txt": "12, 30, 8"}')
     parser.add_argument("--server", default=SERVER, help="where sg serve is listening, for the graph role")
     parser.add_argument("--names", choices=["task", "graph"],
-                        help="keep the graph role's names to its task's words, or to the graph's, from --facts")
+                        help="keep the graph role's names to the task's words, or to the graph's, from --facts")
     parser.add_argument("--facts", help="smollerGraph's facts file, for --names graph")
     parser.add_argument("--draft", help="guesses to check in each pass: lookup, or a small model's checkpoint")
     parser.add_argument("-k", type=int, default=4, help="tokens the draft guesses in each pass")

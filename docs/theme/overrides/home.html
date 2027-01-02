@@ -1,5 +1,5 @@
-{#- The home page. Its front matter has the pitch, the badges, the buttons, the ways to start, the stories the chat opens
-    on, the screens, the ways in, the diagram and the episodes, and its text is the lead. The notebooks come from
+{#- The home page. The front matter of docs/index.md has the pitch, the badges, the buttons, the ways to start, the stories the chat opens
+    on, the screens, the ways in, the diagram and the episodes, and the text there is the lead. The notebooks come from
     notebooks.md, and the pages of the docs from the navigation. -#}
 {% extends "main.html" %}
 
@@ -13,7 +13,7 @@
   {%- endfor -%}
 {%- endmacro %}
 
-{#- Where a link leads, to a page of the docs, named by its file with a heading's `anchor` if it has one, or to an address. -#}
+{#- Where a link leads, to a page of the docs, named by the file with a heading's `anchor` if it has one, or to an address. -#}
 {% macro href(action) -%}
   {%- if action.page -%}
     {%- for p in nav.pages if p.file.src_uri == action.page -%}{{ p.url | url }}{%- endfor -%}
@@ -125,7 +125,7 @@
 
     <section id="notebooks-section">
       <h2 id="notebooks">Notebooks</h2>
-      <p>The episodes run in Colab notebooks, which clone mvGPT as an episode leaves it and run its commands on a GPU there.</p>
+      <p>The episodes run in Colab notebooks, which clone mvGPT as an episode leaves it and run the commands on a GPU there.</p>
       {% macro rows(list) %}
         <ol class="docs-rows">
           {% for row in list %}

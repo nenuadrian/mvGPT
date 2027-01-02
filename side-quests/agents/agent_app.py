@@ -7,7 +7,7 @@ import time
 
 import gradio as gr
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import Agent, Sandbox
 from mvgpt.serve.app import THEME
@@ -39,7 +39,7 @@ def files_table(folder):
 
 def respond(task, history, folder, model, tokenizer):
     """Runs the task, and shows each step as it happens: the agent's calls, and each subagent as a separate step,
-    with its calls inside it."""
+    with the calls inside it."""
     history = history + [gr.ChatMessage(role="user", content=task)]
     events = queue.Queue()
     agent = Agent(model, tokenizer, Sandbox(folder), on_event=lambda *e: events.put(e))

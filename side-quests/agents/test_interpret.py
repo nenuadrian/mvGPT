@@ -14,7 +14,7 @@ def test_the_weights():
     before = model(torch.tensor([ids]))[0]
     w = attention(model, ids)
     assert w.shape == (2, 2, 5, 5)
-    # Each token shares its attention out over the tokens up to and including it, and none after.
+    # Each token shares the attention out over the tokens up to and including it, and none after.
     assert torch.allclose(w.sum(-1), torch.ones(2, 2, 5))
     assert w[0, 0, 1, 2:].sum() == 0
     # Writing attention out by hand gives the logits PyTorch's attention does.

@@ -10,19 +10,19 @@ def tiny(n_expert=4, top_k=2):
     return GPT(config).eval()
 
 
-def test_without_experts_each_block_keeps_its_mlp():
+def test_without_experts_each_block_keeps_the_mlp():
     model = tiny(n_expert=0)
     assert all(type(block.mlp) is MLP for block in model.blocks)
     assert not any("router" in name for name, _ in model.named_parameters())
 
 
-def test_each_token_gets_the_weighted_sum_of_its_top_k_experts():
+def test_each_token_gets_the_weighted_sum_of_the_top_k_experts():
     moe = tiny().blocks[0].mlp
     x = torch.randn(2, 5, 32)
     out = moe(x)
     for b in range(2):
         for t in range(5):
-            # One token at a time, written out: its scores, its two best experts, their weights adding up to 1.
+            # One token at a time, written out: the scores, the two best experts, their weights adding up to 1.
             probs = torch.softmax(moe.router(x[b, t]), dim=-1)
             best = probs.topk(2).indices
             weights = probs[best] / probs[best].sum()
@@ -59,14 +59,14 @@ def test_the_bias_picks_the_experts_but_leaves_their_weights_to_the_scores():
     with torch.no_grad():
         moe.bias[3] = 10.0
     out = moe(x)
-    # Expert 3 is picked for each token, and gets the weight its score gives it, with the other one picked.
+    # Expert 3 is picked for each token, and gets the weight that the score gives it, with the other one picked.
     assert moe.load.tolist()[3] == 3 * 4
     probs = torch.softmax(moe.router(x[0, 0]), dim=-1)
     other = (probs + moe.bias).topk(2).indices[1].item()
     weights = probs[[3, other]] / probs[[3, other]].sum()
     expected = weights[0] * moe.expert(3, x[0, 0]) + weights[1] * moe.expert(other, x[0, 0])
     assert (out[0, 0] - expected).abs().max() < 1e-5
-    # It got more than its share, so update_bias lowers its bias, and raises the bias of the ones that got less.
+    # It got more than a fair share, so update_bias lowers that bias, and raises the bias of the ones that got less.
     moe.update_bias(rate=0.5)
     assert moe.bias[3].item() == 9.5
     assert all(b.item() == 0.5 for i, b in enumerate(moe.bias) if moe.load[i] < moe.load.float().mean())

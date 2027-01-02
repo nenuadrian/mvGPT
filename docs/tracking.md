@@ -21,8 +21,8 @@ one, so runs can be compared side by side.
 tensorboard --logdir runs    # http://localhost:6006
 ```
 
-TensorBoard reads the folder as the runs write to it, so a run can be watched while it trains. Its
-Scalars tab has a chart per tag, and its Text tab has the samples, by step.
+TensorBoard reads the folder as the runs write to it, so a run can be watched while it trains. The
+Scalars tab has a chart per tag, and the Text tab has the samples, by step.
 
 ## Reading the logs in Python
 
@@ -44,7 +44,7 @@ python mvgpt/plot.py runs/sft-20261015-101500  # writes results/sft-20261015-101
 ```
 
 Both kinds of loss go on one chart: the training batches are noisy, while the held-out loss is an
-average and changes slowly, and the gap between them shows if the model memorises its training data.
+average and changes slowly, and the gap between them shows if the model memorises the training data.
 
 ## Comparing training runs
 
@@ -62,4 +62,4 @@ curves. A run doesn't need to have written a text sample yet.
 
 For DPO, accuracy is the share of held-out pairs with a positive preference margin. For PPO and
 GRPO, compare the reward on training rollouts with the share of requested words used in stories
-for held-out prompts. A group of tied rewards gives GRPO no preference between its stories.
+for held-out prompts. A group of tied rewards gives GRPO no preference between the stories in it.

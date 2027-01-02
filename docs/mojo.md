@@ -10,10 +10,10 @@ file can be imported from Python. `kernels.mojo` writes the path a token takes t
 `mojo_model.py` calls them from Python, a token at a time, from one of our PyTorch checkpoints.
 
 ```bash
-xcodebuild -downloadComponent MetalToolchain                     # on a Mac: Mojo builds its kernels for Metal with it
+xcodebuild -downloadComponent MetalToolchain                     # on a Mac: Mojo builds the kernels for Metal with it
 uv pip install -r requirements.txt                               # mojo and max, on macOS
 python -m pytest side-quests/mojo/test_mojo.py                   # skipped where Mojo isn't installed
-python side-quests/mojo/mojo_model.py checkpoints/sft/model.pt "Once upon a time"    # a story, and its tokens a second
+python side-quests/mojo/mojo_model.py checkpoints/sft/model.pt "Once upon a time"    # a story, and the tokens a second
 python side-quests/mojo/mojo_bench.py checkpoints/sft/model.pt   # writing, PyTorch against MLX against our kernels
 mojo run side-quests/mojo/launches.mojo                          # what launching a kernel and synchronizing cost
 ```
@@ -24,10 +24,10 @@ imports it (into `__mojocache__/`); `max` is Modular's library, which holds Mojo
 ## The kernels
 
 `kernels.mojo` has episode one's blocks: learned positions, LayerNorm, GELU, biases, and a head tied to the token
-embeddings. Its kernels are `embed`, `linear` (with `norm`, `gelu` and `add` as compile-time parameters, so each mix of
+embeddings. The kernels are `embed`, `linear` (with `norm`, `gelu` and `add` as compile-time parameters, so each mix of
 them compiles to a separate kernel) and `attention` over the KV cache. `GPT` is a Mojo struct that Python makes and calls,
-through `PythonModuleBuilder`: its init copies the weights to the GPU once, from one NumPy array of float32 in the
-order `mojo_model.py`'s `flatten` lays them out, and its `step(token, pos, logits)` runs one token through the model
+through `PythonModuleBuilder`: the init copies the weights to the GPU once, from one NumPy array of float32 in the
+order `mojo_model.py`'s `flatten` lays them out, and `step(token, pos, logits)` runs one token through the model
 and writes the next token's logits into a NumPy array. `forward` queues the kernels on the GPU, then the copy of the
 logits, and synchronizes once.
 
@@ -43,8 +43,8 @@ PyTorch's tokens.
 | Step | Kernels a token | How the work is shared |
 |---|---|---|
 | `ep035/step-2` | 57 | A thread for each number a kernel writes: a thread per row of a Linear layer, a thread per channel for LayerNorm, each repeating the mean and the variance |
-| `ep035/step-4` | 57 | Warps of 32 threads: a warp per row, its lanes reading 4 neighbouring floats each, added up with `warp.sum`; a warp for LayerNorm; eight warps a head for attention |
-| `ep035/step-6` | 32 | The LayerNorm inside the `linear` that reads it, each warp normalising its input on the way; q, k and v as one Linear writing a row of the cache |
+| `ep035/step-4` | 57 | Warps of 32 threads: a warp per row, the lanes reading 4 neighbouring floats each, added up with `warp.sum`; a warp for LayerNorm; eight warps a head for attention |
+| `ep035/step-6` | 32 | The LayerNorm inside the `linear` that reads it, each warp normalising the input on the way; q, k and v as one Linear writing a row of the cache |
 
 `launches.mojo` measures the cost of starting kernels: on a Mac mini with an M4 Pro, handing a kernel to the GPU costs
 the CPU about 7.6 µs, and 57 kernels that do next to nothing, then a synchronize, take about 710 µs (32 take about
@@ -65,5 +65,5 @@ race recorded separately:
 
 All three wrote the same story each time. Warps did the most: a warp reads 128 neighbouring floats of a row at a time,
 where a thread per row has the 32 threads of a warp reading floats a row apart. Fewer kernels took the last version to
-about 2.2 times PyTorch's speed and nine tenths of MLX's. How much of what's left is MLX's kernels and how much its
+about 2.2 times PyTorch's speed and nine tenths of MLX's. How much of what's left is MLX's kernels and how much the
 launches would take Metal's profiler to tell.

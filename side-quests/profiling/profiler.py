@@ -7,7 +7,7 @@ import time
 import torch
 from torch.profiler import ProfilerActivity, profile, record_function
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.evaluate.bench import sync
 from mvgpt.checkpoint import load_checkpoint
@@ -88,7 +88,7 @@ def main():
     model, tokenizer, _ = load_checkpoint(args.checkpoint, args.device)
     model.eval()
 
-    # A full context window: each operation has enough work for its time to be more than overhead.
+    # A full context window: each operation has enough work for the time to be more than overhead.
     x = torch.randint(model.config.vocab_size, (1, model.config.block_size), device=args.device)
     prof = profile_pass(model, x)
     full = summary(prof, "pass")

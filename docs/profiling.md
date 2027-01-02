@@ -4,30 +4,30 @@ description: "The model as a graph in Model Explorer, the PyTorch profiler on th
 
 # Profiling
 
-Before deciding how to make the model faster, it's worth measuring where its time goes, as the
+Before deciding how to make the model faster, it's worth measuring where the time goes, as the
 answer depends on the device. Two tools: Google's Model Explorer shows the model as a graph of the
 operations PyTorch runs, and PyTorch's profiler times them.
 
 ## The model as a graph
 
 [`explore.py`](https://github.com/nenuadrian/mvGPT/blob/main/side-quests/profiling/explore.py) exports the model with
-`torch.export`, which runs it on a full context window and records each operation, with its shapes,
+`torch.export`, which runs it on a full context window and records each operation, with the shapes,
 as a graph: 163 operations for 256 tokens. It opens the graph in
 [Model Explorer](https://github.com/google-ai-edge/model-explorer), in the browser.
 
 ```bash
 python side-quests/profiling/explore.py checkpoints/sft/model.pt            # http://localhost:8080
-python side-quests/profiling/explore.py checkpoints/sft/model.pt --times    # each operation coloured by its time on the CPU
+python side-quests/profiling/explore.py checkpoints/sft/model.pt --times    # each operation coloured by the time on the CPU
 ```
 
 With `--times`, it runs the graph a node at a time with `torch.fx.Interpreter`, each node labelled
-by its name for the profiler, and gives the times to Model Explorer as node data. The head, which
+by name for the profiler, and gives the times to Model Explorer as node data. The head, which
 scores the 10,000 tokens of the vocabulary at each position, is the slowest node.
 
 ## The profiler
 
 [`profiler.py`](https://github.com/nenuadrian/mvGPT/blob/main/side-quests/profiling/profiler.py) profiles a pass over a
-full context window, where each operation has enough work for its time to be more than overhead, and writing
+full context window, where each operation has enough work for the time to be more than overhead, and writing
 100 tokens with the KV cache, where the operations are small and many:
 
 ```bash
@@ -35,9 +35,9 @@ python side-quests/profiling/profiler.py checkpoints/sft/model.pt --device cpu -
 python side-quests/profiling/profiler.py checkpoints/sft/model.pt --device mps --out results
 ```
 
-It prints each operation the run called, how often, and its share of the time, and writes the
+It prints each operation the run called, how often, and the share of the time, and writes the
 pass's trace, which [Perfetto](https://ui.perfetto.dev) opens as a timeline. On an Apple M4 Pro's
-CPU, the linear layers take about 60% of a pass, attention about 9%, and the GELU we write out, its
+CPU, the linear layers take about 60% of a pass, attention about 9%, and the GELU we write out, with the
 divisions, error functions and multiplications, about 11%. Writing, the model runs about 189
 operations per token.
 
@@ -71,5 +71,5 @@ fewer operations per token, each reading and writing the MLP's channels. `torch.
 operations and helps on the GPU, where each operation has a fixed cost, and not on the CPU.
 Attention written out is slower on both, and more than twice as slow for a token on the GPU.
 
-`mvgpt/model.py` keeps its GELU written out, for reading, and `torch.compile` can fuse it where speed
+`mvgpt/model.py` keeps the GELU written out, for reading, and `torch.compile` can fuse it where speed
 matters.

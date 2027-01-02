@@ -8,7 +8,7 @@ import time
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import Agent, Sandbox, show
 from agent_sft import batches

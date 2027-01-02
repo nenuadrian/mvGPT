@@ -13,7 +13,7 @@ knows. This one, in GPT-2 small's shape, learns from web pages: FineWeb-Edu, for
 [FineWeb](https://arxiv.org/abs/2406.17557) is 15 trillion tokens of English web pages from 96
 Common Crawl snapshots, filtered and deduplicated by Hugging Face. FineWeb-Edu is the 1.3 trillion
 tokens of it that a classifier scored 3 or more, out of 5, for educational value. Llama 3 70B scored
-460,000 pages, and a linear layer on an embedding model learned to give its scores, then scored all
+460,000 pages, and a linear layer on an embedding model learned to give the same scores, then scored all
 of FineWeb.
 
 `mvgpt/data.py --web N` downloads N of the 14 files of FineWeb-Edu's 10-billion-token sample, about 2 GB
@@ -24,7 +24,7 @@ each, and the last file, whose first 10,000 pages are held out and never trained
   text. The ids still fit in 16 bits. They're saved as `web-merges.txt`, next to the stories'
   `merges.txt`.
 - **Encoded on every core**, in pieces of about 32 MB, one piece per thread, with each page followed
-  by end of text. The threads share one tokenizer, as each call to the C++ encoder has its own cache
+  by end of text. The threads share one tokenizer, as each call to the C++ encoder has a separate cache
   of at most 65,536 chunks.
 
 On the first two million characters of the held-out pages:

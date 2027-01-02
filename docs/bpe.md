@@ -1,5 +1,5 @@
 ---
-description: "Byte-pair encoding from the 256 bytes up, with its chunks, merges and encoder in C++ as a Python module, checked and timed against the same algorithm in plain Python."
+description: "Byte-pair encoding from the 256 bytes up, with the chunks, merges and encoder in C++ as a Python module, checked and timed against the same algorithm in plain Python."
 ---
 
 # A BPE tokenizer, in C++
@@ -46,7 +46,7 @@ The C++ learns the tokenizer's 7,934 merges from 158 MB of stories and instructi
 and a half seconds.
 
 `BPETokenizer` in `mvgpt/tokenizer.py` wraps the module for the model: the 256 bytes, the merges, then
-padding and end of text. Checkpoints keep the merges, so a model loads with its tokenizer.
+padding and end of text. Checkpoints keep the merges, so a model loads with the tokenizer.
 
 ```bash
 python mvgpt/data.py --bpe        # learns 7,934 merges: a vocabulary of 8,192
@@ -72,7 +72,7 @@ Ten minutes of pretraining each, on an Apple M4 Pro:
 | Held-out loss, per token | 2.25 | 2.18 | 2.12 |
 | Bits per character | 0.782 | 0.744 | 0.763 |
 
-The word-level model has an easier job here: it doesn't predict spaces and new lines, which its
+The word-level model has an easier job here: it doesn't predict spaces and new lines, which the
 rules put back, or the spelling of a word it doesn't know, which is a single `[UNK]`. So 99.4% of the
 held-out stories don't come back as they were, mostly for their new lines. The BPE model predicts each byte,
 and with a smaller vocabulary and fewer parameters, it ends about 3% above the word-level model with

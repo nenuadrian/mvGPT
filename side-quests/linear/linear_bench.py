@@ -1,6 +1,6 @@
 """Attention, Hyena and linear attention timed on the same numbers: a layer of each, forward and backward, at windows
 from 1,024 tokens to 16,384, and whole models writing a token at a time after texts of up to 32,768 tokens, with what
-each keeps in its cache.
+each keeps in the cache.
 
     python side-quests/linear/linear_bench.py layers
     python side-quests/linear/linear_bench.py writing
@@ -14,7 +14,7 @@ import time
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py and the rest.
 
 from mvgpt.evaluate.bench import sync
 from mvgpt.evaluate.hellaswag import RESULTS
@@ -80,7 +80,7 @@ def layers(args):
 
 
 def cache_bytes(cache):
-    # What the cache holds for the text, in all its blocks: keys and values, Hyena's gated values, linear attention's
+    # What the cache holds for the text, in all the blocks: keys and values, Hyena's gated values, linear attention's
     # states, and the short filters' last two projections. Hyena's filter is left out, as in episode 29's count: it's
     # the same for any text.
     tensors = [t for t in cache.keys + cache.values if t is not None]
@@ -93,7 +93,7 @@ def cache_bytes(cache):
 def writing(args):
     # Whole models of our small runs' size, with random weights: the time a token takes doesn't depend on what the
     # weights have learned, and random ones can be made at any length.
-    # A window long enough for the longest text and the tokens written after it: Hyena's filter is as long as its
+    # A window long enough for the longest text and the tokens written after it: Hyena's filter is as long as the
     # window, and goes no further.
     longest = max(args.contexts) + args.new
     print(f"6 blocks of 384 channels, writing {args.new} tokens after a text, on {args.device}")

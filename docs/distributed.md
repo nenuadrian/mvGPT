@@ -1,5 +1,5 @@
 ---
-description: "Data parallelism with torchrun and DDP, a model the shape of GPT-2 small on four rented GPUs, and how its speed grows with the GPUs and the batch."
+description: "Data parallelism with torchrun and DDP, a model the shape of GPT-2 small on four rented GPUs, and how the speed grows with the GPUs and the batch."
 ---
 
 # Training on several GPUs
@@ -11,19 +11,19 @@ average their gradients, so all the copies take the same step and stay the same.
 
 ## In the code
 
-PyTorch's `torchrun` starts a process per GPU, and tells each its rank, its GPU on the machine, and
+PyTorch's `torchrun` starts a process per GPU, and tells each a rank, a GPU on the machine, and
 how many there are. `train/pretrain_ddp.py` then differs from `train/pretrain.py` in a few places:
 
 - **The process group:** NCCL, NVIDIA's library for moving data between GPUs, or gloo on a CPU, to try
   it out on a laptop.
-- **The batches:** each rank seeds its random batches with its rank. With one seed, they'd all
+- **The batches:** each rank seeds the random batches with the number of the rank. With one seed, they'd all
   train on the same data, and averaging would change nothing.
 - **DistributedDataParallel** starts all the copies from rank 0's weights, and averages the
   gradients across the GPUs during the backward pass, in buckets, while the gradients of the
   layers before are still being computed.
 - **The clock:** rank 0's elapsed time is broadcast each step, so all the ranks use the same learning
   rate and stop at the same step. A rank that stopped one step early would leave the others waiting
-  for its gradients.
+  for the gradients from it.
 - **Rank 0** alone evaluates, writes to TensorBoard, and saves, at each evaluation, as a rented
   machine can go away.
 
@@ -73,7 +73,7 @@ scp vast:mvGPT/checkpoints/pretrain-ddp/model.pt checkpoints/pretrain-ddp/
 The run goes on in the background, so it doesn't stop if the connection drops. In 30.1 minutes, it
 took 4,096 steps of 196,608 tokens, 805 million tokens, about one and a half times the training
 stories, at 446,000 tokens per second, evaluations included. It passed the laptop model's final
-held-out loss, 2.12, within its first 250 steps, about two minutes in. The machine, rented for
+held-out loss, 2.12, within the first 250 steps, about two minutes in. The machine, rented for
 about an hour in all, cost $2.62.
 
 | | Laptop, 10 minutes | Four RTX 4090s, 30 minutes |

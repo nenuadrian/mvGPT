@@ -51,7 +51,7 @@ A block has 1,774,464 of them.
 | `up_proj` | 384 × 1,536 + 1,536 | 591,360 | 33.3% |
 | `down_proj` | 1,536 × 384 + 384 | 590,208 | 33.3% |
 
-About 73% of the parameters are in the six blocks, and two thirds of each block is its MLP. The
+About 73% of the parameters are in the six blocks, and two thirds of each block is the MLP. The
 token embedding table is the other big piece, and it's counted once, as the output head uses the
 same matrix.
 
@@ -104,13 +104,13 @@ x = x + self.attn(self.attn_norm(x))
 x = x + self.mlp(self.mlp_norm(x))
 ```
 
-Each sublayer reads a normalised copy of `x` and adds its output back onto `x`. That residual path
+Each sublayer reads a normalised copy of `x` and adds the output back onto `x`. That residual path
 lets each block make a small correction to the running representation, and LayerNorm keeps the
 values each sublayer reads in a steady range.
 
 ### Weight tying and initialisation
 
-`lm_head` shares its weight matrix with `embed_tokens`, which saves 3.84 million parameters. Weights
+`lm_head` shares a weight matrix with `embed_tokens`, which saves 3.84 million parameters. Weights
 start from a normal distribution with a standard deviation of 0.02, and biases at zero. The two
 projections that add into the residual stream, `o_proj` and `down_proj`, start smaller, by
 `1 / sqrt(2 × 6)`, as each block adds to the stream twice.

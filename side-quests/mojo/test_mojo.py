@@ -24,7 +24,7 @@ def test_mojo_gives_the_logits_pytorch_gives(tmp_path):
     mojo_model, _ = from_torch(path)
     ids = np.random.default_rng(0).integers(0, 40, 16)
     theirs = torch_model(torch.from_numpy(ids)[None])[0][0].detach().numpy()
-    # A token at a time through the kernels, each against PyTorch's logits at its position.
+    # A token at a time through the kernels, each against PyTorch's logits at that position.
     for pos, token in enumerate(ids):
         ours = mojo_model.step(int(token), pos)
         assert np.abs(ours - theirs[pos]).max() < 1e-4

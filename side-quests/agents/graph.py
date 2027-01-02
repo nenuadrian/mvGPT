@@ -6,7 +6,7 @@ import urllib.request
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.model import KVCache
 from tools import show
@@ -79,7 +79,7 @@ def generate_with_graph(model, tokenizer, ids, max_new_tokens=192, use_tool=True
         text = tokenizer.decode(out)
         if opened is None and text.endswith(OPEN.strip()):
             opened = len(text)
-        # Cypher has > in its arrows and comparisons, but never two together.
+        # Cypher has > in the arrows and comparisons, but never two together.
         if opened is not None and text.endswith(CLOSE):
             cypher = text[opened:-len(CLOSE)].strip()
             opened = None

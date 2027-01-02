@@ -13,7 +13,7 @@ WORDS = ["sword", "gate", "skeleton", "meadow", "ash", "knight", "dragon", "cast
 
 
 def client(url, requests, seed, max_tokens, results, errors):
-    # One player: a request, the wait for its story, then the next.
+    # One player: a request, the wait for the story, then the next.
     rng = random.Random(seed)
     for _ in range(requests):
         prompt = f"Words: {', '.join(rng.sample(WORDS, 3))}\nStory:"

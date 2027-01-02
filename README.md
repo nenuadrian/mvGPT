@@ -27,7 +27,7 @@ laptop.
 <!-- notebooks -->
 ## Each episode in Colab
 
-A notebook for each episode runs its commands on its code, as the episode left it (its
+A notebook for each episode runs the commands of the video on the code, as the episode left it (the
 `epNNN/end` tag), on a Colab GPU. Models from earlier episodes come from
 [the Hub](https://huggingface.co/nenuadrian/mvGPT-checkpoints), the files the videos used.
 
@@ -41,7 +41,7 @@ A notebook for each episode runs its commands on its code, as the episode left i
 | 6 | [Profiling a GPT with PyTorch's profiler](https://youtu.be/7C0USj9KtI0) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep006-profiling.ipynb) |
 | 7 | [Teaching a GPT from preferences with DPO](https://youtu.be/aQ4WxQfB2S4) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep007-dpo.ipynb) |
 | 8 | [Reinforcement learning for a GPT with PPO](https://youtu.be/8ewa70rUPME) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep008-ppo.ipynb) |
-| 9 | [LoRA fine-tuning a GPT with 2% of its weights](https://youtu.be/m5THIkAJJFk) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep009-lora.ipynb) |
+| 9 | [LoRA fine-tuning a GPT with 2% of the weights](https://youtu.be/m5THIkAJJFk) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep009-lora.ipynb) |
 | 10 | [Rotary position embeddings (RoPE) from scratch](https://youtu.be/CVeEPW67Gv8) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep010-rope.ipynb) |
 | 11 | [A byte-level BPE tokenizer for a GPT in C++](https://youtu.be/_o0mJYWdKQQ) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep011-bpe.ipynb) |
 | 12 | [Distributed training in PyTorch on 4 GPUs with DDP](https://youtu.be/5-RJVvuGZyE) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/nenuadrian/mvGPT/blob/main/notebooks/ep012-distributed.ipynb) |
@@ -106,7 +106,7 @@ python -m pytest tests/test_lora.py  # fresh adapters, what a training step chan
 python train/pretrain.py 10 --rope    # pretrain with rotary position embeddings, to checkpoints/pretrain-rope
 python serve/server.py        # the model as an OpenAI-style completions API, at http://127.0.0.1:8000
 python serve/load.py          # a crowd of players against the server: tokens a second, and how long they wait
-python mvgpt/diffusion.py mask                           # a held-out story with some of its tokens hidden
+python mvgpt/diffusion.py mask                           # a held-out story with some of the tokens hidden
 python train/pretrain.py 10 --rope --bpe --diffusion     # a masked diffusion model, to checkpoints/pretrain-rope-bpe-diffusion
 python mvgpt/diffusion.py write checkpoints/pretrain-rope-bpe-diffusion/model.pt --ladder 8 16 32 64  # write by unhiding
 python mvgpt/diffusion.py fill checkpoints/pretrain-rope-bpe-diffusion/model.pt "Once upon a time, there was a little dog named Max." "Max was never scared of the dark again."
@@ -146,7 +146,7 @@ docker run --rm -p 8000:8000 ghcr.io/nenuadrian/mvgpt/server  # the API, at http
 
 Some episodes step off the training pipeline to look at one thing, such as the profiler, a longer context, an
 agent, Hyena or Mojo. Their scripts are in `side-quests/`, in a folder for each, and nothing in the pipeline imports
-them. Each one runs from the repository's top by its path, and writes to the same `checkpoints/`, `results/` and
+them. Each one runs from the repository's top by path, and writes to the same `checkpoints/`, `results/` and
 `runs/`. An episode's video and Colab notebook use the code at the episode's tag, where, up to episode 37, the
 pipeline's files are at the root.
 
@@ -163,7 +163,7 @@ pipeline's files are at the root.
 | [`trl`](side-quests/trl) | 30 | GRPO with Hugging Face's TRL, next to ours |
 | [`moe`](side-quests/moe) | 31 | Which words each expert gets |
 | [`mlx`](side-quests/mlx) | 32 | Our GPT in Apple's MLX, raced against PyTorch, and pretrained in it |
-| [`sae`](side-quests/sae) | 33 | A sparse autoencoder on the web model's stream, its features, and steering |
+| [`sae`](side-quests/sae) | 33 | A sparse autoencoder on the web model's stream, the features, and steering |
 | [`mojo`](side-quests/mojo) | 35 | Our GPT's writing as Mojo kernels on a Mac's GPU, raced against PyTorch and MLX |
 | [`linear`](side-quests/linear) | 37 | Linear attention timed against attention and Hyena, six small models raced on a Mac, loss past the window, copying and writing |
 
@@ -190,7 +190,7 @@ python side-quests/agents/tool_sft.py 10    # fine-tune the web model to call it
 python side-quests/agents/tool_eval.py checkpoints/tools/model.pt   # the calls, right and with the calculator off; --shots for a pretrained model
 python side-quests/agents/tools.py checkpoints/tools/model.pt "What is 48213 * 907?"
 python -m pytest side-quests/agents/test_tools.py   # the calculator, what it refuses, and the loop
-python side-quests/agents/agent_data.py     # 60,000 traces for the agent and its subagents
+python side-quests/agents/agent_data.py     # 60,000 traces for the agent and the subagents
 python side-quests/agents/agent_sft.py 30   # fine-tune the web model into all three roles, for 30 minutes
 python side-quests/agents/agent_eval.py checkpoints/agent/model.pt   # held-out tasks, and subagents against one context
 python side-quests/agents/agent.py checkpoints/agent/model.pt "Add up the numbers in jan.txt and feb.txt."   # in ./sandbox
@@ -210,7 +210,7 @@ python side-quests/agents/constrain.py checkpoints/graph-agent/model.pt "How muc
 python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "Are the Okapi and the Giraffe in the same family?" --names task   # or --names graph --facts ...
 python side-quests/agents/constrain_eval.py checkpoints/graph-agent/model.pt ../smollerGraph/data/wikidata.txt   # the graph role three ways, and the agent two
 python -m pytest side-quests/agents/test_constrain.py   # the tokens a name allows, the quotes, a name in bytes, and the mask
-python side-quests/agents/speculative_bench.py checkpoints/graph-agent/model.pt   # a forward pass's time by its tokens, on the GPU and the CPU
+python side-quests/agents/speculative_bench.py checkpoints/graph-agent/model.pt   # a forward pass's time by the tokens in it, on the GPU and the CPU
 python side-quests/agents/speculative.py checkpoints/graph-agent/model.pt "How much does the King Penguin weigh?" --draft lookup   # a pass a line
 python side-quests/agents/draft_sft.py 30   # a small draft model, trained on the agent's tasks for 30 minutes
 python side-quests/agents/speculative_eval.py checkpoints/graph-agent/model.pt checkpoints/draft/model.pt   # the agent's tasks with each draft
@@ -223,7 +223,7 @@ python -m pytest side-quests/agents/test_interpret.py   # the weights written ou
 python side-quests/optimizers/bakeoff.py adamw 1.2e-3 2.4e-3 4.8e-3   # train the stories model 1,000 steps at each peak learning rate (or lion, sophia, muon)
 python side-quests/optimizers/bakeoff.py muon 4.8e-3 --seed 1          # another seed; --steps 2000 for another length
 python side-quests/optimizers/bakeoff_report.py                        # each optimizer's sweep, by learning rate
-python side-quests/optimizers/bakeoff_report.py --best                 # each at its best: the seeds, AdamW's steps, the time and the memory
+python side-quests/optimizers/bakeoff_report.py --best                 # each at the best rate: the seeds, AdamW's steps, the time and the memory
 python -m pytest side-quests/optimizers/test_optimizers.py   # ours against PyTorch's AdamW and Muon, and what each update does
 
 python side-quests/hyena/hyena_bench.py --lengths 256 1024 4096 16384 65536   # a layer of attention and of Hyena, by length

@@ -47,7 +47,7 @@ Use a number greater than 0 and at most 1. The default of 1 turns off this filte
 | Status | Sent for |
 | --- | --- |
 | 400 | A body that isn't JSON, a prompt that is empty, too long or not a string, a temperature outside 0 to 2, a `top_p` outside (0, 1], or a `max_tokens` or `top_k` below 1 |
-| 413 | A request of more than 64 KB, or one that doesn't give its length |
+| 413 | A request of more than 64 KB, or one that doesn't give the length |
 | 500 | An error in the model, which goes to the log. The server carries on with the next batch |
 
 `parse` checks a request before it joins a batch, since the requests in a batch share the model's step, and a value
@@ -61,19 +61,19 @@ story = client.completions.create(model="mvgpt", prompt="Words: dragon, castle, 
                                   max_tokens=100, extra_body={"top_k": 50})
 ```
 
-`GET /health` says which model is served. It loads from the Hub by its tag, `ep003-sft` unless
+`GET /health` says which model is served. It loads from the Hub by tag, `ep003-sft` unless
 `MVGPT_REVISION` names another, such as `ep012-pretrain`, which carries on the beginning of a story
 instead of following an instruction. The word-level tokenizer's `decode` puts spaces around
-punctuation (`Sam ' s`), so the server joins its tokens with `detokenize`, as the app does.
+punctuation (`Sam ' s`), so the server joins the tokens with `detokenize`, as the app does.
 
 ## How it's built
 
 Python's `ThreadingHTTPServer` gives each connection a separate thread. The thread reads the
 request, puts it on a queue and waits on an event. The model runs on one thread, which takes
 requests from the queue, writes them, and sets their events, and each connection's thread then
-sends its answer. The model never runs on two threads at once, and the connections never wait on
+sends the answer. The model never runs on two threads at once, and the connections never wait on
 each other's sockets. The server lets 128 connections wait to be accepted: with the default, 5, a
-crowd arriving at once gets some of its connections reset.
+crowd arriving at once gets some of the connections reset.
 
 <!-- diagram: serving -->
 
@@ -98,8 +98,8 @@ tokens a second whatever the crowd, so a player's wait grows with the queue in f
 | 16 | 686 | 2,323 ms | 2,337 ms |
 | 64 | 671 | 9,370 ms | 9,603 ms |
 
-The wait follows from [Little's law](https://en.wikipedia.org/wiki/Little%27s_law). A client sends its next request when
-its story arrives, which keeps $N$ requests in the server for $N$ clients. The server finishes $X / L$ requests a second,
+The wait follows from [Little's law](https://en.wikipedia.org/wiki/Little%27s_law). A client sends the next request when
+the story arrives, which keeps $N$ requests in the server for $N$ clients. The server finishes $X / L$ requests a second,
 where $X$ is the tokens it writes a second and $L$ = 100 is the tokens of a request. The mean wait $W$ is the one divided by
 the other.
 
@@ -111,7 +111,7 @@ For 64 clients that is 64 × 100 / 671 = 9.5 s, against the 9.4 s of the median.
 
 ## Batching
 
-A step of the model reads all its weights, whatever the batch. For a model this small, on a CPU, a
+A step of the model reads all the weights, whatever the batch. For a model this small, on a CPU, a
 step for 16 rows costs little more than a step for one, so writing requests together writes more
 tokens a second. The model's thread takes the first request in the queue, gives others 5 ms to join
 it (`--wait`), up to 16 (`--batch`), and writes them together. Without the wait, the first of a
@@ -135,11 +135,11 @@ column. Two things keep the padding from changing what's written:
   them, so a prompt's first token is at position 0 however much padding it has.
 
 Each request keeps a separate temperature, as a column of them that divides the logits, and a separate
-top k: its k-th largest logit, read from the largest k in the batch. A request that's finished, at
-the end of text or at its `max_tokens`, keeps its row until the whole batch is done, and what the
+top k: the k-th largest logit, read from the largest k in the batch. A request that's finished, at
+the end of text or at the `max_tokens` it asked for, keeps the row until the whole batch is done, and what the
 row writes is dropped. [`tests/test_server.py`](https://github.com/nenuadrian/mvGPT/blob/main/tests/test_server.py)
 checks that a batch of prompts of different lengths writes what each writes alone, with a tiny GPT-2
-that always picks its likeliest token. Without the mask, or without the positions, it fails.
+that always picks the likeliest token. Without the mask, or without the positions, it fails.
 
 On the same CPU, with batches of up to 16 and up to 64:
 
@@ -150,7 +150,7 @@ On the same CPU, with batches of up to 16 and up to 64:
 | 16 | 686 tokens/s, 2,323 ms | 2,977 tokens/s, 522 ms | 2,974 tokens/s, 520 ms |
 | 64 | 671 tokens/s, 9,370 ms | 3,085 tokens/s, 2,040 ms | 3,511 tokens/s, 1,942 ms |
 
-The law holds for batches as well, since it leaves open how the server orders its work. 64 clients at 3,085 tokens a second
+The law holds for batches as well, since it leaves open how the server orders the work. 64 clients at 3,085 tokens a second
 wait 64 × 100 / 3,085 = 2.1 s, against 2.0 s measured. Once the batches of 16 are full, $X$ stays about the same,
 which has 64 clients wait four times as long as 16.
 
@@ -159,7 +159,7 @@ work, and 16 players wait less than a quarter as long. Without the wait, in batc
 got 804 tokens a second and 16 got 2,343. At 64 clients in batches of 64, runs vary between about
 3,500 and 4,300 tokens a second.
 
-Batches of 16 are the default because a batch's KV cache grows with its rows. For `ep003-sft`, a
+Batches of 16 are the default because a batch's KV cache grows with the rows. For `ep003-sft`, a
 token's keys and values take 18 KB over the six blocks, so 16 full rows of 256 tokens hold 75 MB.
 `ep012-pretrain` has twelve blocks of 768 channels and a window of 512 tokens: 72 KB a token, and
 2.4 GB for 64 full rows.
@@ -184,7 +184,7 @@ docker run --rm -p 8000:8000 -v mvgpt-hub:/root/.cache/huggingface ghcr.io/nenua
 
 `docker build` without a `--target` still makes the app, which `serve/deploy.sh` builds. On the Mac, in
 Docker, the server writes 184 tokens a second for one client and about 975 for 16 or 64 with
-batches of 16: PyTorch's Linux build for ARM, in Docker's virtual machine, is slower than its macOS build, and
+batches of 16: PyTorch's Linux build for ARM, in Docker's virtual machine, is slower than the macOS build, and
 batching still writes five times as much.
 
 ## What these batches don't do
@@ -192,7 +192,7 @@ batching still writes five times as much.
 A batch here starts together and ends together. Rows that finish early ride along until the last
 one is done, and a request that arrives just after a batch starts waits for the whole of it. Servers
 built for this schedule each step instead, which is called continuous batching: a finished row
-leaves at once, and a waiting request takes its place. [vLLM](https://docs.vllm.ai) does that, and
+leaves at once, and a waiting request takes the place. [vLLM](https://docs.vllm.ai) does that, and
 keeps the KV cache in fixed-size blocks, PagedAttention, so that sequences of different lengths
 share memory without padding, which matters most on a GPU.
 

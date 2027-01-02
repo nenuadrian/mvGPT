@@ -9,7 +9,7 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.tensorboard import SummaryWriter
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import CHECKPOINTS, RUNS, load_checkpoint
 from mvgpt.data import DATA_DIR
@@ -28,11 +28,11 @@ class SparseAutoencoder(nn.Module):
         self.decoder = nn.Linear(n_features, d_model, bias=False)
         # The point the features are measured from: the encoder sees the stream minus it, and the decoder adds it back.
         self.bias = nn.Parameter(torch.zeros(d_model))
-        # How much the stream is scaled by on the way in, so that its tokens are about the length of sqrt(d_model).
+        # How much the stream is scaled by on the way in, so that the tokens are about the length of sqrt(d_model).
         self.register_buffer("scale", torch.ones(()))
         with torch.no_grad():
             # Each feature's direction starts random, with a length of 1, and the encoder as the decoder's
-            # transpose, so that a feature first fires on the stream along its direction.
+            # transpose, so that a feature first fires on the stream along that direction.
             d = torch.randn(d_model, n_features)
             self.decoder.weight.copy_(d / d.norm(dim=0, keepdim=True))
             self.encoder.weight.copy_(self.decoder.weight.t())
@@ -40,7 +40,7 @@ class SparseAutoencoder(nn.Module):
 
     def encode(self, x):
         pre = self.encoder(x - self.bias)
-        # Each token keeps its k largest, through a ReLU, and the other features are zero.
+        # Each token keeps the k largest, through a ReLU, and the other features are zero.
         top = torch.topk(pre, self.k, dim=-1)
         return torch.zeros_like(pre).scatter_(-1, top.indices, F.relu(top.values))
 
@@ -53,7 +53,7 @@ class SparseAutoencoder(nn.Module):
 
     @torch.no_grad()
     def normalize_decoder(self):
-        # Each feature's direction kept at a length of 1, so that how strongly it's there is its activation alone.
+        # Each feature's direction kept at a length of 1, so that how strongly it's there is the activation alone.
         self.decoder.weight /= self.decoder.weight.norm(dim=0, keepdim=True)
 
 
@@ -89,7 +89,7 @@ def train(args):
 
     @torch.no_grad()
     def batch():
-        # Each window's first token is left out: the model makes its stream many times longer than the others' (see
+        # Each window's first token is left out: the model makes that stream many times longer than the others' (see
         # norms), and it would take over the scale and the loss.
         x = stream(model, get_windows(data, args.window, windows, device), args.layer)
         return x[:, 1:].reshape(-1, d_model)
@@ -238,7 +238,7 @@ def features_of(args):
 @torch.no_grad()
 def show(args):
     # For each feature asked for: how often it fires on held-out text, the contexts where it fires most strongly, and
-    # the tokens its direction pushes the model towards.
+    # the tokens that direction pushes the model towards.
     device = pick_device()
     sae, model, tokenizer, layer = load_sae(args.sae, device)
     data = np.memmap(os.path.join(DATA_DIR, "valid-web.bin"), dtype=np.uint16, mode="r")[: args.tokens]

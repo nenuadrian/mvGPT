@@ -65,7 +65,7 @@ screens:
   - { image: okapi, episode: ep028-attention, caption: "The same heads on the okapi, whose name the model copies wrong" }
   - { image: samples, episode: ep003-sft, caption: "The stories that a fine-tuning run wrote along the way, in TensorBoard" }
   - { image: subagents, episode: ep021-agent, caption: "The agent hands three files to subagents, and their sum to another" }
-  - { image: milliseconds, episode: ep006-profiling, caption: "The time that the operations of the model take, drawn on its graph" }
+  - { image: milliseconds, episode: ep006-profiling, caption: "The time that the operations of the model take, drawn on the graph" }
   - { image: pangolins, episode: ep024-knowledge-graph, caption: "The critically endangered pangolins, found with a Cypher query" }
   - { image: web-app, episode: ep005-deploy, caption: "The web app made with Gradio, with a story about a rabbit, a carrot and sharing" }
   - { image: loss, episode: ep003-sft, caption: "The loss of a fine-tuning run, on the training batches and in validation" }
@@ -88,7 +88,7 @@ paths:
     links:
       - label: Read the architecture
         page: architecture.md
-      - label: Look inside its attention heads
+      - label: Look inside the attention heads
         page: attention.md
       - label: Check a training step by hand
         page: pdb.md
@@ -118,7 +118,7 @@ paths:
       - label: Ask on Discord
         url: https://discord.gg/VYERpfXXru
 diagram: pipeline
-# The website puts its newest three in their place (compose.py in nenuadrian/mvgpt-site).
+# The website puts the newest three in their place (compose.py in nenuadrian/mvgpt-site).
 episodes:
   - id: ep036-pdb
     title: Checking a GPT's math from inside the training loop with pdb

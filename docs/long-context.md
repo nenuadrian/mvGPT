@@ -1,12 +1,12 @@
 ---
-description: "The rotary embeddings of the web model stretched to four times its window in four ways, measured by position and with a pass key, then fifteen minutes of fine-tuning."
+description: "The rotary embeddings of the web model stretched to four times the window in four ways, measured by position and with a pass key, then fifteen minutes of fine-tuning."
 ---
 
 # A longer context
 
 The [web model](web.md) was pretrained on windows of 1,024 tokens. With
-[rotary embeddings](rope.md), it can read past its window, as nothing in it has a table of positions,
-but its loss climbs when it does. This page stretches its rotations four ways, so it reads pages of
+[rotary embeddings](rope.md), it can read past the window, as nothing in it has a table of positions,
+but the loss climbs when it does. This page stretches the rotations four ways, so it reads pages of
 4,096 tokens, measures each, with no training and after fifteen minutes of fine-tuning, and works out
 what the longer window costs.
 
@@ -62,14 +62,14 @@ def rope_speeds(head_size, device, scaling=None, factor=1.0, trained=None):
 ```
 
 `tests/test_long.py` checks each method's speeds, the temperature, that stretching by 1 changes nothing,
-and that a stretched model reads past its window, with the KV cache giving the logits of the whole
+and that a stretched model reads past the window, with the KV cache giving the logits of the whole
 sequence.
 
 ## Loss by position
 
 `long.py` measures the first 64 held-out web pages of more than 4,096 tokens, a loss for each
 position, against a sliding window of the window trained on: windows a quarter of one apart, each
-predicting its last quarter, so each token past the first window sees from 768 to 1,024 tokens. With no
+predicting the last quarter, so each token past the first window sees from 768 to 1,024 tokens. With no
 training:
 
 | Method | 0–1,023 | 1,024–2,047 | 2,048–3,071 | 3,072–4,095 |
@@ -89,11 +89,11 @@ it was trained.
 
 ## The pass key
 
-`passkey.py` runs the test from the position interpolation paper (its section 3.3), with its prompt:
+`passkey.py` runs the test from the position interpolation paper (section 3.3), with the same prompt:
 a random five-digit key hidden in filler ("The grass is green. The sky is blue. ..."), asked for at the
 end, "What is the pass key? The pass key is". Prompts of one to four windows, with the key at five
 depths, from the start to right before the question, ten keys each, the same keys for each method. The
-model answers greedily, and a key is found when its six tokens hold it. Percent found, by the prompt's
+model answers greedily, and a key is found when the six tokens of the answer hold it. Percent found, by the prompt's
 length:
 
 | Method | 1,024 | 2,048 | 3,072 | 4,096 |
@@ -108,7 +108,7 @@ length:
 
 Most of the keys the stretched models miss are at the two ends: at the start of the longest prompts,
 the furthest back, and right before the question, where the model writes words instead of the
-number, such as "the key to the game." NTK-by-parts finds more keys than YaRN, though its loss is
+number, such as "the key to the game." NTK-by-parts finds more keys than YaRN, though the loss is
 higher. Without stretching, past the window, the model writes filler (". The green. The next").
 
 A sliding window of 1,024 tokens can't see a key further back than that at all.
@@ -118,12 +118,12 @@ A sliding window of 1,024 tokens can't see a key further back than that at all.
 `long_train.py METHOD MINUTES` stretches the web model by 4 and fine-tunes it on the 21,895 training
 pages of more than 4,096 tokens: four pages a step, one at a time with their gradients added up, as two
 at once don't fit in a laptop's memory, from random places in random long pages. AdamW at 5e-5, with no
-weight decay, after a warmup of 10 steps, as the YaRN paper trains (its warmup was 20 steps, at 2e-5
+weight decay, after a warmup of 10 steps, as the YaRN paper trains (the warmup there was 20 steps, at 2e-5
 for Llama 2). Each run
 is fifteen minutes on an Apple M4 Pro, 127 steps and about 2.1 million tokens, at about 2,300 tokens a second, against the 3.6 billion the model was
 pretrained on.
 
-On the 64 pages of `long.py`, each fine-tuned model against a sliding window of its weights:
+On the 64 pages of `long.py`, each fine-tuned model against a sliding window of the same weights:
 
 | Model | In the window | Past it | Past it, with a sliding window |
 | --- | --- | --- | --- |
@@ -135,9 +135,9 @@ On the 64 pages of `long.py`, each fine-tuned model against a sliding window of 
 
 On the 8 held-out pages each run evaluates, position interpolation's loss past the window goes from
 4.70 to 3.30, still falling at the end, and YaRN's from 3.26 to 3.19 in the first 20 steps, where it
-stays: YaRN needs less training to read the longer window, as its paper says. Fine-tuned, YaRN's loss
+stays: YaRN needs less training to read the longer window, as the paper says. Fine-tuned, YaRN's loss
 past the window is below the sliding window of the model it started from, so it uses the tokens far
-back on ordinary web pages. Position interpolation uses them too, below its sliding window, from
+back on ordinary web pages. Position interpolation uses them too, below the sliding window, from
 higher up. The pass key didn't improve with YaRN's fine-tuning: nothing in web pages asks for a number
 from 4,000 tokens back.
 
@@ -154,7 +154,7 @@ doesn't keep the whole matrix, which is how long contexts train on GPUs.
 ## At scale
 
 [Qwen3](https://huggingface.co/Qwen/Qwen3-8B) supports 32,768 tokens natively and 131,072 with YaRN, a
-`rope_scaling` of type `yarn` and factor 4 in its config; its model card notes that static YaRN can
+`rope_scaling` of type `yarn` and factor 4 in the config; the model card notes that static YaRN can
 lower the quality on shorter texts, and advises adding it when long contexts are needed.
 [DeepSeek-V3](https://arxiv.org/abs/2412.19437) uses YaRN with $s = 40$, $\alpha = 1$, $\beta = 32$ and
 $\sqrt{t} = 0.1 \ln s + 1$, and trains for 1,000 steps at 32K tokens, then 1,000 at 128K, from a
@@ -164,6 +164,6 @@ window of 4K.
 python side-quests/long-context/long.py checkpoints/pretrain-web/model.pt      # loss by position: a sliding window, and each method with no training
 python side-quests/long-context/passkey.py checkpoints/pretrain-web/model.pt   # the pass key, by length, for each method
 python side-quests/long-context/long_train.py yarn 15                          # fine-tune, stretched with yarn (or pi, ntk, parts), to checkpoints/long-yarn
-python side-quests/long-context/long.py checkpoints/long-yarn/model.pt         # a stretched model, as it is, against its sliding window
+python side-quests/long-context/long.py checkpoints/long-yarn/model.pt         # a stretched model, as it is, against the sliding window
 python -m pytest tests/test_long.py
 ```

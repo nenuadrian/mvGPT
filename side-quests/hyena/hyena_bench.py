@@ -8,7 +8,7 @@ from contextlib import nullcontext
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.evaluate.bench import sync
 from mvgpt.hyena import Hyena

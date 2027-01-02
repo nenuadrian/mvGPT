@@ -5,7 +5,7 @@ from mvgpt.tokenizer import BPETokenizer
 
 
 def tokenizer_with(*pieces):
-    # The 256 bytes, and a token for each piece, merged from the piece without its last byte and that byte.
+    # The 256 bytes, and a token for each piece, merged from the piece without the last byte and that byte.
     merges, ids = [], {bytes([b]): b for b in range(256)}
     for piece in pieces:
         piece = piece.encode()

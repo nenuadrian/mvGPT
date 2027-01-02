@@ -10,7 +10,7 @@ from unittest import mock
 import torch
 from torch.nn import functional as F
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt import model as mvgpt
 from mvgpt.evaluate.bench import STORY, sync
@@ -97,7 +97,7 @@ def main():
     rows.append({"decision": "torch.compile", "pass_ms": pass_ms, "difference": difference})
     print(f"{'torch.compile':<24}{pass_ms:>7.2f}ms{'':>9}{'':>12}{difference:>12.1e}")
 
-    # The head scores each token of the vocabulary, so its size follows the vocabulary's.
+    # The head scores each token of the vocabulary, so the size follows the vocabulary's.
     # An untrained model is as fast as a trained one, so there's no need to train one per vocabulary.
     print(f"\n{'vocabulary':<24}{'pass':>9}{'token':>9}{'head':>12}")
     vocab_rows = []

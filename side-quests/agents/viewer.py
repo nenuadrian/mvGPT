@@ -3,13 +3,13 @@ import base64
 import json
 import os
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from interpret import attention, lens
 
-# A page to look at attention with, viewer.html, written for a text: its tokens, shaded by how much the token picked
+# A page to look at attention with, viewer.html, written for a text: the tokens, shaded by how much the token picked
 # takes from each, for a head or a whole layer; each head's pattern, small, in a grid; and the logit lens at the token
-# picked. The numbers go in the page, in place of its marker, so a browser opens it with nothing else running.
+# picked. The numbers go in the page, in place of the marker, so a browser opens it with nothing else running.
 PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "viewer.html")
 
 

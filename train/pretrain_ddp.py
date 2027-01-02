@@ -20,7 +20,7 @@ from mvgpt.sample import write
 
 
 def setup():
-    # torchrun starts a process per GPU, and tells each its rank, its GPU on this machine, and how many there are.
+    # torchrun starts a process per GPU, and tells each a rank, a GPU on this machine, and how many there are.
     rank, local_rank, world = int(os.environ["RANK"]), int(os.environ["LOCAL_RANK"]), int(os.environ["WORLD_SIZE"])
     if torch.cuda.is_available():
         device = f"cuda:{local_rank}"
@@ -43,7 +43,7 @@ def main():
     parser.add_argument("--batch", type=int, default=48, help="sequences per GPU per step")
     parser.add_argument("--dropout", type=float, default=0.0)
     parser.add_argument("--full", action="store_true", help="all of TinyStories: python mvgpt/data.py --full")
-    parser.add_argument("--web", action="store_true", help="FineWeb-Edu, with its merges: python mvgpt/data.py --web N")
+    parser.add_argument("--web", action="store_true", help="FineWeb-Edu, with the merges: python mvgpt/data.py --web N")
     parser.add_argument("--accum", type=int, default=1, help="batches whose gradients add up to each step")
     parser.add_argument("--resume", action="store_true", help="carry on from the run's last checkpoint")
     parser.add_argument("--steps", type=int, help="this many steps instead of minutes, the schedule following them")

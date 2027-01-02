@@ -1,6 +1,6 @@
 """Multi-query associative recall, MQAR (Arora et al., 2023, "Zoology"): pairs of a key and a value, then the keys
-again, here and there, each to be answered with its value. Attention can find a key by matching it against the
-tokens before; a convolution weighs tokens by how far back they are, so it has to carry the pairs in its channels.
+again, here and there, each to be answered with the value. Attention can find a key by matching it against the
+tokens before; a convolution weighs tokens by how far back they are, so it has to carry the pairs in the channels.
 
     k1 v1 k2 v2 ... kN vN  0 0 k2 [v2] 0 k1 [v1] 0 0 ...
 """
@@ -14,7 +14,7 @@ import time
 import torch
 from torch.nn import functional as F
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.evaluate.hellaswag import RESULTS
 from mvgpt.model import GPT, GPTConfig, pick_device
@@ -24,13 +24,13 @@ VOCAB = 8192  # 0 is the filler, keys are 1 to 4,095 and values 4,096 to 8,191
 
 def examples(batch, length, pairs, generator, device):
     # Each example draws separate keys and values: nothing to remember across examples, only within one. Sorting
-    # random numbers gives each row a separate random order, so the first `pairs` of 1 to 4,095 are its keys.
+    # random numbers gives each row a separate random order, so the first `pairs` of 1 to 4,095 are the keys.
     keys = torch.rand(batch, VOCAB // 2 - 1, generator=generator).argsort(dim=1)[:, :pairs] + 1
     values = torch.randint(VOCAB // 2, VOCAB, (batch, pairs), generator=generator)
     x = torch.zeros(batch, length, dtype=torch.long)
     x[:, 0 : 2 * pairs : 2], x[:, 1 : 2 * pairs : 2] = keys, values
     # Every key asked once, in another order, at random places after the pairs: in a slot of two tokens, the key
-    # and then its value.
+    # and then the value.
     slots = torch.rand(batch, (length - 2 * pairs) // 2, generator=generator).argsort(dim=1)[:, :pairs]
     where = 2 * pairs + 2 * slots.sort(dim=1).values
     order = torch.rand(batch, pairs, generator=generator).argsort(dim=1)
@@ -43,7 +43,7 @@ def examples(batch, length, pairs, generator, device):
 
 
 # What each mixer's name builds: episode 29's attention, Hyena and hybrid, and episode 37's linear attention with each
-# decay, and its hybrid.
+# decay, and the hybrid of it.
 MIXERS = {"attention": dict(mixer="attention"), "hyena": dict(mixer="hyena"),
           "hybrid": dict(mixer="hyena", attention_layers=(1,)), "linear": dict(mixer="linear"),
           "linear-fixed": dict(mixer="linear", decay="fixed"), "linear-token": dict(mixer="linear", decay="token"),

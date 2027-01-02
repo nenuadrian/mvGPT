@@ -4,7 +4,7 @@ import random
 import re
 import sys
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.data import DATA_DIR, WEB_SHARDS, WEB_VALID_PAGES
 from mvgpt.tokenizer import EOT
@@ -102,7 +102,7 @@ def question(prompt):
 
 
 def with_call(prompt, expression, after, kind, digits):
-    """An example that calls the calculator. Its segments say which text the model learns: not the question,
+    """An example that calls the calculator. The segments say which text the model learns: not the question,
     and not the calculator's result, which the program running the model writes."""
     r = calculate(expression)
     return {"kind": kind, "prompt": question(prompt), "answer": r, "digits": digits,

@@ -109,7 +109,7 @@ def test_the_thread_outlives_an_error_in_the_model():
     assert bad.failed and not good.failed
 
 
-def test_each_request_keeps_its_own_top_p(monkeypatch):
+def test_each_request_keeps_a_separate_top_p(monkeypatch):
     model = tiny()
     draws = []
 

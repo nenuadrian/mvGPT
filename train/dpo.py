@@ -25,7 +25,7 @@ DEMO = "Words: rain, cake, jump\nStory:"
 
 
 def log_probs(model, x, y):
-    # The log-probability of each sequence's story: the sum over its tokens, skipping the -1s.
+    # The log-probability of each sequence's story: the sum over the tokens, skipping the -1s.
     logits, _ = model(x)
     picked = F.log_softmax(logits, dim=-1).gather(-1, y.clamp(min=0).unsqueeze(-1)).squeeze(-1)
     return (picked * (y != -1)).sum(dim=-1)

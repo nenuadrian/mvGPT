@@ -38,7 +38,7 @@ $$
 
 where $\mu$ and $\sigma^2$ are the channels' mean and variance. When the mean is zero, the two divide
 by equal amounts. The paper's hypothesis is that LayerNorm's re-centring isn't what makes it work,
-and in its experiments RMSNorm did about as well as LayerNorm in 7% to 64% less time, depending on
+and in the experiments there RMSNorm did about as well as LayerNorm in 7% to 64% less time, depending on
 the model. It has half the parameters: a gain per channel, which starts at one.
 
 `RMSNorm` in [`mvgpt/model.py`](https://github.com/nenuadrian/mvGPT/blob/main/mvgpt/model.py) is written out, as
@@ -50,7 +50,7 @@ attention and the MLP, and the final one.
 
 ## SwiGLU
 
-A gated linear unit multiplies two projections of its input, element by element, one of them passed
+A gated linear unit multiplies two projections of the input, element by element, one of them passed
 through a function first. [Shazeer, 2020](https://arxiv.org/abs/2002.05202) tried several functions
 in the transformer's feed-forward layers, the MLP. SwiGLU uses Swish with $\beta = 1$, which PyTorch
 calls SiLU, $x\,\sigma(x)$:
@@ -93,7 +93,7 @@ $$
 \text{softmax}\left(\frac{\text{RMSNorm}(q)\;\text{RMSNorm}(k)^\top}{\sqrt{d_k}}\right) v
 $$
 
-With its gains at one, an RMSNorm gives each head's query and key a length of $\sqrt{64} = 8$, so a
+With the gains at one, an RMSNorm gives each head's query and key a length of $\sqrt{64} = 8$, so a
 score lies between $-8$ and $8$, however large the projections' weights. The learned gains can
 still sharpen attention. `q_norm` and `k_norm` act on each head's 64 channels (their gains shared by
 the heads), after the queries and keys are split into heads and before rotary embeddings turn them,
@@ -102,9 +102,9 @@ and the KV cache keeps keys that are normalised and rotated.
 
 ## No biases
 
-In PaLM, "No biases were used in any of the dense kernels or layer norms", which its authors found
+In PaLM, "No biases were used in any of the dense kernels or layer norms", which the authors found
 made training more stable for large models. ViT-22B dropped the biases of the query, key and value
-projections and of its LayerNorms, for 3% better use of its accelerators, but kept those of the MLP,
+projections and of the LayerNorms, for 3% better use of the accelerators, but kept those of the MLP,
 which they found better for quality. `bias` has been a field of `GPTConfig` since the first episode,
 true by default.
 
@@ -142,7 +142,7 @@ that:
   unchanged, and without it, changes it;
 - the modern model, with rotary embeddings, gives the logits of the whole sequence when it runs a
   token at a time with the KV cache;
-- a config saved before these fields existed builds the original block, with its 14,585,856
+- a config saved before these fields existed builds the original block, with the same 14,585,856
   parameters, and the modern block has 24,960 fewer, with rotary embeddings.
 
 ## The parameter count

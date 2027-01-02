@@ -5,13 +5,13 @@ import random
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from mvgpt.checkpoint import load_checkpoint
 from mvgpt.evaluate.hellaswag import RESULTS
 from mvgpt.model import SCALINGS, KVCache, pick_device, stretch
 
-# The pass key test of the position interpolation paper (its section 3.3): a five-digit number hidden in
+# The pass key test of the position interpolation paper (section 3.3): a five-digit number hidden in
 # filler, asked for at the end, word for word.
 INTRO = ("There is an important info hidden inside a lot of irrelevant text. Find it and memorize them. "
          "I will quiz you about the important information there.\n")

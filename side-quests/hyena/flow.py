@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "agents"))  # interpret.py
 
 from mvgpt.checkpoint import load_checkpoint
@@ -51,7 +51,7 @@ def far_channel(W):
 
 def main():
     parser = argparse.ArgumentParser(description="One text through an attention model and a Hyena model: a head's "
-                                     "weights, and a channel's gates, filter and matrix, with its last output worked out.")
+                                     "weights, and a channel's gates, filter and matrix, with the last output worked out.")
     parser.add_argument("attention", help="an attention model's checkpoint")
     parser.add_argument("hyena", help="a Hyena model's checkpoint")
     parser.add_argument("text")
@@ -92,7 +92,7 @@ def main():
     print(f"  the {max(0, t + 1 - args.rows)} tokens before them {rest:.3f}, sum over all {t + 1} tokens {total:.3f}")
     print(f"  skip b * z = {b:.3f} * {z[t].item():.3f}, x2 = {x2[t].item():.3f}: y = {y:.3f}")
     print(f"  next: {next_tokens(model, tokenizer, ids)}")
-    # The same output, as the channel's matrix times its values: row t of D(x2) (S(h) + b I) D(x1), times v.
+    # The same output, as the channel's matrix times the values: row t of D(x2) (S(h) + b I) D(x1), times v.
     assert abs(y - (p["W"][c, t] @ v).item()) < 1e-3 * max(1, abs(y))
 
     out = {"tokens": tokens, "layer": args.layer, "head": args.head, "channel": c,

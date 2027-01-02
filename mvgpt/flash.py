@@ -123,7 +123,7 @@ class FlashAttention(torch.autograd.Function):
 
 def flash_attention(q, k, v):
     # Causal attention for q, k and v of (batch, heads, tokens, 64), with our kernels. Under autocast,
-    # in its precision, as PyTorch's attention would be: rotary embeddings leave q and k in float32.
+    # in that precision, as PyTorch's attention would be: rotary embeddings leave q and k in float32.
     if torch.is_autocast_enabled(q.device.type):
         dtype = torch.get_autocast_dtype(q.device.type)
         q, k, v = q.to(dtype), k.to(dtype), v.to(dtype)

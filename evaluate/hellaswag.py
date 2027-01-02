@@ -10,7 +10,7 @@ from mvgpt.checkpoint import load_checkpoint
 from mvgpt.data import DATA_DIR
 from mvgpt.model import pick_device
 
-# HellaSwag's validation set, from its copy on Hugging Face: 10,042 beginnings of a scene, from ActivityNet
+# HellaSwag's validation set, from the copy on Hugging Face: 10,042 beginnings of a scene, from ActivityNet
 # captions and WikiHow, each with four endings to choose from. People pick the right one about 95% of the time;
 # guessing gets 25%.
 URL = "https://huggingface.co/datasets/Rowan/hellaswag/resolve/main/data/validation-00000-of-00001.parquet"

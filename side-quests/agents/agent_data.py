@@ -4,7 +4,7 @@ import random
 import re
 import sys
 
-# Python puts this side quest's folder on its path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
+# Python puts this side quest's folder on the path, and this adds the repo's root, for mvgpt/model.py, mvgpt/data.py and the rest.
 
 from agent import NUMBER, prompt
 from mvgpt.data import DATA_DIR

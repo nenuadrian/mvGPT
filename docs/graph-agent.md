@@ -43,10 +43,10 @@ can't change the graph, a query over 300 characters isn't sent, and an answer sh
 The graph has no calculator, and the agent can't write a query: each subagent does one job, and the
 agent puts the facts together.
 
-**A graph subagent hands back its whole sentence.** Math and files hand back the first number of
+**A graph subagent hands back the whole sentence.** Math and files hand back the first number of
 their final sentence, which is all a sum needs. The graph's facts are names as often as numbers,
 and a list's "and 3 more" would hand back 3. So the agent gets "The King Penguin weighs about 12150
-grams", and copies the number into its `ask math` call.
+grams", and copies the number into the `ask math` call.
 
 ```bash
 python -m pytest side-quests/agents/test_agent.py side-quests/agents/test_graph_agent.py
@@ -59,12 +59,12 @@ python side-quests/agents/agent.py checkpoints/graph-agent/model.pt "How much do
 `graph_agent_data.py` builds 45,000 training examples into `data/graph-agent/`. Each fact in them
 comes from a graph subagent's run, built from `sg serve`'s answer by `graph_data.py`'s maker, and
 each sum from the calculator, so the examples can't disagree with the database. Each example keeps
-its graph subagents' runs under `subagents`, which the tests replay through `agent.py`; training reads
-the agent's trace, and the graph role learns from its 25% share.
+the graph subagents' runs under `subagents`, which the tests replay through `agent.py`; training reads
+the agent's trace, and the graph role learns from a 25% share.
 
 | Kind | Training examples | What |
 | --- | --- | --- |
-| Episode 21's | 20,250 | its math, files, agent and web examples, with the agent's new line of tools |
+| Episode 21's | 20,250 | the math, files, agent and web examples, with the agent's new line of tools |
 | The graph role | 11,246 | last episode's questions (numbers aside), under `Role: graph` |
 | Heavier | 3,150 | "How much heavier is the Lion than the Tiger?": two graph calls, then `-` |
 | Delegate | 2,700 | "Which family does Thalurania watertonii belong to?", handed to the graph as it's asked |
@@ -81,8 +81,8 @@ Of the tasks about weights, 15% name a species with no weight on Wikidata and 5%
 hasn't got. The agent stops at that call, and says so: "The graph doesn't say how much the African
 Penguin weighs, so I can't answer that." It doesn't make a number up.
 
-The 45% of episode 21's examples keep the agent's three roles. Its held-out wordings ("Write the
-answer to ...", "store") stay out of training, so its held-out sets still measure something. The
+The 45% of episode 21's examples keep the agent's three roles. The held-out wordings ("Write the
+answer to ...", "store") stay out of training, so the held-out sets still measure something. The
 data took 20,424 distinct queries to `sg serve`, 1,312 of them finding nothing, in about 20 seconds,
 and comes to 2.47 million tokens to learn.
 
@@ -163,13 +163,13 @@ the run that would tell which of the two cost the held-out wordings.
 ## The Okapi, and other slips
 
 In the task, the tokenizer writes the Okapi as ` Ok`, `ap`, `i`, with the word's space at the start
-of its first token, as [last episode](graph.md#a-space-in-the-name) found. Inside the query's
+of the first token, as [last episode](graph.md#a-space-in-the-name) found. Inside the query's
 quotes, the first token has to be `Ok`, without the space, and no name in this training's queries
 for the graph role starts with it. The model writes `O`, guesses at the rest (`ak`, `ok`, `t`), and copies `ap`
 and `i`. Last episode's model, asked `graph.py ... "How much does the Okapi weigh?"`, writes
 `'Ookapi'` too.
 
-The math role slips on long sums, which are rare in its training (episode 21's): asked
+The math role slips on long sums, which are rare in the training of that role (episode 21's): asked
 "What is 1974 - 10?", it calls `<<calc 1974 - 10>>`, gets 1964, and writes "The answer is64".
 
 ```
@@ -178,7 +178,7 @@ How much heavier is the Lion than the Tiger?
   The Lion is about 7000 grams heavier than the Tiger.
 ```
 
-Wikidata's Tiger is lighter than its Lion, and the agent's answer is as good as the source.
+Wikidata's Tiger is lighter than the Lion there, and the agent's answer is as good as the source.
 
 ## What's real, and what's scaled down
 

@@ -14,6 +14,6 @@
     const input = document.querySelector("[data-md-component=search-query]");
     if (!input) return;
     event.preventDefault();
-    input.focus(); // the theme opens the search when its field takes the focus
+    input.focus(); // the theme opens the search when the field takes the focus
   });
 })();

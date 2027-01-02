@@ -10,7 +10,7 @@ rest of a task to subagents, which are the same model in a fresh context.
 
 ## One model, three roles
 
-The prompt names a role and its tools:
+The prompt names a role and the tools for it:
 
 ```
 Role: agent
@@ -27,7 +27,7 @@ Answer: <<ask files: Add up the numbers in jan.txt.>> = 465. <<ask files: Add up
 
 Calls are plain text, as in `tools.py`. When one closes, `agent.py` checks that the role has the
 tool and runs it. `ask` starts a subagent: the model again, in the role asked for, with a separate
-prompt and a separate KV cache. Its final answer alone comes back as the result: the file's
+prompt and a separate KV cache. The final answer alone comes back as the result: the file's
 numbers stay out of the agent's context. This is what [ReAct](https://arxiv.org/abs/2210.03629)
 calls acting, and what Anthropic's
 [multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)
@@ -89,7 +89,7 @@ Four files of 10 to 15 numbers to add up, 100 times: the agent hands each to a f
 the totals to a math one, or the files role reads all four into one context and adds 40 to 60
 numbers in one call.
 
-| | Right | Its context | Largest context | All contexts |
+| | Right | Main context | Largest context | All contexts |
 | --- | --- | --- | --- | --- |
 | With subagents | 95% | 159 tokens | 167 | 719 |
 | In one context | 80% | 377 | 687 | 377 |

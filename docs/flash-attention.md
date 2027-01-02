@@ -1,5 +1,5 @@
 ---
-description: "Attention without its table of scores, in PyTorch on a Mac and then as a Triton kernel on an NVIDIA GPU, forwards and backwards, compared with the one in PyTorch."
+description: "Attention without the table of scores, in PyTorch on a Mac and then as a Triton kernel on an NVIDIA GPU, forwards and backwards, compared with the one in PyTorch."
 ---
 
 # Flash attention
@@ -19,7 +19,7 @@ arithmetic, so skipping it is faster as well as smaller.
 
 ## The online softmax
 
-The softmax of a row needs the row's largest score and the sum of all its exponentials, which seems
+The softmax of a row needs the row's largest score and the sum of all the exponentials, which seems
 to need the whole row. The trick (from [Milakov and Gimelshein, 2018](https://arxiv.org/abs/1805.02867))
 is to keep, for each row, a running maximum $m$, a running sum $\ell$ of $e^{s - m}$, and a running
 sum of the values weighed by $e^{s - m}$. When a new block of scores $s$ comes in:
@@ -32,12 +32,12 @@ $$
 
 A larger maximum shrinks what was summed so far by $e^{m - m'}$, as if it had been the maximum all
 along. After the last block, the output is $\mathrm{acc} / \ell$: exactly the softmax's weighted sum
-of the values, up to rounding. With causal attention, a block of queries stops at its last row: the
+of the values, up to rounding. With causal attention, a block of queries stops at the last row: the
 keys after it are masked anyway, which skips about half the blocks.
 
 ## In the code
 
-- `mvgpt/attention.py`: `attention_by_hand`, attention with its table, and `flash_attention_pytorch`, the
+- `mvgpt/attention.py`: `attention_by_hand`, attention with the table, and `flash_attention_pytorch`, the
   algorithm above in PyTorch, with Python loops over blocks of 64 queries and 64 keys. It runs
   anywhere, the Mac's GPU included, and shows the memory saved, but a loop in Python is slow.
 - `mvgpt/flash.py`: the same loop as a Triton kernel. [Triton](https://triton-lang.org) is Python that
@@ -118,7 +118,7 @@ A rented RTX 4090 with 24 GB, four sequences of 12 heads of 64 channels, in bflo
 | 16,384 | out of memory | 10.5 ms, 99 MB | 10.6 ms, 96 MB |
 
 At 16,384 tokens, ours does 156 trillion floating-point operations a second, PyTorch's 157, and by
-hand, at 8,192 tokens, 5.6: most of its time goes to moving the table. Forwards and backwards, as in
+hand, at 8,192 tokens, 5.6: most of the time goes to moving the table. Forwards and backwards, as in
 training:
 
 | Tokens | By hand | PyTorch's | Ours |
@@ -129,7 +129,7 @@ training:
 | 8,192 | out of memory | 10.3 ms, 387 MB | 13.2 ms, 338 MB |
 | 16,384 | out of memory | 38.0 ms, 774 MB | 49.3 ms, 675 MB |
 
-Backwards, ours is about three quarters as fast: each of its two kernels computes the scores again,
+Backwards, ours is about three quarters as fast: each of the two kernels computes the scores again,
 where FlashAttention-2 computes them once and adds up the queries' gradients across programs with
 atomic additions.
 

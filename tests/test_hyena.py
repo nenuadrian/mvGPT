@@ -31,7 +31,7 @@ def test_an_output_never_depends_on_tokens_after_it():
     assert grad[0, 41:].abs().max() < 1e-6 * grad[0, :41].abs().max()
 
 
-def test_each_channel_is_a_matrix_of_gates_and_the_filter_applied_to_its_values():
+def test_each_channel_is_a_matrix_of_gates_and_the_filter_applied_to_the_values():
     torch.manual_seed(0)
     layer = Hyena(GPTConfig(n_embd=32, block_size=64, dropout=0.0), layer=0)
     x = torch.randn(1, 20, 32)
